@@ -30,7 +30,8 @@ export function isValidDateStr(dateStr) {
 
   const [year, month, day] = parseDateStr(dateStr);
 
-  if (month < 1 || month > 12) {
+  const monthsInYear = 12;
+  if (month < 1 || month > monthsInYear) {
     return false;
   }
 
@@ -69,7 +70,7 @@ export function daysBetween(startDateStr, endDateStr) {
   const startUtcTime = Date.UTC(startYear, startMonth - 1, startDay);
   const endUtcTime = Date.UTC(endYear, endMonth - 1, endDay);
 
-  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  const millisecondsPerDay = 86_400_000;
   const differenceInMilliseconds = endUtcTime - startUtcTime;
 
   return differenceInMilliseconds / millisecondsPerDay;
