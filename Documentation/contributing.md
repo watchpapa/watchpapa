@@ -34,7 +34,8 @@ To run the app locally, follow the Quick start in the README.
 | -------------------------------------------------------------- | ----------------------- | ---------------------------------------------- |
 | Unit tests of the Worker                                       | `worker/test/*.test.js` | `cd worker && npm test`                        |
 | End-to-end tests (browser, network faked)                      | `worker/test/e2e/`      | `cd worker && npm run test:e2e`                |
-| Database policy and trigger tests (live database, rolled back) | `tests/rls_tests/`      | `npm run test:rls` from the root, needs `.env` |
+| Database trigger tests (a throwaway Postgres in Docker, no real data) | `worker/test/db/` | `cd worker && npm run test:db`, needs Docker running |
+| Database policy tests (live database, rolled back) | `tests/rls_tests/` | `npm run test:rls` from the root, needs `.env` |
 | Other root suites (unit, backup, smoke)                        | `tests/`                | see the README, "Running the tests"            |
 
 A test file next to the code it covers is named after the module: `worker/src/time/dates.js` is tested in `worker/test/dates.test.js`.
