@@ -13,3 +13,5 @@ export async function getStreaks({ repo, now, userId }) {
   const dates = await repo.distinctWatchDates(userId);
   return { ...computeStreaks(dates, today), timeZone };
 }
+
+export async function getStreaksForViewer() {}

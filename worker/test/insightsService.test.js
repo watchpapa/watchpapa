@@ -157,3 +157,5 @@ describe("getStreaks", () => {
     expect(DEFAULT_TIME_ZONE).toBe("Europe/Berlin");
   });
 });
+
+describe.todo("getStreaksForViewer");
