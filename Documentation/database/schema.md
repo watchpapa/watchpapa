@@ -2,6 +2,8 @@
 
 > Generated from the live database (`pg_class`, `pg_policies`, `pg_proc`) on 2026-10-13 and cross-checked against `Backend/src/db/migrations/` (001–048). It replaces the earlier `supabase_public_model.md`, `database_info.md`, `available_public_indexes.md` and the Express-era query audit, which described the TMDB content mirror that no longer exists.
 >
+> **Pending: migration 049 is written and tested but NOT applied to the live database yet.** This document describes the live database, so 049 is listed in its own section below instead of being merged into the tables; merge it when it is applied.
+>
 > Narrative context, conventions and the per-migration history are in [../../CONTEXT.md](../../CONTEXT.md) ("Database Schema Summary", "Migration History"). To refresh this file, re-run the queries listed at the bottom.
 
 ## Principles
@@ -28,6 +30,20 @@
 | `user_block` | Blocks | `blocker_id`, `blocked_id` |
 | `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at` |
 | `user_banner_dismissals` | Banners a user has dismissed | `profile_id`, `banner_key`, `dismissed_at` |
+
+## Pending: migration 049 (`profile_timezone`, not applied yet)
+
+| Object | What it is |
+|---|---|
+| `profile.timezone` | `text NOT NULL DEFAULT 'Europe/Berlin'` — where the user is; existing rows get the default. The client can write this column (unless the grants of migration 010 say otherwise, to be checked), so a trigger checks it |
+| `profile_check_timezone()` + trigger `trg_profile_check_timezone` | `BEFORE INSERT OR UPDATE OF timezone`: rejects a name that is not in `pg_timezone_names` (`INVALID_TIMEZONE`) |
+| `local_date(p_instant timestamptz, p_timezone text) → date` | The calendar date of an instant in a timezone (23:30 UTC on 5 November is 6 November in Auckland) |
+| `watch_log.watched_at` | The column default `(now() AT TIME ZONE 'utc')::date` is **dropped**; the trigger below fills the date |
+| `watch_log_set_local_date()` + trigger `trg_watch_log_set_local_date` | `BEFORE INSERT`, `SECURITY DEFINER` with a fixed `search_path`: a row without a date gets today in the profile's timezone; a date later than today there is rejected (`WATCHED_AT_IN_FUTURE`). The audit trigger of migration 044 is `AFTER INSERT`, so its row records the final date |
+
+The streak shown on profiles (`GET /api/insights/streaks/:profileId`) has **no table**: it is computed on request from the distinct `watch_log.watched_at` dates, in the profile's timezone. Because it reads `watch_log`, it follows the same rules as the data it comes from: rows cascade away if the profile row is ever hard-deleted, and a soft-deleted profile (`deleted_at` set by `delete_account()`) is treated as not existing by the endpoint.
+
+To check before applying: that migration 010's column grants allow or forbid the client writing `timezone` as intended, and whether `audit_profile_change()` should record a timezone change.
 
 ## Plans, rewards and referrals
 

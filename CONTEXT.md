@@ -47,7 +47,10 @@ watchpapa/
 │   │   ├── auditActions.js          # ACTION_GROUPS / AUDIT_ACTIONS / ACTION_SET / SOURCES — the one registry of audit_events.action values, served at GET /api/admin/audit-log/actions
 │   │   ├── ratelimit.js             # RL_GLOBAL / RL_MUTATION wrappers (no-op if binding absent)
 │   │   ├── time/dates.js            # pure date core (no clock, no timezone of the machine): isValidDateStr / addDays / daysBetween / isValidTimeZone / todayInZone; invalid input → RangeError
-│   │   ├── insights/streaks.js      # pure computeStreaks(dates, today) → { current, longest, lastWatchedOn }; the endpoint and the service are not built yet
+│   │   ├── insights/streaks.js      # pure computeStreaks(dates, today) → { current, longest, lastWatchedOn }
+│   │   ├── insights/service.js      # getStreaks({repo, now, userId}) (timezone fallback DEFAULT_TIME_ZONE = Europe/Berlin) and getStreaksForViewer({repo, now, viewerId, profileId}) — the visibility rule: own streak always; others only if the profile exists, is public and has no block either way; every denial is null
+│   │   ├── insights/repo.js         # createInsightsRepo(sql): getTimeZone / distinctWatchDates (dates as text, never Date) / getVisibilityFacts (soft-deleted profile = not existing); fetches facts, decides nothing
+│   │   ├── insights/loadStreaks.js  # loadStreaksFromDatabase(c, {viewerId, profileId}) — joins withSql + repo + service + real clock for the route (thin glue, no test of its own)
 │   │   ├── calendar/ics.js          # pure RFC 5545 serializer: escapeText / formatDate / formatTimestampUtc / foldLine / serializeEvent / serializeCalendar; the feed itself is not built yet
 │   │   ├── tmdb/
 │   │   │   ├── client.js            # tmdbFetch(env, path, params, {ttl, language}) — fetch + cf cache + 429 retry
@@ -62,12 +65,13 @@ watchpapa/
 │   │   │   ├── publicContent.js     # /api/search, /api/posters, /api/image-proxy, /sitemap*.xml
 │   │   │   ├── meta.js              # GET /api/meta?path= — link-preview/JSON-LD payload for the Pages Function (see SEO & Crawlability)
 │   │   │   ├── referral.js  rewards.js  announcements.js  import.js
+│   │   │   ├── insights.js          # createInsightsRoutes({auth, loadStreaks}) — GET /streaks/:profileId, mounted at /api/insights in index.js (inside the Prettier/ESLint scope, unlike the other routes)
 │   │   │   └── admin/{index,users,stats,rewardCodes,tierRewards,referrals,auditLog,announcements}.js
 │   │   ├── import/{resolve,commit,filmKey}.js  # shared by routes/import.js and cron.js (HTTP route vs. background tick)
 │   │   └── lib/{letterboxdUri,csv,meta,structuredData}.js
-│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics / insightsService; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest) + db/helpers/database.js
+│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics / insightsService / insightsRoutes; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest) + db/helpers/database.js
 ├── scripts/db-backup.sh              # nightly backup pipeline: pg_dump → gzip → age → file (run by the db-backup workflow; tested by tests/backup)
-├── Backend/src/db/migrations/        # 001–048 SQL (no 022) — apply via Supabase MCP (only thing left under Backend/)
+├── Backend/src/db/migrations/        # 001–049 SQL (no 022; 049 written and tested but NOT applied to the live database yet) — apply via Supabase MCP (only thing left under Backend/)
 ├── Frontend/functions/_middleware.js  # Cloudflare Pages Function: real 404s + edge link-preview injection (see SEO & Crawlability)
 ├── Frontend/scripts/                 # gen-og.mjs / gen-favicons.mjs (run via `npm run gen:assets`), readme-shots.mjs (regenerates Documentation/images/readme — public pages live, signed-in screens from an intercepted-Supabase demo account, never touches the real DB), screenshot + test-account helpers
 ├── Frontend/src/
@@ -184,7 +188,7 @@ watchpapa/
 | `GET` | `/api/meta?path=` | Link-preview/JSON-LD payload `{httpStatus, noindex, title, description, canonical, ogType, ogImage, jsonLd[]}` for a frontend path — consumed only by `Frontend/functions/_middleware.js` (see SEO & Crawlability); always HTTP 200, `s-maxage=86400` |
 | `GET` | `/health` | `{status:"ok"}` |
 
-**User data** (`routes/referral.js`, `rewards.js`, `announcements.js`, `import.js`, `admin/*`):
+**User data** (`routes/referral.js`, `rewards.js`, `announcements.js`, `import.js`, `insights.js`, `admin/*`):
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
@@ -194,6 +198,7 @@ watchpapa/
 | `POST` | `/api/import/jobs` | JWT + mutation limit + audit | `{uniqueFilms, ratingsSrc, watchlistSrc, watchlistId?, newWatchlistName?, conflictMode}` → inserts an `import_job` row (`pending`), advances it one step immediately via `waitUntil` (see "Import flow" below), returns `{jobId}`. No synchronous DB writes to `user_rating`/`watchlist_item` |
 | `GET` | `/api/import/jobs/:id` | JWT (no mutation limit — polled every few seconds) | `{status, done, total, unresolvedCount, unresolved?, result?, error?}` — own jobs only |
 | `DELETE` | `/api/import/jobs/:id` | JWT + mutation limit | marks a still-running job `cancelled` |
+| `GET` | `/api/insights/streaks/:profileId` | JWT (global rate limit only, not audited: read-only) | `{current, longest, lastWatchedOn, timeZone}`, computed from `watch_log` in the profile's timezone (`profile.timezone`, fallback `Europe/Berlin`). Visible: your own always; someone else's only if their profile is public, not soft-deleted and not blocked in either direction (accepted observers of a **private** profile do not see it — deliberately stricter than `can_view_ratings`). **Every denial, an unknown profile and an invalid id answer the same `404 {error:"Not found"}`**, so nothing tells a private profile from a missing one. Built from `routes/insights.js` (HTTP) → `insights/service.js` (rule) → `insights/repo.js` (SQL); consumed by `useProfileStreak` |
 | `GET` | `/api/import/export` | JWT | **JSON** `{ratings, watchlistItems}` keyed by tmdb_id — frontend composes the CSV |
 | `*` | `/api/admin/{users,stats,reward-codes,tier-rewards,referrals,audit-log,announcements}/*` | JWT + requireAdmin (role 4) | |
 
@@ -308,10 +313,10 @@ Added 2026-10 (custom 404 + general discoverability pass).
 
 | Table | PK | Key columns | Notes |
 |---|---|---|---|
-| `profile` | `uuid` (= `auth.users.id`) | `username` (unique, nullable), `role`, `bio`, `date_of_birth` (nullable), `setting_display_adult_content`, `referral_code`, `email_marketing_opt_in`, `setting_language` (default `en-US`), `setting_title_mode` (`translated`\|`native_original`), `setting_region` (nullable ISO 3166-1), `setting_watch_regions` (`TEXT[]`, ≤5), `setting_watch_providers` (`INTEGER[]`, ≤50), `avatar_type` (`default`\|`poster`\|`upload`), `avatar_poster_media_type`/`avatar_poster_tmdb_id`/`avatar_poster_path`, `avatar_upload_path`, `setting_home_row_order`/`setting_home_hidden_rows` (`TEXT[]`, ≤20 each) | role: 0=user, 3=editor, 4=admin |
+| `profile` | `uuid` (= `auth.users.id`) | `username` (unique, nullable), `role`, `bio`, `date_of_birth` (nullable), `setting_display_adult_content`, `referral_code`, `email_marketing_opt_in`, `setting_language` (default `en-US`), `setting_title_mode` (`translated`\|`native_original`), `setting_region` (nullable ISO 3166-1), `setting_watch_regions` (`TEXT[]`, ≤5), `setting_watch_providers` (`INTEGER[]`, ≤50), `avatar_type` (`default`\|`poster`\|`upload`), `avatar_poster_media_type`/`avatar_poster_tmdb_id`/`avatar_poster_path`, `avatar_upload_path`, `setting_home_row_order`/`setting_home_hidden_rows` (`TEXT[]`, ≤20 each), `timezone` (`text NOT NULL DEFAULT 'Europe/Berlin'`, validated against `pg_timezone_names` by a trigger; **migration 049, not applied yet**) | role: 0=user, 3=editor, 4=admin |
 | `user_rating` | `bigint` identity | `profile_id`, `media_type` ('movie'\|'show'\|'season'\|'episode'), `tmdb_id`, `tmdb_show_id`+`season_number`(+`episode_number`) for season/episode, `value` (1–10) | UNIQUE `(profile_id, media_type, tmdb_id)`. RLS read via `can_view_ratings()`. Insert/update fires `log_user_rating_change()` → `user_rating_history` (migration 039). |
 | `user_rating_history` | `bigint` identity | `profile_id`, `media_type`, `tmdb_id`, `value`, `changed_at` | Own-read-only; written only by the trigger above, not by clients. One row per initial rating + every later value change (not per clear). See `RatingHistoryPanel.jsx`. |
-| `watch_log` | `bigint` identity | `profile_id`, `media_type` ('movie'\|'show'), `tmdb_id`, `watched_at` (date), `created_at` | Own-rows RLS. One row per (re)watch — no uniqueness constraint. Source of truth for "watched"; see `WatchedPanel.jsx` / `useWatchLog.js`. |
+| `watch_log` | `bigint` identity | `profile_id`, `media_type` ('movie'\|'show'), `tmdb_id`, `watched_at` (date), `created_at` | Own-rows RLS. One row per (re)watch — no uniqueness constraint. Source of truth for "watched"; see `WatchedPanel.jsx` / `useWatchLog.js`. Since **migration 049 (not applied yet)** `watched_at` has no column default: a `BEFORE INSERT` trigger fills it with today in the profile's timezone and rejects a later date (`WATCHED_AT_IN_FUTURE`). The streak is computed from the distinct `watched_at` dates; there is no streak table. |
 | `profile_favourite` | `bigint` identity | `profile_id`, `position` (1–5), `media_type`, `tmdb_id` | UNIQUE `(profile_id, position)` |
 | `user_followed_movies` | `bigint` identity | `profile_id`, `tmdb_id` | UNIQUE `(profile_id, tmdb_id)` |
 | `user_followed_shows` | `bigint` identity | `profile_id`, `tmdb_id` | UNIQUE `(profile_id, tmdb_id)` |
@@ -415,7 +420,9 @@ Each resolved chunk **commits its own `ratings`/`watchlistItems` immediately** v
 | 047 | `tier_rewards` | **Applied 2026-09-08.** New `public.tier_reward` table — the per-recipient ledger for admin bulk tier rewards (`POST /api/admin/tier-rewards`). Columns `profile_id`/`batch_id`/`tier`/`duration_days`/`expires_at`/`message`/`granted_by`/`acknowledged_at`; partial index on unacked rows. Own-read RLS (`profile_id = auth.uid()`), **no** client write policy — the Worker inserts via the pooler role; `acknowledge_tier_rewards(p_ids BIGINT[] DEFAULT NULL)` SECURITY DEFINER RPC (mirrors `mark_notifications_read`) is the only client write, `EXECUTE` to `authenticated` only. Widens `notification_type_check` to allow `'tier_reward'`. `tier_reward_notify()` SECURITY DEFINER `AFTER INSERT` trigger drops one actor-less `tier_reward` notification per reward row. The actual subscription write still goes through `apply_tier_upgrade` (migration 005) — upgrade-only, so recipients already on an equal/higher effective tier are skipped and get no ledger row. New audit action `admin_tier_reward` (`worker/src/auditActions.js`). |
 | 048 | `import_jobs` | New `public.import_job` table (see schema above) — the queue behind the background CSV import. Own-read RLS; the Worker writes via the pooler role and the Cron Trigger advances rows. |
 
-To add the next migration: create `Backend/src/db/migrations/049_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
+| 049 | `profile_timezone` | **Written and tested, NOT applied to the live database yet.** `profile.timezone text NOT NULL DEFAULT 'Europe/Berlin'` (existing rows get the default), `BEFORE INSERT OR UPDATE OF timezone` trigger `profile_check_timezone()` rejects names not in `pg_timezone_names` (`INVALID_TIMEZONE`; the client can write this column). `local_date(instant, timezone)` = the calendar date of an instant in a zone. `watch_log.watched_at` loses its column default (a `BEFORE INSERT` trigger cannot tell an omitted date from an explicit one while a default fills it in first — proved with a probe), and `BEFORE INSERT` trigger `watch_log_set_local_date()` (`SECURITY DEFINER`, fixed `search_path`) fills a missing date with today in the profile's timezone and rejects a later date (`WATCHED_AT_IN_FUTURE`). It is `BEFORE` and the audit trigger of 044 is `AFTER`, so the audit row records the final date. 25 tests against a throwaway Postgres (`worker/test/db/`). **Before applying:** check migration 010's column grants for `timezone` (can a client write it?), check `audit_profile_change()` (should a timezone change be audited?), and apply with the Supabase MCP like the others. The frontend has no timezone setting yet; until one exists everybody has the default. |
+
+To add the next migration: create `Backend/src/db/migrations/050_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
 
 ---
 
@@ -608,7 +615,7 @@ Three `profile.avatar_type` values, no Worker involvement — all pure Frontend 
 3. `requireAuth` / `requireAdmin` / `mutationRateLimit` / `auditLog(...)` middleware as needed
 
 **Schema change (new migration):**
-1. Create the next-numbered file in `Backend/src/db/migrations/` (currently `049_<name>.sql`)
+1. Create the next-numbered file in `Backend/src/db/migrations/` (currently `050_<name>.sql`)
 2. Apply via `mcp__claude_ai_Supabase__apply_migration`
 3. Update the Migration History table in this file
 
@@ -764,12 +771,14 @@ palette pushed vivid. Key recurring conventions introduced:
 
 ## Recent Fixes & Features
 
-**2026-11-09 to 2026-11-18 streak groundwork, tooling and E2E (branch `feat/time-insights`, not merged):**
+**2026-11-09 to 2026-11-18 streaks end to end, tooling and tests (branch `feat/time-insights`, not merged, not pushed; migration 049 not applied):**
 
-- New pure Worker modules with tests: `src/time/dates.js` (date core), `src/insights/streaks.js` (`computeStreaks`), `src/calendar/ics.js` (ICS serializer). Not wired to any route yet; the streaks endpoint `GET /api/insights/streaks/:profileId` and `profile.timezone` (planned default `Europe/Berlin`) do not exist.
-- Frontend: `features/profile/hooks/useProfileStreak.js` + a streak element (`data-testid="streak-current"`) in the profile header (`pages/app/ProfilePage.jsx`). It calls the endpoint above and shows nothing on any error, so until the endpoint exists the page simply has no streak.
-- Tooling and CI for the Worker: see the "Code quality (Worker)" row in Tech Stack and `ci.yml`; developer guide in `Documentation/contributing.md`.
-- E2E tests moved from `tests/e2e/` to `worker/test/e2e/` with a shared helper; a new streak E2E test lives there.
+- Pure Worker modules with tests: `src/time/dates.js` (date core), `src/insights/streaks.js` (`computeStreaks`), `src/calendar/ics.js` (ICS serializer, not wired to anything: the calendar feed is cut).
+- The streak feature, built test-first in layers: `insights/repo.js` (SQL, 13 tests against a throwaway Postgres), `insights/service.js` (the visibility rule and the timezone fallback, fake repo and fixed clock), `routes/insights.js` (`GET /api/insights/streaks/:profileId`, `auth` and `loadStreaks` passed in, tested with `app.request`), `insights/loadStreaks.js` (glue, mounted in `index.js`). Visibility: own always; others only if public, not soft-deleted, no block in either direction; every denial is the same 404. Migration 049 adds `profile.timezone` and the `watch_log` date trigger (see Migration History).
+- **Soft-deleted accounts:** `delete_account()` keeps the profile row and all user data (see the 2026-10-13 finding below), so the repo reports a profile with `deleted_at` set as not existing; a deleted account's streak answers 404. The data itself is not removed by this (`watch_log` still cascades only on a hard delete of the profile row).
+- Frontend: `features/profile/hooks/useProfileStreak.js` + a streak element (`data-testid="streak-current"`) in the profile header (`pages/app/ProfilePage.jsx`); it shows nothing on any error, including the 404 for a denial. The Privacy Policy and the Help page mention the streak and the timezone.
+- Tooling and CI for the Worker: see the "Code quality (Worker)" row in Tech Stack and `ci.yml`; developer guide in `Documentation/contributing.md`. Prettier/ESLint cover only the newer modules (a whitelist in `.prettierignore` / `eslint.config.js`).
+- Tests: unit tests (vitest, run in 4 timezones by CI), database tests (`worker/test/db/`, Docker, not in CI), E2E (`worker/test/e2e/`, E2E tests moved there from `tests/e2e/`; the streak test fakes the API like the real route and covers own profile, another user's allowed streak and a denied one).
 
 **2026-10-13 documentation reality check:**
 
