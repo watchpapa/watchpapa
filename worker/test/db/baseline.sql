@@ -4,6 +4,8 @@
 -- prints array columns as plain "ARRAY", here they have their element types
 -- (text[] / integer[], read from the defaults). Nothing else of the export is loaded:
 -- these tests only need profile, and watch_log comes from the real migration 038.
+-- user_block (added 2026-11-18 for the insights repo tests) is copied from migration 020
+-- without its policies, indexes and triggers: the repo only reads the two ids.
 
 CREATE TABLE public.profile (
   id uuid NOT NULL,
@@ -40,4 +42,13 @@ CREATE TABLE public.profile (
   setting_bottom_tab_middle text NOT NULL DEFAULT 'services'::text CHECK (setting_bottom_tab_middle = ANY (ARRAY['search'::text, 'services'::text])),
   CONSTRAINT profile_pkey PRIMARY KEY (id),
   CONSTRAINT profile_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id)
+);
+
+CREATE TABLE public.user_block (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  blocker_id uuid NOT NULL REFERENCES public.profile(id) ON DELETE CASCADE,
+  blocked_id uuid NOT NULL REFERENCES public.profile(id) ON DELETE CASCADE,
+  created_at timestamp with time zone NOT NULL DEFAULT (now() AT TIME ZONE 'utc'::text),
+  CONSTRAINT user_block_no_self CHECK (blocker_id <> blocked_id),
+  UNIQUE (blocker_id, blocked_id)
 );
