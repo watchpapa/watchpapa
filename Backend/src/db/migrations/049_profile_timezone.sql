@@ -1,0 +1,1 @@
+-- Stub: the real migration comes with the tests (profile.timezone, local_date(), the triggers).
