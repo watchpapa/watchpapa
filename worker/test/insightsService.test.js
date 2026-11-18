@@ -71,25 +71,28 @@ describe("getStreaks", () => {
   it.each([
     ["no timezone stored", null],
     ["an invalid timezone stored", "Mars/Phobos"],
-  ])("falls back to the default timezone when there is %s", async (_name, stored) => {
-    // given: a log on 7 November and the instant 6 November 23:30 UTC.
-    // In Berlin it is already 7 November (00:30), so the log counts as today.
-    // In UTC it would still be 6 November and the log would lie in the future.
-    const repo = makeFakeRepo({
-      timeZones: { u1: stored },
-      dates: { u1: ["2026-11-07"] },
-    });
-    const now = clockAt("2026-11-06T23:30:00Z");
-    // when
-    const result = await getStreaks({ repo, now, userId: "u1" });
-    // then
-    expect(result).toEqual({
-      current: 1,
-      longest: 1,
-      lastWatchedOn: "2026-11-07",
-      timeZone: DEFAULT_TIME_ZONE,
-    });
-  });
+  ])(
+    "falls back to the default timezone when there is %s",
+    async (_name, stored) => {
+      // given: a log on 7 November and the instant 6 November 23:30 UTC.
+      // In Berlin it is already 7 November (00:30), so the log counts as today.
+      // In UTC it would still be 6 November and the log would lie in the future.
+      const repo = makeFakeRepo({
+        timeZones: { u1: stored },
+        dates: { u1: ["2026-11-07"] },
+      });
+      const now = clockAt("2026-11-06T23:30:00Z");
+      // when
+      const result = await getStreaks({ repo, now, userId: "u1" });
+      // then
+      expect(result).toEqual({
+        current: 1,
+        longest: 1,
+        lastWatchedOn: "2026-11-07",
+        timeZone: DEFAULT_TIME_ZONE,
+      });
+    },
+  );
 
   it("gives zeros for a user without logs", async () => {
     // given
