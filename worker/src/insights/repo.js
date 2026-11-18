@@ -17,6 +17,7 @@ async function distinctWatchDates(sql, userId) {
   return rows.map((row) => row.watchedOn);
 }
 
+// A soft-deleted profile (delete_account() keeps the row) counts as not existing.
 async function getVisibilityFacts(sql, viewerId, profileId) {
   const [row] = await sql`
     select
@@ -27,7 +28,8 @@ async function getVisibilityFacts(sql, viewerId, profileId) {
            or (blocker_id = ${profileId} and blocked_id = ${viewerId})
       ) as "isBlocked"
     from public.profile
-    where profile.id = ${profileId}`;
+    where profile.id = ${profileId}
+      and profile.deleted_at is null`;
   if (!row) {
     return { exists: false, isPrivate: false, isBlocked: false };
   }
