@@ -62,6 +62,11 @@ async function waitUntilReady(url) {
   throw new Error("the Postgres container did not become ready");
 }
 
+// The text of a migration file, for tests that apply it themselves (inside a transaction).
+export function readMigration(name) {
+  return readFileSync(resolve(MIGRATIONS_DIR, name), "utf8");
+}
+
 export async function startTestDatabase({ migrations = [] } = {}) {
   const container = startContainer();
   try {
