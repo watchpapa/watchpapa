@@ -56,9 +56,10 @@ export default [
     },
   },
   {
-    // E2E tests fake Supabase replies, whose keys are snake_case by contract
-    // (access_token, created_at, ...). Variables must still be camelCase.
-    files: ["test/e2e/**/*.js"],
+    // E2E and database tests use names from outside: Supabase replies are snake_case by
+    // contract (access_token, created_at, ...), and postgres.js has options like fetch_types.
+    // Variables and functions must still be camelCase.
+    files: ["test/e2e/**/*.js", "test/db/**/*.js"],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   prettier,
