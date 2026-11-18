@@ -158,4 +158,12 @@ describe("getStreaks", () => {
   });
 });
 
+// Contract for getStreaksForViewer({ repo, now, viewerId, profileId }) — decided 2026-11-18:
+// - returns the result of getStreaks for profileId, or null when the viewer may not see it
+// - a viewer always sees their own streak (viewerId equals profileId)
+// - someone else sees it only when the profile exists, is public and has no block in either direction
+// - a private profile's streak is not visible to anybody else, not even to an accepted observer
+// - a profile that does not exist gives null, the same as a denial, so nothing tells them apart
+// - an error from the repo is not caught, it reaches the caller
+
 describe.todo("getStreaksForViewer");
