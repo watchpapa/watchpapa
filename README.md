@@ -69,7 +69,7 @@ Every movie, show, season, episode and person has its own page: rate it, log a w
 
 ### 👤 Your library, profile and people
 
-Keep several named **watchlists** (rating a title or logging a watch takes it off the list for you), pin five **favourites**, choose a banner and avatar, and share a profile card. Observe friends to get an **activity feed** and see their ratings on the titles you're looking at; private accounts, blocking and notifications are built in.
+Keep several named **watchlists** (rating a title or logging a watch takes it off the list for you), pin five **favourites**, choose a banner and avatar, and share a profile card. Your profile shows a **watch streak**, the days in a row you logged a watch, counted by the clock of your own timezone. Observe friends to get an **activity feed** and see their ratings on the titles you're looking at; private accounts, blocking and notifications are built in (a private account's streak stays hidden too).
 
 <div align="center">
 <img src="Documentation/images/readme/profile.webp" alt="A profile page with banner, bio, observers and observing counts, five favourites and rating statistics" width="100%">

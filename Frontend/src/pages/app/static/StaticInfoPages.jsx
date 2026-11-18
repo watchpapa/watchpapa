@@ -412,7 +412,8 @@ function HelpPage({ session }) {
         <p>
           Switch on <strong>Private account</strong> in <strong>Settings → Privacy</strong>. People
           must then request to observe you, and your ratings and stats stay hidden until you approve
-          them. Your username, avatar, bio and favourites remain visible.
+          them. Your watch streak stays hidden from everyone but you, even from people you approve.
+          Your username, avatar, bio and favourites remain visible.
         </p>
         <h3>Can I block someone?</h3>
         <p>
@@ -822,8 +823,8 @@ function PrivacyPage({ session }) {
         <p>
           Your bio (up to 200 characters), your avatar choice — a poster you picked, or a photo you
           uploaded — and your settings: content language, title mode, country, watch regions,
-          streaming services, home-page layout, adult-content preferences, and whether your account
-          is private or allows profile sharing.
+          streaming services, home-page layout, adult-content preferences, your timezone (Europe/Berlin by default), and
+          whether your account is private or allows profile sharing.
         </p>
         <h3>Activity</h3>
         <p>
@@ -870,6 +871,12 @@ function PrivacyPage({ session }) {
           username, avatar, bio and favourites are visible to anyone; ratings and stats are visible to
           others unless your account is private; watchlists, your diary, rating history and followed
           titles are visible only to you.
+        </p>
+        <p>
+          Your current and longest watch streak is counted from the dates in your diary and shown on
+          your profile to other users unless your account is private or one of you has blocked the other; the diary
+          entries themselves stay visible only to you. Your timezone decides where one day ends and
+          the next begins for that count and for the date of a new diary entry.
         </p>
         <p>
           The audit log helps us detect and prevent unauthorised access and abuse, and support you
