@@ -13,6 +13,7 @@ import {
 // - getVisibilityFacts(viewerId, profileId) returns { exists, isPrivate, isBlocked }
 // - exists is false for an unknown profile, and isPrivate and isBlocked are then false
 // - isBlocked is true when either of the two users has blocked the other
+// - a soft-deleted profile (delete_account() sets deleted_at and keeps the row) counts as not existing, like in the admin routes; added 2026-11-18 after looking at the live database
 // - the repo decides nothing: who may see what is the service's rule
 
 const VIEWER_ID = "00000000-0000-0000-0000-000000000001";
@@ -43,12 +44,13 @@ function withRepo(work) {
 async function insertUser(
   transaction,
   id,
-  { isPrivate = false, timeZone = "Europe/Berlin" } = {},
+  { isPrivate = false, timeZone = "Europe/Berlin", isDeleted = false } = {},
 ) {
   await transaction`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`;
   await transaction`
-    insert into public.profile (id, username, is_private, timezone)
-    values (${id}, ${`user_${id.slice(-2)}`}, ${isPrivate}, ${timeZone})`;
+    insert into public.profile (id, username, is_private, timezone, deleted_at)
+    values (${id}, ${`user_${id.slice(-2)}`}, ${isPrivate}, ${timeZone},
+            ${isDeleted ? new Date() : null})`;
 }
 
 // An explicit past date, so the trigger of migration 049 keeps it as it is.
@@ -208,6 +210,22 @@ describe("createInsightsRepo: getVisibilityFacts", () => {
     assert.deepEqual(facts, {
       exists: true,
       isPrivate: true,
+      isBlocked: false,
+    });
+  });
+
+  test("reports a soft-deleted profile as not existing, even when it is public", async () => {
+    // given: an account that was deleted with delete_account(): the row stays, deleted_at is set
+    // when
+    const facts = await withRepo(async (repo, transaction) => {
+      await insertUser(transaction, VIEWER_ID);
+      await insertUser(transaction, PROFILE_ID, { isDeleted: true });
+      return repo.getVisibilityFacts(VIEWER_ID, PROFILE_ID);
+    });
+    // then
+    assert.deepEqual(facts, {
+      exists: false,
+      isPrivate: false,
       isBlocked: false,
     });
   });
