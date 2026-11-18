@@ -9,6 +9,9 @@ import { meta } from "./routes/meta.js";
 import { search, posters, imageProxy, sitemap } from "./routes/publicContent.js";
 import { referral } from "./routes/referral.js";
 import { rewards } from "./routes/rewards.js";
+import { createInsightsRoutes } from "./routes/insights.js";
+import { requireAuth } from "./auth.js";
+import { loadStreaksFromDatabase } from "./insights/loadStreaks.js";
 import { announcements } from "./routes/announcements.js";
 import { importRoutes } from "./routes/import.js";
 import { admin } from "./routes/admin/index.js";
@@ -44,6 +47,10 @@ app.route("/", sitemap); // /sitemap*.xml
 // User data (Hyperdrive → Supabase)
 app.route("/api/referral", referral);
 app.route("/api/rewards", rewards);
+app.route(
+  "/api/insights",
+  createInsightsRoutes({ auth: requireAuth, loadStreaks: loadStreaksFromDatabase }),
+);
 app.route("/api/announcements", announcements);
 app.route("/api/import", importRoutes);
 app.route("/api/admin", admin);
