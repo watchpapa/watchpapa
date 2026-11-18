@@ -6,7 +6,7 @@ export const DEFAULT_TIME_ZONE = "Europe/Berlin";
 export async function getStreaks({ repo, now, userId }) {
   const storedTimeZone = await repo.getTimeZone(userId);
   let timeZone = storedTimeZone;
-  if (!timeZone || !isValidTimeZone(timeZone)) {
+  if (!isValidTimeZone(timeZone)) {
     timeZone = DEFAULT_TIME_ZONE;
   }
   const today = todayInZone(now(), timeZone);
