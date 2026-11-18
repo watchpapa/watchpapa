@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { getStreaks, DEFAULT_TIME_ZONE } from "../src/insights/service.js";
+import {
+  getStreaks,
+  getStreaksForViewer,
+  DEFAULT_TIME_ZONE,
+} from "../src/insights/service.js";
 
 // Contract for getStreaks({ repo, now, userId }) — decided 2026-11-18:
 // - returns { current, longest, lastWatchedOn, timeZone }
@@ -13,11 +17,18 @@ import { getStreaks, DEFAULT_TIME_ZONE } from "../src/insights/service.js";
 // - an invalid now() throws a RangeError
 // - the service reads nothing from the outside world itself: repo and now are passed in, so the same input gives the same result whatever the machine's timezone
 
-// A fake repo: plain objects, no database. A user without an entry has no timezone and no logs.
-function makeFakeRepo({ timeZones = {}, dates = {} } = {}) {
+// A fake repo: plain objects, no database. A user without an entry has no timezone and no logs,
+// and a profile without an entry in `visibility` does not exist.
+function makeFakeRepo({ timeZones = {}, dates = {}, visibility = {} } = {}) {
   return {
     getTimeZone: async (userId) => timeZones[userId] ?? null,
     distinctWatchDates: async (userId) => dates[userId] ?? [],
+    getVisibilityFacts: async (_viewerId, profileId) =>
+      visibility[profileId] ?? {
+        exists: false,
+        isPrivate: false,
+        isBlocked: false,
+      },
   };
 }
 
@@ -169,4 +180,144 @@ describe("getStreaks", () => {
 // - a profile that does not exist gives null, the same as a denial, so nothing tells them apart
 // - an error from the repo is not caught, it reaches the caller
 
-describe.todo("getStreaksForViewer");
+const PUBLIC = { exists: true, isPrivate: false, isBlocked: false };
+
+describe("getStreaksForViewer", () => {
+  // 12:00 UTC is 7 November in Auckland (01:00) but still 6 November in Berlin (13:00).
+  const now = clockAt("2026-11-06T12:00:00Z");
+  const profileData = {
+    timeZones: { profile: "Pacific/Auckland", viewer: "Europe/Berlin" },
+    dates: {
+      profile: ["2026-11-06", "2026-11-07"],
+      viewer: ["2026-11-06"],
+    },
+  };
+
+  it("shows a viewer their own streak without asking about visibility", async () => {
+    // given: the viewer's own profile; asking the repo about visibility would fail
+    const repo = makeFakeRepo(profileData);
+    repo.getVisibilityFacts = async () => {
+      throw new Error("must not be called for the own profile");
+    };
+    // when
+    const result = await getStreaksForViewer({
+      repo,
+      now,
+      viewerId: "viewer",
+      profileId: "viewer",
+    });
+    // then
+    expect(result).toEqual({
+      current: 1,
+      longest: 1,
+      lastWatchedOn: "2026-11-06",
+      timeZone: "Europe/Berlin",
+    });
+  });
+
+  it("shows another user's streak, calculated from that user's data, when the profile is public", async () => {
+    // given: a public profile in a different timezone than the viewer
+    const repo = makeFakeRepo({
+      ...profileData,
+      visibility: { profile: PUBLIC },
+    });
+    // when
+    const result = await getStreaksForViewer({
+      repo,
+      now,
+      viewerId: "viewer",
+      profileId: "profile",
+    });
+    // then: today is 7 November in the profile's zone, so both logs make a streak of 2
+    // (in the viewer's Berlin zone it would be 6 November and the log on the 7th would not count)
+    expect(result).toEqual({
+      current: 2,
+      longest: 2,
+      lastWatchedOn: "2026-11-07",
+      timeZone: "Pacific/Auckland",
+    });
+  });
+
+  it.each([
+    ["a private profile", { ...PUBLIC, isPrivate: true }],
+    [
+      "a private profile, even for an accepted observer",
+      { ...PUBLIC, isPrivate: true, isAcceptedObserver: true },
+    ],
+    ["a blocked profile", { ...PUBLIC, isBlocked: true }],
+    [
+      "a private profile that is also blocked",
+      { ...PUBLIC, isPrivate: true, isBlocked: true },
+    ],
+    ["a profile that does not exist", { ...PUBLIC, exists: false }],
+  ])("gives null for %s", async (_name, facts) => {
+    // given
+    const repo = makeFakeRepo({
+      ...profileData,
+      visibility: { profile: facts },
+    });
+    // when
+    const result = await getStreaksForViewer({
+      repo,
+      now,
+      viewerId: "viewer",
+      profileId: "profile",
+    });
+    // then
+    expect(result).toBeNull();
+  });
+
+  it("answers an unknown profile exactly like a private one, so nothing tells them apart", async () => {
+    // given: one private profile and one id nobody has
+    const repo = makeFakeRepo({
+      ...profileData,
+      visibility: { profile: { ...PUBLIC, isPrivate: true } },
+    });
+    const ask = (profileId) =>
+      getStreaksForViewer({ repo, now, viewerId: "viewer", profileId });
+    // when
+    const [privateAnswer, unknownAnswer] = await Promise.all([
+      ask("profile"),
+      ask("nobody"),
+    ]);
+    // then
+    expect(unknownAnswer).toStrictEqual(privateAnswer);
+  });
+
+  it("does not load the watch dates of a profile the viewer may not see", async () => {
+    // given: a private profile, and a repo that fails if its logs are read
+    const repo = makeFakeRepo({
+      ...profileData,
+      visibility: { profile: { ...PUBLIC, isPrivate: true } },
+    });
+    repo.distinctWatchDates = async () => {
+      throw new Error("must not be read for a denied viewer");
+    };
+    // when
+    const result = await getStreaksForViewer({
+      repo,
+      now,
+      viewerId: "viewer",
+      profileId: "profile",
+    });
+    // then
+    expect(result).toBeNull();
+  });
+
+  it("does not catch an error from the repo", async () => {
+    // given: the visibility lookup fails
+    const repo = makeFakeRepo(profileData);
+    repo.getVisibilityFacts = async () => {
+      throw new Error("database is down");
+    };
+    // when
+    const call = getStreaksForViewer({
+      repo,
+      now,
+      viewerId: "viewer",
+      profileId: "profile",
+    });
+    // then
+    await expect(call).rejects.toThrow("database is down");
+  });
+});
