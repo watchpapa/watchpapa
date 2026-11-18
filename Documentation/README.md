@@ -7,6 +7,7 @@ Last full review against the code and the live database: **2026-10-13**.
 | Document | What it covers |
 |---|---|
 | [tech-stack.md](tech-stack.md) | The stack at a glance, what is no longer used, and where each environment variable lives |
+| [contributing.md](contributing.md) | The developer guide for invited contributors: day one, how we work, commits and hooks, code style, testing practices, the tools in use |
 | [deployment.md](deployment.md) | Infrastructure, how deploys happen, secrets, everyday commands, backups and restore, troubleshooting |
 | [database/schema.md](database/schema.md) | Every `public` table, RLS policy shape, function and scheduled job, generated from the live database |
 | [subscription_system.md](subscription_system.md) | Plans and limits, early adopters, referrals, reward codes, admin tier rewards |

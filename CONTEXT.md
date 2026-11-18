@@ -23,9 +23,10 @@ Monorepo for watchpapa.tv — a web app for tracking movie/TV show releases. Vit
 | Database | Supabase PostgreSQL (managed, `slflrvbmlrpwbndzhsjp`, eu-west-1). SSL required. Plan: **Free** (downgraded from Pro 2026-10-12; usage is <1% of Pro quotas; post-downgrade `npm run test:smoke` 10/10) — the Pro-only pieces we used are replaced in-repo: breached-password check → `Frontend/src/lib/pwned.js`; daily backups → `.github/workflows/db-backup.yml` (see CI/CD). Free auto-pause is avoided by the Worker's 1/min import cron querying the DB. |
 | Auth | Supabase Auth — JWT bearer. Worker verifies **locally** via JWKS (`jose`, ES256) — no service-role round-trip. |
 | Image CDN | TMDB CDN direct: `https://image.tmdb.org/t/p/{size}{path}`. `Frontend/src/lib/tmdbImage.js` builds URLs. Canvas/share cards go through the Worker `/api/image-proxy`. |
+| Code quality (Worker) | Prettier (`worker/.prettierrc`), ESLint (`worker/eslint.config.js`), jscpd (`worker/.jscpd.json`), Husky + lint-staged + commitlint git hooks (`worker/.husky/`, installed by `npm install` in `worker/`). **Scoped to the newer modules** (`src/time`, `src/insights`, `src/calendar`, their tests, `test/e2e`) via `.prettierignore` and the `ignores` in the ESLint config; older worker code is deliberately left alone. See [Documentation/contributing.md](Documentation/contributing.md). |
 | CI/CD | Cloudflare Pages git build (`watchpapa`, `production` branch) + Cloudflare Workers Builds (`watchpapa-api`, `production`, root `worker/`). `.github/workflows/deploy-worker.yml` is a manual-dispatch backup. |
 | Email | Supabase Auth SMTP via Resend |
-| Testing | Worker: `vitest` (`worker/test/`). Root (`node --test`): `npm run test:rls` (live DB, rolled-back txns), `test:unit` (`tests/unit/` — HIBP check + password-write guard), `test:e2e` (`tests/e2e/` — Playwright against the real UI with all network mocked; needs `cd Frontend && npx playwright install chromium`), `test:backup` (`tests/backup/` — real Postgres 17 in Docker + `age`; includes a restore drill), `test:smoke` (`tests/smoke/` — live Supabase + Worker, creates and deletes one throwaway user). pytest (`tests/test_environment.py`). |
+| Testing | Worker: `vitest` (`worker/test/`, `cd worker && npm test`), run in 4 timezones by CI. **E2E** (`worker/test/e2e/`, `cd worker && npm run test:e2e`; root `npm run test:e2e` delegates there): Playwright against the real UI with all network mocked, shared setup in `worker/test/e2e/helpers/environment.js`; needs `cd Frontend && npx playwright install chromium`. Root (`node --test`): `npm run test:rls` (live DB, rolled-back txns), `test:unit` (`tests/unit/` — HIBP check + password-write guard), `test:backup` (`tests/backup/` — real Postgres 17 in Docker + `age`; includes a restore drill), `test:smoke` (`tests/smoke/` — live Supabase + Worker, creates and deletes one throwaway user). pytest (`tests/test_environment.py`). |
 
 ---
 
@@ -33,7 +34,7 @@ Monorepo for watchpapa.tv — a web app for tracking movie/TV show releases. Vit
 
 ```
 watchpapa/
-├── package.json                      # root: test runners only (test:rls/unit/e2e/backup/smoke/py)
+├── package.json                      # root: test runners only (test:rls/unit/backup/smoke/py; test:e2e delegates to worker/)
 ├── worker/                           # ── Cloudflare Worker API (Hono) ──
 │   ├── wrangler.jsonc                # bindings: HYPERDRIVE, RL_GLOBAL/RL_MUTATION; route api.watchpapa.tv/*
 │   ├── src/
@@ -45,6 +46,9 @@ watchpapa/
 │   │   ├── audit.js                 # auditLog(action, fields=[]) middleware (no fields ⇒ records no body) + setAudit(c, {targetUserId, extra}) → executionCtx.waitUntil INSERT
 │   │   ├── auditActions.js          # ACTION_GROUPS / AUDIT_ACTIONS / ACTION_SET / SOURCES — the one registry of audit_events.action values, served at GET /api/admin/audit-log/actions
 │   │   ├── ratelimit.js             # RL_GLOBAL / RL_MUTATION wrappers (no-op if binding absent)
+│   │   ├── time/dates.js            # pure date core (no clock, no timezone of the machine): isValidDateStr / addDays / daysBetween / isValidTimeZone / todayInZone; invalid input → RangeError
+│   │   ├── insights/streaks.js      # pure computeStreaks(dates, today) → { current, longest, lastWatchedOn }; the endpoint and the service are not built yet
+│   │   ├── calendar/ics.js          # pure RFC 5545 serializer: escapeText / formatDate / formatTimestampUtc / foldLine / serializeEvent / serializeCalendar; the feed itself is not built yet
 │   │   ├── tmdb/
 │   │   │   ├── client.js            # tmdbFetch(env, path, params, {ttl, language}) — fetch + cf cache + 429 retry
 │   │   │   ├── normalize.js         # TMDB payloads → the field names the UI reads (id === tmdb_id); native-title swap, regional release date, watch-provider compaction, NSFW flag
@@ -61,7 +65,7 @@ watchpapa/
 │   │   │   └── admin/{index,users,stats,rewardCodes,tierRewards,referrals,auditLog,announcements}.js
 │   │   ├── import/{resolve,commit,filmKey}.js  # shared by routes/import.js and cron.js (HTTP route vs. background tick)
 │   │   └── lib/{letterboxdUri,csv,meta,structuredData}.js
-│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards
+│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js
 ├── scripts/db-backup.sh              # nightly backup pipeline: pg_dump → gzip → age → file (run by the db-backup workflow; tested by tests/backup)
 ├── Backend/src/db/migrations/        # 001–048 SQL (no 022) — apply via Supabase MCP (only thing left under Backend/)
 ├── Frontend/functions/_middleware.js  # Cloudflare Pages Function: real 404s + edge link-preview injection (see SEO & Crawlability)
@@ -124,7 +128,8 @@ watchpapa/
 │       ├── homeRows.js               # HOME_ROW_LABELS + DEFAULT_HOME_ROW_ORDER + effectiveHomeRowOrder() — home page row registry, shared by AppHomePage.jsx and SettingsPage.jsx
 │       ├── cookieConsent.js  cn.js  validate.js  constants.js
 ├── tests/rls_tests/                  # RLS policy tests (node --test) — retarget follow inserts to tmdb_id
-├── tests/{unit,e2e,backup,smoke}/    # breached-password check · Playwright UI e2e (mocked network) · backup pipeline + restore drill · live post-downgrade smoke
+├── tests/{unit,backup,smoke}/        # breached-password check · backup pipeline + restore drill · live post-downgrade smoke (the Playwright e2e tests moved to worker/test/e2e/)
+├── .github/workflows/ci.yml             # on push/PR touching worker/: unit tests in 4 timezones (UTC, Europe/Berlin, Pacific/Auckland, America/Los_Angeles) + Prettier check, ESLint, jscpd (in the UTC job)
 ├── .github/workflows/deploy-worker.yml  # manual-dispatch backup; primary deploy = Cloudflare Workers/Pages Builds
 ├── .github/workflows/db-backup.yml      # nightly encrypted Supabase dump → R2 (Free plan has no backups)
 └── Documentation/                    # the one docs folder (README.md indexes it): releases, announcements_system, deployment, subscription_system, tech-stack, database/schema, security/security, compliance/ (GDPR records, breach plan, rights-request SOP, NDA), images/readme (README screenshots)
@@ -560,6 +565,7 @@ Three `profile.avatar_type` values, no Worker involvement — all pure Frontend 
 |---|---|---|
 | Frontend (`watchpapa` Pages) | Cloudflare Pages git build — `cd Frontend && npm run build`, publish `Frontend/dist` | push to `production` |
 | Worker (`watchpapa-api`) | Cloudflare Workers Builds — root `worker/`, `npx wrangler deploy` | push to `production` |
+| Worker CI | `.github/workflows/ci.yml` — `npm ci`, `npm test` in 4 timezones, plus `format:check`, `lint`, `dup` | every push / pull request touching `worker/` |
 | Worker (backup) | `.github/workflows/deploy-worker.yml` — `npm ci && npm test && wrangler deploy` | `workflow_dispatch` only |
 | DB backup | `.github/workflows/db-backup.yml` → `scripts/db-backup.sh` (pg_dump client 17 via the **session pooler**, gzip, `age`-encrypt) → private R2 bucket `watchpapa-db-backups` (30-day lifecycle rule) | daily 03:17 UTC + `workflow_dispatch`; a failed run emails the repo owner |
 
@@ -747,6 +753,7 @@ palette pushed vivid. Key recurring conventions introduced:
 - **Frontend data split.** `supabase` client for user tables (RLS-gated). `apiFetch()` (`lib/api.js`) → Worker for content, search, import, rewards, referral, announcements, admin.
 - **Admin fetches.** `adminFetch()` at `Frontend/src/features/admin/adminFetch.js` — auto-attaches the Bearer token.
 - **Free-plan awareness (Worker).** 50 subrequests + 10 ms CPU per request. Cache API calls share that budget → use `fetch(url, { cf: { cacheEverything, cacheTtl } })`, not `caches.default`. Fan-out endpoints cap by a wrangler `var`.
+- **Worker code quality.** New modules follow the developer guide ([Documentation/contributing.md](Documentation/contributing.md)): pure functions with the clock passed in, `RangeError` for invalid input, camelCase names (ALL_CAPS only for fixed module-level constants), Conventional Commits enforced by the commit hook. Prettier/ESLint/jscpd only cover the newer modules, so run `cd worker && npm run format:check && npm run lint && npm run dup` before pushing.
 - **Migrations are one-way.** Never modify an applied migration file. Create a new numbered file.
 - **Content locale travels as query params, never headers/JWT.** `/api/content*` and `/api/search*` are anonymous, edge-cached routes — a locale read from a JWT/DB would poison a shared cache or force it private. `lang`/`region`/`native` (see API Route Map) are the only channel; `worker/src/tmdb/client.js` `buildUrl` relies on their fixed position in the query string to keep the edge cache key stable.
 - **Adult filtering = `adult || nsfw`, not just `adult`.** TMDB's `adult` flag misses keyword-only softcore/erotica content; every gate (`useMovieData`, `useShowData`, `usePersonData`, `useActivityFeed`, and the Worker's `/discover`, `/list`, `/search`) checks `nsfw` alongside `adult`. Tune the keyword/regex/allowlist in the one file, `worker/src/tmdb/nsfw.js`.
@@ -756,6 +763,13 @@ palette pushed vivid. Key recurring conventions introduced:
 ---
 
 ## Recent Fixes & Features
+
+**2026-11-09 to 2026-11-18 streak groundwork, tooling and E2E (branch `feat/time-insights`, not merged):**
+
+- New pure Worker modules with tests: `src/time/dates.js` (date core), `src/insights/streaks.js` (`computeStreaks`), `src/calendar/ics.js` (ICS serializer). Not wired to any route yet; the streaks endpoint `GET /api/insights/streaks/:profileId` and `profile.timezone` (planned default `Europe/Berlin`) do not exist.
+- Frontend: `features/profile/hooks/useProfileStreak.js` + a streak element (`data-testid="streak-current"`) in the profile header (`pages/app/ProfilePage.jsx`). It calls the endpoint above and shows nothing on any error, so until the endpoint exists the page simply has no streak.
+- Tooling and CI for the Worker: see the "Code quality (Worker)" row in Tech Stack and `ci.yml`; developer guide in `Documentation/contributing.md`.
+- E2E tests moved from `tests/e2e/` to `worker/test/e2e/` with a shared helper; a new streak E2E test lives there.
 
 **2026-10-13 documentation reality check:**
 

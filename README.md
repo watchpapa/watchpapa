@@ -295,7 +295,7 @@ watchpapa/
 
 ## Contributing
 
-watchpapa.tv is a personal project under an all-rights-reserved licence, so outside contributions are not accepted without prior written permission. If you'd like to help, get in touch through the [contact page](https://watchpapa.tv/contact) first.
+watchpapa.tv is a personal project under an all-rights-reserved licence, so outside contributions are not accepted without prior written permission. If you'd like to help, get in touch through the [contact page](https://watchpapa.tv/contact) first. If you have been invited to work on the project, start with the [developer guide](Documentation/contributing.md): how to run and test, how commits and hooks work, code style and testing practices.
 
 ## Licence
 
