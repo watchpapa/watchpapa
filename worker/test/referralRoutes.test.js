@@ -1,45 +1,46 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { Hono } from "hono";
-import { referral } from "../src/routes/referral.js";
+import { createReferralRoutes } from "../src/routes/referral.js";
+import { createReferralRepo } from "../src/referral/repo.js";
+import { useReferralCode } from "../src/referral/service.js";
+import { mutationRateLimit } from "../src/ratelimit.js";
 
 // Characterization tests for POST /api/referral/use/:code, written 2026-11-21 BEFORE the
-// refactoring (Phase 6). They pin what the route does today, so that the refactoring
-// (repo, service, thin route) can be proven to change nothing. Do not edit them during
-// the pure refactoring steps.
-// What the route does today:
-// - it needs a login (requireAuth) and is rate limited per user (mutationRateLimit)
+// refactoring (Phase 6). They pin what the route does, so that the refactoring (repo,
+// service, thin route) can be proven to change nothing.
+// Changed 2026-11-21 (Phase 6 step 4d), after the route became a factory: the setup no
+// longer replaces modules with vi.mock, it passes fakes in. No test and no assertion changed.
+// What the route does:
+// - it needs a login and is rate limited per user (the real mutationRateLimit, with a fake binding)
 // - the code is upper-cased, then must be 6 to 12 letters or digits, else 400 and no query
 // - an unknown code is 404, the caller's own code is 400, a caller who already has a
 //   referral is 409; none of these inserts anything
 // - otherwise it inserts the referral and only then calls check_and_complete_referral
 //   for the caller, and answers 200 { ok: true }
-// The statements are faked: the fake `sql` answers by the text of the statement and records
-// which statements ran, in which order, and with which values.
+// The real service and the real repo run on a fake `sql`: it answers by the text of the
+// statement and records which statements ran, in which order, and with which values.
+// The audit middleware is left out (a pass-through): it has its own tests (audit.test.js).
 
 const USER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const REFERRER_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const CODE = "ABC12345";
 
-// vi.mock is hoisted above the imports, so what the mocks share must be hoisted too.
-const shared = vi.hoisted(() => ({ sql: null }));
-
-vi.mock("../src/db.js", () => ({
-  withSql: async (_c, fn) => fn(shared.sql),
-  getSql: () => shared.sql,
-  getSqlFromEnv: () => shared.sql,
-}));
+// The fake database of the current test, set by each test (and reset by beforeEach).
+let fakeSql;
 
 // A login without any token handling: a header names the user, no header means 401.
-vi.mock("../src/auth.js", () => ({
-  requireAuth: async (c, next) => {
-    const id = c.req.header("x-test-user");
-    if (!id) {
-      return c.json({ error: "Unauthorized" }, 401);
-    }
-    c.set("user", { id, email: "user@example.com" });
-    await next();
-  },
-}));
+async function loggedInByHeader(c, next) {
+  const id = c.req.header("x-test-user");
+  if (!id) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  c.set("user", { id, email: "user@example.com" });
+  await next();
+}
+
+async function noAudit(_c, next) {
+  await next();
+}
 
 const STATEMENTS = [
   ["find-referrer", "FROM public.profile WHERE referral_code"],
@@ -83,7 +84,17 @@ function createFakeSql({
 }
 
 const app = new Hono();
-app.route("/api/referral", referral);
+app.route(
+  "/api/referral",
+  createReferralRoutes({
+    auth: loggedInByHeader,
+    rateLimit: mutationRateLimit,
+    audit: noAudit,
+    // The real rules on the real repo, over the fake database of the current test.
+    useCode: (_c, { userId, code }) =>
+      useReferralCode({ repo: createReferralRepo(fakeSql), userId, code }),
+  }),
+);
 
 const executionCtx = { waitUntil: () => {}, passThroughOnException: () => {} };
 const allowedByRateLimit = {
@@ -104,11 +115,11 @@ function useCode(code, { userId = USER_ID, env = allowedByRateLimit } = {}) {
 }
 
 function statementsRun() {
-  return shared.sql.calls.map((call) => call.name);
+  return fakeSql.calls.map((call) => call.name);
 }
 
 beforeEach(() => {
-  shared.sql = createFakeSql();
+  fakeSql = createFakeSql();
 });
 
 describe("POST /api/referral/use/:code", () => {
@@ -123,7 +134,7 @@ describe("POST /api/referral/use/:code", () => {
 
   it("answers 429 when the rate limit refuses, and runs no statement", async () => {
     // given
-    shared.sql = createFakeSql({ referrer: { id: REFERRER_ID } });
+    fakeSql = createFakeSql({ referrer: { id: REFERRER_ID } });
     // when
     const response = await useCode(CODE, { env: refusedByRateLimit });
     // then
@@ -139,7 +150,7 @@ describe("POST /api/referral/use/:code", () => {
     "answers 400 and runs no statement when the code is %s",
     async (_name, code) => {
       // given
-      shared.sql = createFakeSql({ referrer: { id: REFERRER_ID } });
+      fakeSql = createFakeSql({ referrer: { id: REFERRER_ID } });
       // when
       const response = await useCode(code);
       // then
@@ -153,11 +164,11 @@ describe("POST /api/referral/use/:code", () => {
 
   it("looks the code up in upper case", async () => {
     // given
-    shared.sql = createFakeSql({ referrer: { id: REFERRER_ID } });
+    fakeSql = createFakeSql({ referrer: { id: REFERRER_ID } });
     // when
     await useCode("abc12345");
     // then
-    expect(shared.sql.calls[0]).toEqual({
+    expect(fakeSql.calls[0]).toEqual({
       name: "find-referrer",
       values: [CODE],
     });
@@ -175,7 +186,7 @@ describe("POST /api/referral/use/:code", () => {
 
   it("answers 400 when the code is the caller's own, and inserts nothing", async () => {
     // given: the code belongs to the caller
-    shared.sql = createFakeSql({ referrer: { id: USER_ID } });
+    fakeSql = createFakeSql({ referrer: { id: USER_ID } });
     // when
     const response = await useCode(CODE);
     // then
@@ -188,7 +199,7 @@ describe("POST /api/referral/use/:code", () => {
 
   it("answers 409 when the caller already used a code, and inserts nothing", async () => {
     // given
-    shared.sql = createFakeSql({
+    fakeSql = createFakeSql({
       referrer: { id: REFERRER_ID },
       existing: { id: 7 },
     });
@@ -204,13 +215,13 @@ describe("POST /api/referral/use/:code", () => {
 
   it("answers 200 and inserts the referral of the referrer and the caller", async () => {
     // given
-    shared.sql = createFakeSql({ referrer: { id: REFERRER_ID } });
+    fakeSql = createFakeSql({ referrer: { id: REFERRER_ID } });
     // when
     const response = await useCode(CODE);
     // then
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
-    const insert = shared.sql.calls.find(
+    const insert = fakeSql.calls.find(
       (call) => call.name === "insert-referral",
     );
     expect(insert.values).toEqual([REFERRER_ID, USER_ID]);
@@ -218,7 +229,7 @@ describe("POST /api/referral/use/:code", () => {
 
   it("completes the referral of the caller only after the insert", async () => {
     // given
-    shared.sql = createFakeSql({ referrer: { id: REFERRER_ID } });
+    fakeSql = createFakeSql({ referrer: { id: REFERRER_ID } });
     // when
     await useCode(CODE);
     // then: the order matters, completing looks for the row the insert creates
@@ -228,7 +239,7 @@ describe("POST /api/referral/use/:code", () => {
       "insert-referral",
       "complete-referral",
     ]);
-    expect(shared.sql.calls[3].values).toEqual([USER_ID]);
+    expect(fakeSql.calls[3].values).toEqual([USER_ID]);
   });
 
   // Added 2026-11-21 (Phase 6, race check). A KNOWN BUG, pinned as it is today: two requests of
@@ -241,7 +252,7 @@ describe("POST /api/referral/use/:code", () => {
     const uniqueViolation = Object.assign(new Error("duplicate key"), {
       code: "23505",
     });
-    shared.sql = createFakeSql({
+    fakeSql = createFakeSql({
       referrer: { id: REFERRER_ID },
       insertError: uniqueViolation,
     });
