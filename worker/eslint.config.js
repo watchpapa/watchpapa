@@ -12,6 +12,7 @@ export default [
       "src/*.js",
       "src/routes/*",
       "!src/routes/insights.js",
+      "!src/routes/referral.js",
       "src/tmdb",
       "src/lib",
       "src/import",
