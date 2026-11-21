@@ -54,8 +54,12 @@ function nameOf(text) {
 }
 
 // referrer: the row the code lookup finds, or null. existing: the row the "already used"
-// lookup finds, or null.
-function createFakeSql({ referrer = null, existing = null } = {}) {
+// lookup finds, or null. insertError: thrown by the insert, like the database does.
+function createFakeSql({
+  referrer = null,
+  existing = null,
+  insertError = null,
+} = {}) {
   const calls = [];
   const answers = {
     "find-referrer": referrer ? [referrer] : [],
@@ -68,6 +72,9 @@ function createFakeSql({ referrer = null, existing = null } = {}) {
       return [];
     }
     calls.push({ name, values });
+    if (name === "insert-referral" && insertError) {
+      throw insertError;
+    }
     return answers[name] ?? [];
   };
   sql.end = async () => {};
@@ -222,5 +229,30 @@ describe("POST /api/referral/use/:code", () => {
       "complete-referral",
     ]);
     expect(shared.sql.calls[3].values).toEqual([USER_ID]);
+  });
+
+  // Added 2026-11-21 (Phase 6, race check). A KNOWN BUG, pinned as it is today: two requests of
+  // one user at the same time both pass the "already used" check, and the second insert breaks
+  // the unique constraint on referred_id (test/db/referralRace.test.js shows it on a real
+  // database). Nobody catches the error, so the answer is 500 where the rule says 409.
+  // The race fix (step 6) turns this into a 409 on purpose and changes this test.
+  it("answers 500 when the insert breaks the unique constraint (known bug)", async () => {
+    // given: the check found nothing, but another request inserted in between
+    const uniqueViolation = Object.assign(new Error("duplicate key"), {
+      code: "23505",
+    });
+    shared.sql = createFakeSql({
+      referrer: { id: REFERRER_ID },
+      insertError: uniqueViolation,
+    });
+    // when
+    const response = await useCode(CODE);
+    // then
+    expect(response.status).toBe(500);
+    expect(statementsRun()).toEqual([
+      "find-referrer",
+      "find-referral",
+      "insert-referral",
+    ]);
   });
 });
