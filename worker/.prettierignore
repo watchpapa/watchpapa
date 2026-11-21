@@ -14,4 +14,5 @@ test/*.test.js
 !test/ics.test.js
 !test/insightsService.test.js
 !test/insightsRoutes.test.js
+!test/referralRoutes.test.js
 coverage

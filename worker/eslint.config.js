@@ -21,6 +21,7 @@ export default [
       "!test/ics.test.js",
       "!test/insightsService.test.js",
       "!test/insightsRoutes.test.js",
+      "!test/referralRoutes.test.js",
     ],
   },
   js.configs.recommended,
