@@ -23,7 +23,7 @@ Monorepo for watchpapa.tv — a web app for tracking movie/TV show releases. Vit
 | Database | Supabase PostgreSQL (managed, `slflrvbmlrpwbndzhsjp`, eu-west-1). SSL required. Plan: **Free** (downgraded from Pro 2026-10-12; usage is <1% of Pro quotas; post-downgrade `npm run test:smoke` 10/10) — the Pro-only pieces we used are replaced in-repo: breached-password check → `Frontend/src/lib/pwned.js`; daily backups → `.github/workflows/db-backup.yml` (see CI/CD). Free auto-pause is avoided by the Worker's 1/min import cron querying the DB. |
 | Auth | Supabase Auth — JWT bearer. Worker verifies **locally** via JWKS (`jose`, ES256) — no service-role round-trip. |
 | Image CDN | TMDB CDN direct: `https://image.tmdb.org/t/p/{size}{path}`. `Frontend/src/lib/tmdbImage.js` builds URLs. Canvas/share cards go through the Worker `/api/image-proxy`. |
-| Code quality (Worker) | Prettier (`worker/.prettierrc`), ESLint (`worker/eslint.config.js`), jscpd (`worker/.jscpd.json`), Husky + lint-staged + commitlint git hooks (`worker/.husky/`, installed by `npm install` in `worker/`). **Scoped to the newer modules** (`src/time`, `src/insights`, `src/calendar`, their tests, `test/e2e`) via `.prettierignore` and the `ignores` in the ESLint config; older worker code is deliberately left alone. See [Documentation/contributing.md](Documentation/contributing.md). |
+| Code quality (Worker) | Prettier (`worker/.prettierrc`), ESLint (`worker/eslint.config.js`), jscpd (`worker/.jscpd.json`), Husky + lint-staged + commitlint git hooks (`worker/.husky/`, installed by `npm install` in `worker/`). **Scoped to the newer modules** (`src/time`, `src/insights`, `src/referral`, `src/calendar`, `src/routes/insights.js`, `src/routes/referral.js`, their tests, `test/e2e`) via `.prettierignore` and the `ignores` in the ESLint config; older worker code is deliberately left alone. See [Documentation/contributing.md](Documentation/contributing.md). |
 | CI/CD | Cloudflare Pages git build (`watchpapa`, `production` branch) + Cloudflare Workers Builds (`watchpapa-api`, `production`, root `worker/`). `.github/workflows/deploy-worker.yml` is a manual-dispatch backup. |
 | Email | Supabase Auth SMTP via Resend |
 | Testing | Worker: `vitest` (`worker/test/`, `cd worker && npm test`), run in 4 timezones by CI. **Database trigger tests** (`worker/test/db/`, `cd worker && npm run test:db`; needs Docker): a throwaway `postgres:17` container loaded from `test/db/bootstrap.sql` (roles, `auth` stub), `baseline.sql` (the `profile` table) and real migrations; nothing touches the live project. **E2E** (`worker/test/e2e/`, `cd worker && npm run test:e2e`; root `npm run test:e2e` delegates there): Playwright against the real UI with all network mocked, shared setup in `worker/test/e2e/helpers/environment.js`; needs `cd Frontend && npx playwright install chromium`. Root (`node --test`): `npm run test:rls` (live DB, rolled-back txns), `test:unit` (`tests/unit/` — HIBP check + password-write guard), `test:backup` (`tests/backup/` — real Postgres 17 in Docker + `age`; includes a restore drill), `test:smoke` (`tests/smoke/` — live Supabase + Worker, creates and deletes one throwaway user). pytest (`tests/test_environment.py`). |
@@ -51,6 +51,9 @@ watchpapa/
 │   │   ├── insights/service.js      # getStreaks({repo, now, userId}) (timezone fallback DEFAULT_TIME_ZONE = Europe/Berlin) and getStreaksForViewer({repo, now, viewerId, profileId}) — the visibility rule: own streak always; others only if the profile exists, is public and has no block either way; every denial is null
 │   │   ├── insights/repo.js         # createInsightsRepo(sql): getTimeZone / distinctWatchDates (dates as text, never Date) / getVisibilityFacts (soft-deleted profile = not existing); fetches facts, decides nothing
 │   │   ├── insights/loadStreaks.js  # loadStreaksFromDatabase(c, {viewerId, profileId}) — joins withSql + repo + service + real clock for the route (thin glue, no test of its own)
+│   │   ├── referral/repo.js         # createReferralRepo(sql): findReferrerIdByCode / hasUsedCode / insertReferral({referrerId, referredId}) → true or false (`INSERT … ON CONFLICT (referred_id) DO NOTHING RETURNING id`, false = the user already had a referral) / completeReferralIfDone; only SQL, decides no rule
+│   │   ├── referral/service.js      # useReferralCode({repo, userId, code}) → { outcome } with OUTCOME.OK / INVALID_FORMAT / NOT_FOUND / OWN_CODE / ALREADY_USED; the rules in order (upper-case, format 6-12 letters or digits, unknown code, own code, already used, insert, only then complete); knows nothing about HTTP
+│   │   ├── referral/useCode.js      # useReferralCodeFromDatabase(c, {userId, code}) — joins withSql + repo + service for the route (thin glue, no test of its own)
 │   │   ├── calendar/ics.js          # pure RFC 5545 serializer: escapeText / formatDate / formatTimestampUtc / foldLine / serializeEvent / serializeCalendar; the feed itself is not built yet
 │   │   ├── tmdb/
 │   │   │   ├── client.js            # tmdbFetch(env, path, params, {ttl, language}) — fetch + cf cache + 429 retry
@@ -64,12 +67,13 @@ watchpapa/
 │   │   │   ├── content.js           # /api/content/* — detail, list, discover, genres, watch/regions, watch/providers, config/locales, POST batch, POST releases
 │   │   │   ├── publicContent.js     # /api/search, /api/posters, /api/image-proxy, /sitemap*.xml
 │   │   │   ├── meta.js              # GET /api/meta?path= — link-preview/JSON-LD payload for the Pages Function (see SEO & Crawlability)
-│   │   │   ├── referral.js  rewards.js  announcements.js  import.js
+│   │   │   ├── rewards.js  announcements.js  import.js
+│   │   │   ├── referral.js          # createReferralRoutes({auth, rateLimit, audit, useCode}) — POST /use/:code, a thin handler: outcome → [status, message] table; mounted at /api/referral in index.js with the real requireAuth / mutationRateLimit / auditLog("referral", ["code"]) / useReferralCodeFromDatabase (inside the Prettier/ESLint scope)
 │   │   │   ├── insights.js          # createInsightsRoutes({auth, loadStreaks}) — GET /streaks/:profileId, mounted at /api/insights in index.js (inside the Prettier/ESLint scope, unlike the other routes)
 │   │   │   └── admin/{index,users,stats,rewardCodes,tierRewards,referrals,auditLog,announcements}.js
 │   │   ├── import/{resolve,commit,filmKey}.js  # shared by routes/import.js and cron.js (HTTP route vs. background tick)
 │   │   └── lib/{letterboxdUri,csv,meta,structuredData}.js
-│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics / insightsService / insightsRoutes; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest) + db/helpers/database.js
+│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics / insightsService / insightsRoutes / referralService / referralRoutes; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest; insights repo, timezone triggers, referral repo and the referral race) + db/helpers/database.js
 ├── scripts/db-backup.sh              # nightly backup pipeline: pg_dump → gzip → age → file (run by the db-backup workflow; tested by tests/backup)
 ├── Backend/src/db/migrations/        # 001–049 SQL (no 022; 049 written and tested but NOT applied to the live database yet) — apply via Supabase MCP (only thing left under Backend/)
 ├── Frontend/functions/_middleware.js  # Cloudflare Pages Function: real 404s + edge link-preview injection (see SEO & Crawlability)
@@ -192,7 +196,7 @@ watchpapa/
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|
-| `POST` | `/api/referral/use/:code` | JWT + mutation limit + audit | |
+| `POST` | `/api/referral/use/:code` | JWT + mutation limit + audit | `{ok:true}`. The code is upper-cased and must be 6-12 letters or digits (`400 Invalid referral code format`); unknown code `404`; your own code `400`; you already used a code `409`. **Two requests of one user at the same time end as one success and one `409`** (the insert is `ON CONFLICT (referred_id) DO NOTHING`; before 2026-11-21 the second was a `500`). Built from `routes/referral.js` (HTTP) → `referral/service.js` (rules) → `referral/repo.js` (SQL); `check_and_complete_referral` and the reward triggers are untouched |
 | `POST` | `/api/rewards/claim` | JWT + mutation limit + audit | `sql.begin()` transaction |
 | `GET`/`POST`/`PATCH` | `/api/announcements[/…]` | public GET; JWT + requireEditor writes | SQL on `announcements`; POST/PATCH/archive audited |
 | `POST` | `/api/import/jobs` | JWT + mutation limit + audit | `{uniqueFilms, ratingsSrc, watchlistSrc, watchlistId?, newWatchlistName?, conflictMode}` → inserts an `import_job` row (`pending`), advances it one step immediately via `waitUntil` (see "Import flow" below), returns `{jobId}`. No synchronous DB writes to `user_rating`/`watchlist_item` |
@@ -324,7 +328,7 @@ Added 2026-10 (custom 404 + general discoverability pass).
 | `reward_codes` | `uuid` | `code`, `tier`, `duration_days`, `max_uses`, `is_active` | |
 | `reward_code_claims` | `uuid` | `code_id`, `profile_id` | Prevents duplicate claims |
 | `tier_reward` | `bigint` identity | `profile_id`, `batch_id`, `tier`, `duration_days` (NULL = lifetime), `expires_at`, `message` (≤280), `granted_by`, `acknowledged_at` | Per-recipient ledger for admin bulk tier rewards (migration 047, `/admin/tier-rewards`). Own-read RLS; no client writes — Worker inserts, `acknowledge_tier_rewards(p_ids)` RPC clears. `AFTER INSERT` trigger `tier_reward_notify()` drops a `tier_reward` notification. `TierRewardModal.jsx` shows unacked rows as a one-time popup. |
-| `referrals` | `uuid` | `referrer_id`, `referred_id` (unique) | |
+| `referrals` | `uuid` | `referrer_id`, `referred_id` (`UNIQUE`, constraint `referrals_referred_id_key`: a user can use one code, and the route's `ON CONFLICT (referred_id)` relies on it) | CHECK `referrer_id <> referred_id` |
 | `audit_events` | `uuid` | `action`, `user_id`, `target_user_id`, `email`, `ip`, `method`, `path`, `body`, `status`, `source` (`worker`\|`db`\|`auth`), `created_at` | Written by the Worker's `auditLog` middleware (`source='worker'`) or a DB trigger via `audit_write()` (`source='db'`, migration 044); `auth` events live separately in Supabase's own `auth.audit_log_entries`, read-only. RLS: no client SELECT/INSERT — admin-only via the Worker. 90-day retention (migration 023). |
 | `announcements` | `uuid` | `title`, `body`, `archived`, `author_id`, `archived_by`, `archived_at` | |
 | `watchlist` | `bigint` identity | `profile_id`, `name`, `created_at`, `updated_at` | Per-tier limit enforced by `enforce_watchlist_limit` trigger |
@@ -770,6 +774,12 @@ palette pushed vivid. Key recurring conventions introduced:
 ---
 
 ## Recent Fixes & Features
+
+**2026-11-21 refactoring `routes/referral.js` and a race fix (branch `feat/time-insights`, not merged, not pushed):**
+
+- `POST /api/referral/use/:code` was one 31-line handler mixing HTTP, four rules and SQL, with no tests. It now has the same seam as the streaks: `referral/repo.js` (SQL), `referral/service.js` (the rules, an outcome name), `routes/referral.js` (a factory with `auth`, `rateLimit`, `audit` and `useCode` passed in, a thin handler), `referral/useCode.js` (glue). Done in small steps with 11 characterization tests written first (now 12 with the race case), unchanged and green through every pure refactoring step; each step is logged in the (gitignored) refactoring notes.
+- **Fixed: using a code twice at the same time answered 500.** The route checked "already used" with a SELECT and inserted with a second statement; two requests of one user could both pass the check and the second insert broke the unique constraint on `referrals.referred_id` (Postgres error `23505`). The data was always safe, only the answer was wrong. The insert is now `ON CONFLICT (referred_id) DO NOTHING RETURNING id` (the live table has the unique constraint, checked read-only), and the second request gets the `409` it should. Nothing to migrate.
+- Tests: `referralService` (14, fake repo), `referralRoutes` (12, `app.request`, fakes passed in), and two Docker database tests (`referralRepo`, `referralRace`). The glue `useCode.js` and the wiring in `index.js` have no automated test (same known gap as `loadStreaks.js`).
 
 **2026-11-09 to 2026-11-18 streaks end to end, tooling and tests (branch `feat/time-insights`, not merged, not pushed; migration 049 not applied):**
 

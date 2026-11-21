@@ -82,7 +82,7 @@ On every push, CI (`.github/workflows/ci.yml`) runs all worker unit tests **in f
 
 **Libraries**: prefer what the platform has (`Intl`, `TextEncoder`, `Date.UTC`). There is no date library on purpose. Adding a dependency needs a reason you can write in one sentence; pin development tools to an exact version when their output must not change (Prettier is pinned).
 
-**Know the limits of the tools**: Prettier, ESLint and the copy-paste detector currently cover only the newer modules (`worker/src/time`, `worker/src/insights`, `worker/src/calendar`, their tests, and the E2E tests). The older worker code uses a different style and is left alone on purpose, because reformatting it would bury the history. New code goes inside the tools' scope from the start. ESLint reports real mistakes as errors and style smells (complexity, long functions, magic numbers) as warnings: a warning is either fixed in a refactor commit or written down as known.
+**Know the limits of the tools**: Prettier, ESLint and the copy-paste detector currently cover only the newer modules (`worker/src/time`, `worker/src/insights`, `worker/src/referral`, `worker/src/calendar`, the routes `worker/src/routes/insights.js` and `referral.js`, their tests, and the E2E tests). The older worker code uses a different style and is left alone on purpose, because reformatting it would bury the history. New code goes inside the tools' scope from the start. ESLint reports real mistakes as errors and style smells (complexity, long functions, magic numbers) as warnings: a warning is either fixed in a refactor commit or written down as known.
 
 ## 6. Testing
 
