@@ -87,6 +87,8 @@ export async function startTestDatabase({ migrations = [] } = {}) {
     }
     return {
       sql,
+      // For tests that need a second connection, e.g. two requests at the same time.
+      url: container.url,
       async stop() {
         await sql.end({ timeout: 2 });
         docker("rm", "-f", container.id);
