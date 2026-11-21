@@ -3,6 +3,7 @@ import { requireAuth } from "../auth.js";
 import { withSql } from "../db.js";
 import { auditLog } from "../audit.js";
 import { mutationRateLimit } from "../ratelimit.js";
+import { createReferralRepo } from "../referral/repo.js";
 
 export const referral = new Hono();
 
@@ -16,15 +17,15 @@ referral.post("/use/:code", requireAuth, mutationRateLimit, auditLog("referral",
   const userId = c.get("user").id;
 
   return withSql(c, async (sql) => {
-    const [referrer] = await sql`SELECT id FROM public.profile WHERE referral_code = ${code}`;
-    if (!referrer) return c.json({ error: "Referral code not found" }, 404);
-    if (referrer.id === userId) return c.json({ error: "You cannot use your own referral code" }, 400);
+    const repo = createReferralRepo(sql);
+    const referrerId = await repo.findReferrerIdByCode(code);
+    if (!referrerId) return c.json({ error: "Referral code not found" }, 404);
+    if (referrerId === userId) return c.json({ error: "You cannot use your own referral code" }, 400);
 
-    const [existing] = await sql`SELECT id FROM public.referrals WHERE referred_id = ${userId}`;
-    if (existing) return c.json({ error: "You have already used a referral code" }, 409);
+    if (await repo.hasUsedCode(userId)) return c.json({ error: "You have already used a referral code" }, 409);
 
-    await sql`INSERT INTO public.referrals (referrer_id, referred_id) VALUES (${referrer.id}, ${userId})`;
-    await sql`SELECT public.check_and_complete_referral(${userId})`;
+    await repo.insertReferral({ referrerId, referredId: userId });
+    await repo.completeReferralIfDone(userId);
 
     return c.json({ ok: true });
   });
