@@ -55,16 +55,18 @@ function nameOf(text) {
 }
 
 // referrer: the row the code lookup finds, or null. existing: the row the "already used"
-// lookup finds, or null. insertError: thrown by the insert, like the database does.
+// lookup finds, or null. insertConflict: the insert finds the user already has a referral and
+// inserts nothing, like INSERT ... ON CONFLICT DO NOTHING.
 function createFakeSql({
   referrer = null,
   existing = null,
-  insertError = null,
+  insertConflict = false,
 } = {}) {
   const calls = [];
   const answers = {
     "find-referrer": referrer ? [referrer] : [],
     "find-referral": existing ? [existing] : [],
+    "insert-referral": insertConflict ? [] : [{ id: 1 }],
   };
   const sql = async (strings, ...values) => {
     const name = nameOf(strings.join("?").replace(/\s+/g, " "));
@@ -73,9 +75,6 @@ function createFakeSql({
       return [];
     }
     calls.push({ name, values });
-    if (name === "insert-referral" && insertError) {
-      throw insertError;
-    }
     return answers[name] ?? [];
   };
   sql.end = async () => {};
@@ -242,24 +241,24 @@ describe("POST /api/referral/use/:code", () => {
     expect(fakeSql.calls[3].values).toEqual([USER_ID]);
   });
 
-  // Added 2026-11-21 (Phase 6, race check). A KNOWN BUG, pinned as it is today: two requests of
-  // one user at the same time both pass the "already used" check, and the second insert breaks
-  // the unique constraint on referred_id (test/db/referralRace.test.js shows it on a real
-  // database). Nobody catches the error, so the answer is 500 where the rule says 409.
-  // The race fix (step 6) turns this into a 409 on purpose and changes this test.
-  it("answers 500 when the insert breaks the unique constraint (known bug)", async () => {
-    // given: the check found nothing, but another request inserted in between
-    const uniqueViolation = Object.assign(new Error("duplicate key"), {
-      code: "23505",
-    });
+  // Added 2026-11-21 (Phase 6, race check), changed the same day by the race fix. Two requests of
+  // one user at the same time both pass the "already used" check; the insert of the second finds
+  // the user already has a referral (test/db/referralRace.test.js and referralRepo.test.js show
+  // it on a real database). It used to end as a 500 (known bug, pinned here before the fix); the
+  // rule says 409, and that is what it answers now.
+  it("answers 409 and does not complete when another request got in between", async () => {
+    // given: the check found nothing, but the insert finds the user already has a referral
     fakeSql = createFakeSql({
       referrer: { id: REFERRER_ID },
-      insertError: uniqueViolation,
+      insertConflict: true,
     });
     // when
     const response = await useCode(CODE);
     // then
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      error: "You have already used a referral code",
+    });
     expect(statementsRun()).toEqual([
       "find-referrer",
       "find-referral",

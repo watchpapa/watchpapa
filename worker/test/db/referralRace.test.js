@@ -4,12 +4,13 @@ import postgres from "postgres";
 import { startTestDatabase } from "./helpers/database.js";
 
 // What the database does when one user uses a referral code twice at the same time
-// (Phase 6, race check, 2026-11-21). The route checks "already used" with a SELECT and
-// inserts with a second statement, with nothing locking in between. These tests use the
-// route's two statements as they are today and the real table of migration 004:
+// (Phase 6, race check, 2026-11-21). The route used to check "already used" with a SELECT and
+// insert with a second statement, with nothing locking in between. These tests use those two
+// statements as they were BEFORE the race fix (the route now inserts with ON CONFLICT DO NOTHING,
+// see referralRepo.test.js) and the real table of migration 004, so they keep showing why:
 // - the unique constraint on referred_id keeps the data correct: one row, whatever happens
-// - when two requests both pass the check, the second insert fails with the Postgres error
-//   code 23505 (unique_violation), which the route does not catch today
+// - when two requests both pass the check, the second plain insert fails with the Postgres error
+//   code 23505 (unique_violation), which is what the route used to turn into a 500
 // Each test commits its rows (two connections must see each other), so every test uses
 // its own users; the database is thrown away at the end.
 

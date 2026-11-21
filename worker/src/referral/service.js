@@ -34,8 +34,16 @@ export async function useReferralCode({ repo, userId, code }) {
     return { outcome: OUTCOME.ALREADY_USED };
   }
 
+  // The check above can be passed by two requests of one user at the same time; the insert
+  // is where the database lets only one of them through.
+  const inserted = await repo.insertReferral({
+    referrerId,
+    referredId: userId,
+  });
+  if (!inserted) {
+    return { outcome: OUTCOME.ALREADY_USED };
+  }
   // Completing looks for the row the insert creates, so it has to come second.
-  await repo.insertReferral({ referrerId, referredId: userId });
   await repo.completeReferralIfDone(userId);
   return { outcome: OUTCOME.OK };
 }

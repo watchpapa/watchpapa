@@ -7,6 +7,7 @@ import { OUTCOME, useReferralCode } from "../src/referral/service.js";
 // - the rules run in this order: format, unknown code, own code, already used; the first that applies wins
 // - nothing is written unless every rule passes
 // - on success it inserts { referrerId, referredId: userId }, and only then asks the repo to complete the referral of the user
+// - the insert answers true (inserted) or false (the user already had a referral, because another request of the user got in between the check and the insert): false is ALREADY_USED too, and nothing is completed; added 2026-11-21 (Phase 6, the race fix)
 // - an error from the repo is not caught here, it reaches the caller (the route's global handler answers 500)
 // Test levels: this file checks the rules alone, with a fake repo and no HTTP. What the client is
 // told for each outcome (status, message) and the login and rate limit are in referralRoutes.test.js.
@@ -16,8 +17,13 @@ const REFERRER_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const CODE = "ABC12345";
 
 // A fake repo: plain functions, no database, and a list of the calls in the order they happened.
-// referrerId is what the lookup finds (null = no such code), hasUsed is the "already used" answer.
-function makeFakeRepo({ referrerId = null, hasUsed = false } = {}) {
+// referrerId is what the lookup finds (null = no such code), hasUsed is the "already used" answer,
+// inserted is the answer of the insert (false = the user already had a referral).
+function makeFakeRepo({
+  referrerId = null,
+  hasUsed = false,
+  inserted = true,
+} = {}) {
   const calls = [];
   const record = (name, result) => async (argument) => {
     calls.push({ name, argument });
@@ -27,7 +33,7 @@ function makeFakeRepo({ referrerId = null, hasUsed = false } = {}) {
     calls,
     findReferrerIdByCode: record("findReferrerIdByCode", referrerId),
     hasUsedCode: record("hasUsedCode", hasUsed),
-    insertReferral: record("insertReferral"),
+    insertReferral: record("insertReferral", inserted),
     completeReferralIfDone: record("completeReferralIfDone"),
   };
 }
@@ -120,6 +126,20 @@ describe("useReferralCode", () => {
       referrerId: REFERRER_ID,
       referredId: USER_ID,
     });
+  });
+
+  it("answers ALREADY_USED and does not complete when another request got in between", async () => {
+    // given: the check found nothing, but the insert finds the user already has a referral
+    const repo = makeFakeRepo({ referrerId: REFERRER_ID, inserted: false });
+    // when
+    const result = await useReferralCode({ repo, userId: USER_ID, code: CODE });
+    // then
+    expect(result).toEqual({ outcome: OUTCOME.ALREADY_USED });
+    expect(callNames(repo)).toEqual([
+      "findReferrerIdByCode",
+      "hasUsedCode",
+      "insertReferral",
+    ]);
   });
 
   it("completes the referral of the user only after the insert", async () => {
