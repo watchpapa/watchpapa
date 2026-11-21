@@ -1,9 +1,5 @@
 import { Hono } from "hono";
-import { requireAuth } from "../auth.js";
-import { auditLog } from "../audit.js";
-import { mutationRateLimit } from "../ratelimit.js";
 import { OUTCOME } from "../referral/service.js";
-import { useReferralCodeFromDatabase } from "../referral/useCode.js";
 
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
@@ -36,11 +32,3 @@ export function createReferralRoutes({ auth, rateLimit, audit, useCode }) {
 
   return routes;
 }
-
-// The wired route that index.js mounts. (Temporary: step 4e wires the factory in index.js.)
-export const referral = createReferralRoutes({
-  auth: requireAuth,
-  rateLimit: mutationRateLimit,
-  audit: auditLog("referral", ["code"]),
-  useCode: useReferralCodeFromDatabase,
-});

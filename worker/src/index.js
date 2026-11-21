@@ -3,15 +3,17 @@ import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { config } from "./env.js";
 import { TmdbError } from "./tmdb/client.js";
-import { globalRateLimit } from "./ratelimit.js";
+import { globalRateLimit, mutationRateLimit } from "./ratelimit.js";
 import { content } from "./routes/content.js";
 import { meta } from "./routes/meta.js";
 import { search, posters, imageProxy, sitemap } from "./routes/publicContent.js";
-import { referral } from "./routes/referral.js";
+import { createReferralRoutes } from "./routes/referral.js";
 import { rewards } from "./routes/rewards.js";
 import { createInsightsRoutes } from "./routes/insights.js";
 import { requireAuth } from "./auth.js";
 import { loadStreaksFromDatabase } from "./insights/loadStreaks.js";
+import { useReferralCodeFromDatabase } from "./referral/useCode.js";
+import { auditLog } from "./audit.js";
 import { announcements } from "./routes/announcements.js";
 import { importRoutes } from "./routes/import.js";
 import { admin } from "./routes/admin/index.js";
@@ -45,7 +47,15 @@ app.route("/api/image-proxy", imageProxy);
 app.route("/", sitemap); // /sitemap*.xml
 
 // User data (Hyperdrive → Supabase)
-app.route("/api/referral", referral);
+app.route(
+  "/api/referral",
+  createReferralRoutes({
+    auth: requireAuth,
+    rateLimit: mutationRateLimit,
+    audit: auditLog("referral", ["code"]),
+    useCode: useReferralCodeFromDatabase,
+  }),
+);
 app.route("/api/rewards", rewards);
 app.route(
   "/api/insights",
