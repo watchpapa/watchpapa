@@ -94,6 +94,9 @@ export function isValidTimeZone(name) {
     return false;
   }
   try {
+    // The result is thrown away on purpose: the constructor throws a RangeError for a timezone
+    // name it does not know, and that is all this function wants to find out. `undefined` is the
+    // locale (the machine's default); the timezone is the `timeZone` option.
     Intl.DateTimeFormat(undefined, { timeZone: name });
     return true;
   } catch {
