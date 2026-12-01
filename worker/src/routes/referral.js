@@ -18,9 +18,9 @@ const REFUSALS = {
 export function createReferralRoutes({ auth, rateLimit, audit, useCode }) {
   const routes = new Hono();
 
-  // POST /api/referral/use/:code  — port of Backend/src/routes/referral.js
+  // POST /api/referral/use/:code
   routes.post("/use/:code", auth, rateLimit, audit, async (c) => {
-    const code = c.req.param("code") ?? "";
+    const code = c.req.param("code");
     const { outcome } = await useCode(c, { userId: c.get("user").id, code });
     if (outcome === OUTCOME.OK) {
       return c.json({ ok: true });

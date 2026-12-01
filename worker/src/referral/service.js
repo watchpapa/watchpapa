@@ -13,7 +13,6 @@ const MIN_CODE_LENGTH = 6;
 const MAX_CODE_LENGTH = 12;
 const CODE_FORMAT = new RegExp(
   `^[A-Z0-9]{${MIN_CODE_LENGTH},${MAX_CODE_LENGTH}}$`,
-  "i",
 );
 
 // The rules run in this order, and nothing is written before all of them pass.
