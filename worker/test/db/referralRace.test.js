@@ -1,7 +1,7 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import postgres from "postgres";
-import { startTestDatabase } from "./helpers/database.js";
+import { openConnection, startTestDatabase } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // What the database does when one user uses a referral code twice at the same time
 // (Phase 6, race check, 2026-11-21). The route used to check "already used" with a SELECT and
@@ -28,20 +28,6 @@ after(async () => {
   await database?.stop();
 });
 
-// One connection per request, with the same settings as the Worker (src/db.js).
-function openConnection() {
-  return postgres(database.url, {
-    max: 1,
-    fetch_types: false,
-    prepare: false,
-  });
-}
-
-async function insertUser(id) {
-  await database.sql`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`;
-  await database.sql`insert into public.profile (id, username) values (${id}, ${`user_${id.slice(-3)}`})`;
-}
-
 // The two statements of the route, as they are today.
 function findReferral(connection, userId) {
   return connection`SELECT id FROM public.referrals WHERE referred_id = ${userId}`;
@@ -64,9 +50,12 @@ describe("referrals: using a code twice at the same time", () => {
     const firstReferrer = "00000000-0000-0000-0000-0000000000a2";
     const secondReferrer = "00000000-0000-0000-0000-0000000000a3";
     for (const id of [userId, firstReferrer, secondReferrer]) {
-      await insertUser(id);
+      await insertUser(database.sql, id);
     }
-    const [first, second] = [openConnection(), openConnection()];
+    const [first, second] = [
+      openConnection(database.url),
+      openConnection(database.url),
+    ];
     try {
       // when
       const outcomes = await Promise.allSettled([
@@ -95,9 +84,12 @@ describe("referrals: using a code twice at the same time", () => {
     const firstReferrer = "00000000-0000-0000-0000-0000000000b2";
     const secondReferrer = "00000000-0000-0000-0000-0000000000b3";
     for (const id of [userId, firstReferrer, secondReferrer]) {
-      await insertUser(id);
+      await insertUser(database.sql, id);
     }
-    const [first, second] = [openConnection(), openConnection()];
+    const [first, second] = [
+      openConnection(database.url),
+      openConnection(database.url),
+    ];
     try {
       // when: both look first, and only then both insert
       const seenByFirst = await findReferral(first, userId);

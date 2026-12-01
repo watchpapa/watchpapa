@@ -4,6 +4,7 @@ import {
   inRolledBackTransaction,
   startTestDatabase,
 } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // What a watch_log row gets as its date today, before any trigger exists:
 // - a row inserted without a date gets today's date in UTC, whatever the user's timezone
@@ -22,8 +23,7 @@ after(async () => {
 });
 
 async function insertUserWithoutDate(transaction) {
-  await transaction`insert into auth.users (id, email) values (${USER_ID}, 'db-test@example.com')`;
-  await transaction`insert into public.profile (id, username) values (${USER_ID}, 'db_test_user')`;
+  await insertUser(transaction, USER_ID);
   const [row] = await transaction`
     insert into public.watch_log (profile_id, media_type, tmdb_id)
     values (${USER_ID}, 'movie', 1)

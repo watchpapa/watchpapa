@@ -6,6 +6,7 @@ import {
   readMigration,
   startTestDatabase,
 } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // Contract for migration 049_profile_timezone.sql — decided 2026-11-18:
 // - profile.timezone is text, not null, default 'Europe/Berlin'; profiles that already exist get the default when the column is added
@@ -40,13 +41,8 @@ function withMigration(work) {
   });
 }
 
-async function createProfile(transaction, timeZone) {
-  await transaction`insert into auth.users (id, email) values (${USER_ID}, 'db-test@example.com')`;
-  if (timeZone === undefined) {
-    await transaction`insert into public.profile (id, username) values (${USER_ID}, 'db_test_user')`;
-  } else {
-    await transaction`insert into public.profile (id, username, timezone) values (${USER_ID}, 'db_test_user', ${timeZone})`;
-  }
+function createProfile(transaction, timeZone) {
+  return insertUser(transaction, USER_ID, { timeZone });
 }
 
 async function logWatch(transaction, watchedAt) {
@@ -79,8 +75,7 @@ describe("profile.timezone", () => {
     const timeZone = await inRolledBackTransaction(
       database.sql,
       async (transaction) => {
-        await transaction`insert into auth.users (id, email) values (${USER_ID}, 'db-test@example.com')`;
-        await transaction`insert into public.profile (id, username) values (${USER_ID}, 'db_test_user')`;
+        await insertUser(transaction, USER_ID);
         // when: the migration is applied afterwards
         await transaction.unsafe(readMigration(MIGRATION));
         const [row] =

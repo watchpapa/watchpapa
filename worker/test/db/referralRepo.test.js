@@ -1,8 +1,8 @@
 import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import postgres from "postgres";
 import { createReferralRepo } from "../../src/referral/repo.js";
-import { startTestDatabase } from "./helpers/database.js";
+import { openConnection, startTestDatabase } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // Contract for createReferralRepo(sql).insertReferral({ referrerId, referredId }) — decided
 // 2026-11-21 (Phase 6, step 6, the race fix):
@@ -26,19 +26,9 @@ after(async () => {
   await database?.stop();
 });
 
-// One connection per request, with the same settings as the Worker (src/db.js).
-function openConnection() {
-  return postgres(database.url, {
-    max: 1,
-    fetch_types: false,
-    prepare: false,
-  });
-}
-
 async function insertUsers(...ids) {
   for (const id of ids) {
-    await database.sql`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`;
-    await database.sql`insert into public.profile (id, username) values (${id}, ${`user_${id.slice(-3)}`})`;
+    await insertUser(database.sql, id);
   }
 }
 
@@ -54,7 +44,7 @@ describe("createReferralRepo: insertReferral", () => {
     const userId = "00000000-0000-0000-0000-0000000000c1";
     const referrerId = "00000000-0000-0000-0000-0000000000c2";
     await insertUsers(userId, referrerId);
-    const connection = openConnection();
+    const connection = openConnection(database.url);
     try {
       // when
       const inserted = await createReferralRepo(connection).insertReferral({
@@ -75,7 +65,7 @@ describe("createReferralRepo: insertReferral", () => {
     const firstReferrer = "00000000-0000-0000-0000-0000000000d2";
     const secondReferrer = "00000000-0000-0000-0000-0000000000d3";
     await insertUsers(userId, firstReferrer, secondReferrer);
-    const connection = openConnection();
+    const connection = openConnection(database.url);
     try {
       const repo = createReferralRepo(connection);
       await repo.insertReferral({
@@ -101,7 +91,10 @@ describe("createReferralRepo: insertReferral", () => {
     const firstReferrer = "00000000-0000-0000-0000-0000000000e2";
     const secondReferrer = "00000000-0000-0000-0000-0000000000e3";
     await insertUsers(userId, firstReferrer, secondReferrer);
-    const [first, second] = [openConnection(), openConnection()];
+    const [first, second] = [
+      openConnection(database.url),
+      openConnection(database.url),
+    ];
     try {
       // when
       const outcomes = await Promise.allSettled([

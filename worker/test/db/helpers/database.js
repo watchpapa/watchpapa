@@ -40,6 +40,13 @@ function startContainer() {
   return { id, url: `postgresql://postgres:pw@127.0.0.1:${port}/postgres` };
 }
 
+// A connection with the same driver and settings as the Worker (src/db.js), so a DATE comes
+// back the same way. One connection, because a test that needs two requests at the same time
+// opens two.
+export function openConnection(url) {
+  return postgres(url, { max: 1, fetch_types: false, prepare: false });
+}
+
 const sleep = (ms) =>
   new Promise((resolveDelay) => setTimeout(resolveDelay, ms));
 
@@ -71,12 +78,7 @@ export async function startTestDatabase({ migrations = [] } = {}) {
   const container = startContainer();
   try {
     await waitUntilReady(container.url);
-    // Same driver and settings as the Worker (src/db.js), so a DATE comes back the same way.
-    const sql = postgres(container.url, {
-      max: 1,
-      fetch_types: false,
-      prepare: false,
-    });
+    const sql = openConnection(container.url);
     const files = [
       resolve(HERE, "../bootstrap.sql"),
       resolve(HERE, "../baseline.sql"),

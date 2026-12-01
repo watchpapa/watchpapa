@@ -4,6 +4,7 @@ import { loadStreaksFromDatabase } from "../../src/insights/loadStreaks.js";
 import { useReferralCodeFromDatabase } from "../../src/referral/useCode.js";
 import { OUTCOME } from "../../src/referral/service.js";
 import { startTestDatabase } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // The two "glue" functions that join a request's database connection, the repo and the service:
 // loadStreaksFromDatabase (streaks route) and useReferralCodeFromDatabase (referral route).
@@ -52,13 +53,6 @@ function makeContext() {
   return { c, closing };
 }
 
-async function insertUser(id, { isPrivate = false, referralCode = null } = {}) {
-  await database.sql`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`;
-  await database.sql`
-    insert into public.profile (id, username, is_private, referral_code)
-    values (${id}, ${`user_${id.slice(-3)}`}, ${isPrivate}, ${referralCode})`;
-}
-
 // An explicit date in the past, so the trigger of migration 049 keeps it as it is.
 async function insertWatches(userId, dates) {
   for (const date of dates) {
@@ -84,9 +78,9 @@ describe("loadStreaksFromDatabase", () => {
   const PUBLIC_ID = "00000000-0000-0000-0000-000000000a03";
 
   before(async () => {
-    await insertUser(VIEWER_ID);
-    await insertUser(PRIVATE_ID, { isPrivate: true });
-    await insertUser(PUBLIC_ID);
+    await insertUser(database.sql, VIEWER_ID);
+    await insertUser(database.sql, PRIVATE_ID, { isPrivate: true });
+    await insertUser(database.sql, PUBLIC_ID);
     await insertWatches(VIEWER_ID, ["2025-03-01"]);
     await insertWatches(PRIVATE_ID, ["2025-03-11", "2025-03-12"]);
     await insertWatches(PUBLIC_ID, ["2025-03-10", "2025-03-11", "2025-03-12"]);
@@ -168,8 +162,8 @@ describe("useReferralCodeFromDatabase", () => {
     // given
     const referrerId = "00000000-0000-0000-0000-000000000b01";
     const userId = "00000000-0000-0000-0000-000000000b02";
-    await insertUser(referrerId, { referralCode: "GLUE0001" });
-    await insertUser(userId);
+    await insertUser(database.sql, referrerId, { referralCode: "GLUE0001" });
+    await insertUser(database.sql, userId);
     const { c } = makeContext();
     // when
     const result = await useReferralCodeFromDatabase(c, {
@@ -185,7 +179,7 @@ describe("useReferralCodeFromDatabase", () => {
   test("answers NOT_FOUND and inserts nothing for a code nobody has", async () => {
     // given
     const userId = "00000000-0000-0000-0000-000000000c01";
-    await insertUser(userId);
+    await insertUser(database.sql, userId);
     const { c } = makeContext();
     // when
     const result = await useReferralCodeFromDatabase(c, {
@@ -203,9 +197,11 @@ describe("useReferralCodeFromDatabase", () => {
     const firstReferrer = "00000000-0000-0000-0000-000000000d01";
     const secondReferrer = "00000000-0000-0000-0000-000000000d02";
     const userId = "00000000-0000-0000-0000-000000000d03";
-    await insertUser(firstReferrer, { referralCode: "GLUED001" });
-    await insertUser(secondReferrer, { referralCode: "GLUED002" });
-    await insertUser(userId);
+    await insertUser(database.sql, firstReferrer, { referralCode: "GLUED001" });
+    await insertUser(database.sql, secondReferrer, {
+      referralCode: "GLUED002",
+    });
+    await insertUser(database.sql, userId);
     await database.sql`
       insert into public.referrals (referrer_id, referred_id) values (${firstReferrer}, ${userId})`;
     const { c } = makeContext();
@@ -222,7 +218,7 @@ describe("useReferralCodeFromDatabase", () => {
   test("hands the connection to waitUntil to be closed", async () => {
     // given
     const userId = "00000000-0000-0000-0000-000000000e01";
-    await insertUser(userId);
+    await insertUser(database.sql, userId);
     const { c, closing } = makeContext();
     // when
     await useReferralCodeFromDatabase(c, { userId, code: "NOBODY99" });

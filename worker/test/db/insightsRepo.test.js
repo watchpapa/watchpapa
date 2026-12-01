@@ -5,6 +5,7 @@ import {
   inRolledBackTransaction,
   startTestDatabase,
 } from "./helpers/database.js";
+import { insertUser } from "./helpers/fixtures.js";
 
 // Contract for createInsightsRepo(sql) — decided 2026-11-18:
 // - getTimeZone(userId) returns the user's profile.timezone, or null when the profile does not exist
@@ -39,18 +40,6 @@ function withRepo(work) {
   return inRolledBackTransaction(database.sql, (transaction) =>
     work(createInsightsRepo(transaction), transaction),
   );
-}
-
-async function insertUser(
-  transaction,
-  id,
-  { isPrivate = false, timeZone = "Europe/Berlin", isDeleted = false } = {},
-) {
-  await transaction`insert into auth.users (id, email) values (${id}, ${`${id}@example.com`})`;
-  await transaction`
-    insert into public.profile (id, username, is_private, timezone, deleted_at)
-    values (${id}, ${`user_${id.slice(-2)}`}, ${isPrivate}, ${timeZone},
-            ${isDeleted ? new Date() : null})`;
 }
 
 // An explicit past date, so the trigger of migration 049 keeps it as it is.
