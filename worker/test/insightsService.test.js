@@ -13,6 +13,7 @@ import {
 // - a missing or invalid timezone falls back to DEFAULT_TIME_ZONE, which is "Europe/Berlin" (decision 13: the fallback lives in the service, not in the date core)
 // - the dates come from repo.distinctWatchDates(userId) as YYYY-MM-DD text, never as Date objects
 // - the streak rules stay in computeStreaks, the service adds none
+// - a stored date the date core cannot read (before the year 1900, after 9999, "BC") is left out instead of failing the request (decided 2026-12-01: watch_log has no CHECK on watched_at, so one odd row must not turn the whole endpoint into a 500)
 // - an error from the repo is not caught, it reaches the caller
 // - an invalid now() throws a RangeError
 // - the service reads nothing from the outside world itself: repo and now are passed in, so the same input gives the same result whatever the machine's timezone
@@ -101,6 +102,32 @@ describe("getStreaks", () => {
         longest: 1,
         lastWatchedOn: "2026-11-07",
         timeZone: DEFAULT_TIME_ZONE,
+      });
+    },
+  );
+
+  it.each([
+    ["a year before 1900", "0050-01-01"],
+    ["a year after 9999", "10000-01-01"],
+    ["a BC date", "0044-03-15 BC"],
+    ["a day that does not exist", "2026-02-30"],
+  ])(
+    "leaves out a stored date it cannot read (%s) and counts the others",
+    async (_name, unreadable) => {
+      // given: two good days in a row ending today (6 November in Berlin) and one odd row
+      const repo = makeFakeRepo({
+        timeZones: { u1: "Europe/Berlin" },
+        dates: { u1: [unreadable, "2026-11-05", "2026-11-06"] },
+      });
+      const now = clockAt("2026-11-06T10:00:00Z");
+      // when
+      const result = await getStreaks({ repo, now, userId: "u1" });
+      // then
+      expect(result).toEqual({
+        current: 2,
+        longest: 2,
+        lastWatchedOn: "2026-11-06",
+        timeZone: "Europe/Berlin",
       });
     },
   );

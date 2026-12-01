@@ -1,4 +1,4 @@
-import { isValidTimeZone, todayInZone } from "../time/dates.js";
+import { isValidDateStr, isValidTimeZone, todayInZone } from "../time/dates.js";
 import { computeStreaks } from "./streaks.js";
 
 export const DEFAULT_TIME_ZONE = "Europe/Berlin";
@@ -10,7 +10,11 @@ function resolveTimeZone(storedTimeZone) {
 export async function getStreaks({ repo, now, userId }) {
   const timeZone = resolveTimeZone(await repo.getTimeZone(userId));
   const today = todayInZone(now(), timeZone);
-  const dates = await repo.distinctWatchDates(userId);
+  const storedDates = await repo.distinctWatchDates(userId);
+  // watch_log has no CHECK on watched_at, so a row can hold a date the date core refuses (year 0050,
+  // year 10000). computeStreaks would throw for it and the whole endpoint would answer 500;
+  // leaving the odd row out keeps every other day counting.
+  const dates = storedDates.filter(isValidDateStr);
   return { ...computeStreaks(dates, today), timeZone };
 }
 
