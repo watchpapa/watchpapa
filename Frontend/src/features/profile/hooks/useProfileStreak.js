@@ -25,7 +25,12 @@ export function useProfileStreak(profileId, session) {
     return () => {
       cancelled = true;
     };
-  }, [profileId, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
+    // The effect uses `session` only for its access token, so it lists the token and not the
+    // whole session object: it runs again when the token changes (a new login or a refresh), not
+    // every time a new session object with the same token turns up. The rule
+    // react-hooks/exhaustive-deps would ask for `session`, hence the disable on the next line.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileId, session?.access_token]);
 
   return { streak: result.forProfileId === profileId ? result.data : null };
 }
