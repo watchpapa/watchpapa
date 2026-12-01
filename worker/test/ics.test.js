@@ -16,6 +16,7 @@ import {
 // - all-day events use DTSTART;VALUE=DATE:YYYYMMDD
 // - the serializer is pure: `now` is passed in, so the same input always gives the same bytes, whatever the machine's timezone
 // - invalid input throws a RangeError
+// - an invalid now throws a RangeError for a whole calendar too, also when it has no events (added 2026-12-01: the empty calendar never reads now, so the bad input used to pass without a sound)
 // - a uid with a line break is invalid (added 2026-12-01: it is written as it is, so "event-1\r\nATTENDEE:evil" would add a line of the attacker's choice to the calendar)
 
 const octets = (text) => new TextEncoder().encode(text).length;
@@ -425,6 +426,18 @@ describe("serializeCalendar", () => {
       // given
       // when
       const call = () => serializeCalendar(events, now);
+      // then
+      expect(call).toThrow(RangeError);
+    },
+  );
+
+  it.each([[new Date("garbage")], [undefined], ["2026-11-05"]])(
+    "throws a RangeError for an invalid now (%o) even when there are no events",
+    (invalidNow) => {
+      // given: nothing to serialize, so no event would ever look at now
+      const events = [];
+      // when
+      const call = () => serializeCalendar(events, invalidNow);
       // then
       expect(call).toThrow(RangeError);
     },

@@ -23,10 +23,14 @@ export function formatDate(dateStr) {
   return dateStr.replaceAll("-", "");
 }
 
-export function formatTimestampUtc(now) {
+function assertValidNow(now) {
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) {
     throw new RangeError("now must be a valid Date");
   }
+}
+
+export function formatTimestampUtc(now) {
+  assertValidNow(now);
   return now
     .toISOString()
     .replace(/[-:]/g, "")
@@ -88,6 +92,8 @@ export function serializeCalendar(events, now) {
   if (!Array.isArray(events)) {
     throw new RangeError("events must be an array");
   }
+  // Checked here as well as per event: with no events nothing else would read `now`.
+  assertValidNow(now);
 
   const header = [
     "BEGIN:VCALENDAR",
