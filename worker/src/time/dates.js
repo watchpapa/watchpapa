@@ -120,9 +120,7 @@ export function todayInZone(now, timeZone) {
   const formatter = new Intl.DateTimeFormat("en-CA", options);
   const parts = formatter.formatToParts(now);
 
-  const year = parts.find((part) => part.type === "year").value;
-  const month = parts.find((part) => part.type === "month").value;
-  const day = parts.find((part) => part.type === "day").value;
+  const partOf = (type) => parts.find((part) => part.type === type).value;
 
-  return `${year}-${month}-${day}`;
+  return `${partOf("year")}-${partOf("month")}-${partOf("day")}`;
 }
