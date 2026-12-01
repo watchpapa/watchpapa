@@ -182,6 +182,8 @@ Follow these rules when you change code.
 
 ## Code style
 
+For the principles behind these rules, with the code that shows each one and where the code falls short, read [Clean code principles](clean-code-principles.md).
+
 **Formatting** is Prettier's job: run `npm run format`, do not argue about it. Settings are in `worker/.prettierrc`.
 
 **Names**
