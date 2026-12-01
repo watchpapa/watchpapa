@@ -782,6 +782,7 @@ palette pushed vivid. Key recurring conventions introduced:
 - `calendar/ics.js` (still no caller): an event `uid` with CR or LF throws a `RangeError` (it was written as it is and could add a line to the calendar), and `serializeCalendar` checks `now` also when there are no events (`assertValidNow`). `LINE_END` names the line ending of the output.
 - `worker/test/e2e/helpers/environment.js` stops the Vite server when the start fails, so a broken browser path no longer keeps the port.
 - Comments only: the reasons for `MAX_LINE_OCTETS - 1`, `"en-CA"`, the default `.sort()` in `streaks.js`, the `eslint-disable` in `useProfileStreak.js` and the precondition on the ids in `getStreaksForViewer`.
+- **Self-review fixes, same day:** `dates.js` has `utcTimeOf` (one place for "date string to UTC time") and `partOf`; `routes/referral.js` lost an unreachable `?? ""`; the database tests share `test/db/helpers/fixtures.js` (`insertUser`) and `openConnection` in `helpers/database.js`. No test or behaviour changed. Known and left: migration 049 rejects a future `watched_at` on `INSERT` only, not on `UPDATE`.
 - Each behaviour change has tests that were red first. Unit tests are committed with their fix (the pre-commit hook blocks a red commit). `Documentation/clean-code-principles.md` has the line numbers and the "falls short" lines updated.
 
 **2026-12-01 documentation replaced with the technical writing set (branch `feat/time-insights`, not merged, not pushed):**
