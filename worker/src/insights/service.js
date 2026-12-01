@@ -26,6 +26,8 @@ function isVisibleToOthers({ exists, isPrivate, isBlocked }) {
 }
 
 // null means "not allowed" and "does not exist" alike, so the caller cannot tell them apart.
+// Precondition: viewerId and profileId are compared as text, so both must be written the same way.
+// The route lower-cases the profile id because the id in the token is lower case (routes/insights.js).
 export async function getStreaksForViewer({ repo, now, viewerId, profileId }) {
   const isOwnProfile = viewerId === profileId;
   if (!isOwnProfile) {
