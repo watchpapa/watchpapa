@@ -79,14 +79,25 @@ async function waitForServer(url, { server, output }) {
 export async function startE2eEnvironment({ port }) {
   const appUrl = appUrlFor(port);
   const frontend = startFrontend(port);
-  await waitForServer(appUrl, frontend);
-  const browser = await chromium.launch();
+  let browser;
+  try {
+    await waitForServer(appUrl, frontend);
+    browser = await chromium.launch();
+  } catch (error) {
+    // Nobody will call stop() when the start fails, so the Vite server would keep the port
+    // (--strictPort then makes the next run fail too).
+    frontend.server.kill("SIGTERM");
+    throw error;
+  }
   return {
     appUrl,
     browser,
     async stop() {
-      await browser.close();
-      frontend.server.kill("SIGTERM");
+      try {
+        await browser.close();
+      } finally {
+        frontend.server.kill("SIGTERM");
+      }
     },
   };
 }
