@@ -259,7 +259,7 @@ On every commit, git hooks (Husky) run:
 
 If a hook fails, the commit does not happen: fix the problem and commit again. Do not skip the hooks.
 
-On every push, CI (`.github/workflows/ci.yml`) runs all worker unit tests **in four timezones** (UTC, Europe/Berlin, Pacific/Auckland, America/Los_Angeles), plus the format check, lint and the copy-paste detector. CI is the safety net: it runs everything, the hook only runs what is related. CI does not run the E2E tests, the database tests or the root suites.
+On every push, CI (`.github/workflows/ci.yml`) runs all worker unit tests **in four timezones** (UTC, Europe/Berlin, Pacific/Auckland, America/Los_Angeles), plus the format check, lint and the copy-paste detector. CI is the safety net: it runs everything, the hook only runs what is related. A second job, `database`, runs the database tests (`npm run test:db`) once, in a throwaway Postgres container on the runner; it also starts when a migration in `Backend/src/db/migrations` changes. CI does not run the E2E tests or the root suites.
 
 <p align="right">(<a href="#contributing-to-watchpapatv">back to top</a>)</p>
 

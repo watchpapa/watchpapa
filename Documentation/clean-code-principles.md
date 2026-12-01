@@ -2,7 +2,7 @@
 
 This page lists the clean code principles that the newer Worker modules follow, and points at the code that shows each one. For every principle it also says **what enforces it** (a tool or a review) and **where the code falls short**, because a principle that is only claimed is not worth much. The modules in question are `worker/src/time`, `insights`, `referral` and `calendar`, the routes `insights.js` and `referral.js`, and their tests. The older Worker code is outside this page on purpose; see [Code style](contributing.md#code-style) for why.
 
-Line numbers are as of commit `b377cbc` (2026-12-01, after the review fixes). If a line no longer matches, search for the identifier in the link text. How to work with these rules day to day is in the [contributing guide](contributing.md).
+Line numbers are as of 2026-12-01, after the review fixes and the CI change (code files: commit `b377cbc`). If a line no longer matches, search for the identifier in the link text. How to work with these rules day to day is in the [contributing guide](contributing.md).
 
 ## At a glance
 
@@ -105,7 +105,7 @@ A function that gets everything through its arguments gives the same result ever
 - [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) takes `today` as an argument and never reads the clock.
 - [`todayInZone` (dates.js:101)](../worker/src/time/dates.js#L101) takes `now` and the timezone as arguments.
 
-**Enforced by:** CI. The [`timezone` matrix (ci.yml:24)](../.github/workflows/ci.yml#L24) runs every unit test in UTC, Europe/Berlin, Pacific/Auckland and America/Los_Angeles. A hidden dependency on the machine's timezone would fail there.
+**Enforced by:** CI. The [`timezone` matrix (ci.yml:29)](../.github/workflows/ci.yml#L29) runs every unit test in UTC, Europe/Berlin, Pacific/Auckland and America/Los_Angeles. A hidden dependency on the machine's timezone would fail there.
 **Falls short:** `daysInMonth` uses `new Date(year, month, 0)`, which is built in the machine's local time. It gives the right count in every zone the CI tries, but it is the one spot where the date code is not purely UTC.
 
 ## 8. One error policy
@@ -148,9 +148,9 @@ Invalid input throws a `RangeError`. A denial is one answer. An error from the d
 | jscpd | [worker/.jscpd.json](../worker/.jscpd.json) | copy-paste detection |
 | Husky | [pre-commit](../worker/.husky/pre-commit), [commit-msg](../worker/.husky/commit-msg) | runs the checks on staged files, the related tests and commitlint before a commit |
 | commitlint | [worker/commitlint.config.js](../worker/commitlint.config.js) | Conventional Commits |
-| GitHub Actions | [ci.yml](../.github/workflows/ci.yml) | format, lint, jscpd and the unit tests in four timezones on every push |
+| GitHub Actions | [ci.yml](../.github/workflows/ci.yml) | format, lint, jscpd and the unit tests in four timezones, and a second job with the database tests, on every push |
 
-**Falls short:** the tools cover a whitelist, not the whole Worker: [`ignores` (eslint.config.js:9)](../worker/eslint.config.js#L9) and [.prettierignore](../worker/.prettierignore) leave the older code alone on purpose, because reformatting it would bury the history. CI does not run the database tests or the E2E tests, so those depend on someone running them.
+**Falls short:** the tools cover a whitelist, not the whole Worker: [`ignores` (eslint.config.js:9)](../worker/eslint.config.js#L9) and [.prettierignore](../worker/.prettierignore) leave the older code alone on purpose, because reformatting it would bury the history. CI runs the database tests in a second job (added 2026-12-01), but not the E2E tests, so those depend on someone running them. I could not run the new job on GitHub from here; it was checked by running the same command on Node 22, the version CI uses.
 
 ## 12. Small, safe steps
 
