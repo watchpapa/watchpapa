@@ -16,6 +16,7 @@ import {
 // - all-day events use DTSTART;VALUE=DATE:YYYYMMDD
 // - the serializer is pure: `now` is passed in, so the same input always gives the same bytes, whatever the machine's timezone
 // - invalid input throws a RangeError
+// - a uid with a line break is invalid (added 2026-12-01: it is written as it is, so "event-1\r\nATTENDEE:evil" would add a line of the attacker's choice to the calendar)
 
 const octets = (text) => new TextEncoder().encode(text).length;
 const unfold = (text) => text.replace(/\r\n /g, "");
@@ -311,17 +312,22 @@ describe("serializeEvent with special characters and long text", () => {
 });
 
 describe("serializeEvent invalid input", () => {
-  it.each([[""], [null], [undefined], [42]])(
-    "throws a RangeError for the uid %o",
-    (uid) => {
-      // given
-      const event = { ...episode, uid };
-      // when
-      const call = () => serializeEvent(event, now);
-      // then
-      expect(call).toThrow(RangeError);
-    },
-  );
+  it.each([
+    [""],
+    [null],
+    [undefined],
+    [42],
+    ["event-1\r\nATTENDEE:mailto:evil@example.com"],
+    ["event-1\nATTENDEE:mailto:evil@example.com"],
+    ["event-1\rATTENDEE:mailto:evil@example.com"],
+  ])("throws a RangeError for the uid %o", (uid) => {
+    // given
+    const event = { ...episode, uid };
+    // when
+    const call = () => serializeEvent(event, now);
+    // then
+    expect(call).toThrow(RangeError);
+  });
 
   it.each([[null], [undefined], [42]])(
     "throws a RangeError for the summary %o",

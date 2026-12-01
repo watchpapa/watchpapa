@@ -65,6 +65,11 @@ export function serializeEvent(event, now) {
   if (typeof event.uid !== "string" || event.uid === "") {
     throw new RangeError("event.uid must be a non-empty string");
   }
+  // The uid is written as it is (unlike the summary, it is not escaped), so a line break in it
+  // would start a new line of the calendar that the caller did not mean to write.
+  if (/[\r\n]/.test(event.uid)) {
+    throw new RangeError("event.uid must not contain a line break");
+  }
 
   const lines = [
     "BEGIN:VEVENT",
