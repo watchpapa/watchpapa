@@ -20,7 +20,32 @@ Line numbers are as of 2026-12-01, after the review fixes and the CI change (cod
 | 10 | [Tests as a specification](#10-tests-as-a-specification) | A review; mutation checks by hand |
 | 11 | [Automated style and hygiene](#11-automated-style-and-hygiene) | Prettier, ESLint, jscpd, Husky, commitlint, CI |
 | 12 | [Small, safe steps](#12-small-safe-steps) | commitlint checks the format; the discipline is a review |
-| 13 | [What I decided against](#13-what-i-decided-against) | Not applicable |
+| 13 | [Appropriate data types](#13-appropriate-data-types) | A review |
+| 14 | [The principle of least astonishment](#14-the-principle-of-least-astonishment) | The tests (contract comments) and a review |
+| 15 | [YAGNI](#15-yagni) | A review |
+| 16 | [Modularity, cohesion and coupling](#16-modularity-cohesion-and-coupling) | A review; the imports show it |
+| 17 | [Interfaces and encapsulation](#17-interfaces-and-encapsulation) | ES modules (what is not exported cannot be used); a review |
+| 18 | [Composition over inheritance](#18-composition-over-inheritance) | A review |
+| 19 | [What I decided against](#19-what-i-decided-against) | Not applicable |
+
+### The course's terms, and where to find them
+
+| Term | Principle |
+|---|---|
+| Good identifier names | [1](#1-meaningful-names) |
+| Good functions: size, arguments, return values | [3](#3-small-functions-with-one-job) |
+| Appropriate use of data types | [13](#13-appropriate-data-types) |
+| Error handling and exceptions | [8](#8-one-error-policy) |
+| Single Responsibility Principle | [3](#3-small-functions-with-one-job), [5](#5-layers-with-one-job-each) |
+| Principle of Least Astonishment | [14](#14-the-principle-of-least-astonishment) |
+| YAGNI | [15](#15-yagni) |
+| Modularity, cohesion and coupling | [16](#16-modularity-cohesion-and-coupling) |
+| Interfaces, encapsulation and information hiding | [17](#17-interfaces-and-encapsulation) |
+| Inheritance and composition | [18](#18-composition-over-inheritance) |
+| Refactoring in small steps, bad smells | [12](#12-small-safe-steps), [19](#19-what-i-decided-against) |
+| Testable code: pure functions, dependency injection | [6](#6-dependencies-are-passed-in), [7](#7-pure-functions-no-hidden-input) |
+
+Some of these were not planned as principles. They were already in the code, and a name for them makes them easier to find.
 
 ## 1. Meaningful names
 
@@ -54,6 +79,8 @@ A number that means something gets a name.
 - [`parseDateStr` (dates.js:3)](../worker/src/time/dates.js#L3) and [`daysInMonth` (dates.js:15)](../worker/src/time/dates.js#L15) were extracted so that `isValidDateStr` reads as a list of checks.
 - [`isVisibleToOthers` (insights/service.js:24)](../worker/src/insights/service.js#L24) holds the whole visibility rule in one line, so the rule has a name and one place.
 - The referral route was split into a route, a service and a repository (see principle 5).
+- Arguments: a function with several inputs of a similar kind takes one object, so the call site names each one. [`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31) takes `{ repo, now, viewerId, profileId }`, so the two ids cannot be swapped by position. A function with two plain inputs stays positional: [`computeStreaks(dates, today)` (streaks.js:3)](../worker/src/insights/streaks.js#L3).
+- Return values: an answer is a plain object or a boolean, never a mix. [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) returns, at [`lastWatchedOn: null` (streaks.js:17)](../worker/src/insights/streaks.js#L17), the same shape for "no logs" (zeros and `lastWatchedOn: null`) as for a streak, so the caller needs no special case. [`insertReferral` (referral/repo.js:19)](../worker/src/referral/repo.js#L19) returns `true` or `false`.
 
 **Enforced by:** ESLint `max-lines-per-function` (30 lines, [eslint.config.js:37](../worker/eslint.config.js#L37)) and `complexity` (8, [eslint.config.js:36](../worker/eslint.config.js#L36)), both as warnings. The lint run currently has 0 warnings.
 **Falls short:** [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) validates its input and counts streaks in one function. It stays under the lint limit, so I left it.
@@ -177,7 +204,77 @@ For each fix a hand-run mutation check showed that a test fails when the fix is 
 **Enforced by:** commitlint checks that the message has the form `type(scope): subject`. Whether a commit really changes only one thing is a review.
 **Falls short:** nothing proves that a refactoring commit leaves behaviour alone except the tests. Where the tests are thin, a refactoring is only as safe as they are.
 
-## 13. What I decided against
+## 13. Appropriate data types
+
+Use the type that fits what the value is, and keep the facts the type cannot say in one place.
+
+- A calendar date is the text `YYYY-MM-DD`, not a `Date`. A `Date` carries a time and a timezone; a day does not. [`::text` (insights/repo.js:10)](../worker/src/insights/repo.js#L10) casts the database `DATE` to text so the driver cannot turn it into a `Date` at the server's midnight, and [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) works on text and compares it with `<=` ([streaks.js:14](../worker/src/insights/streaks.js#L14)).
+- An outcome is a name from a frozen object, not a loose string: [`OUTCOME` (referral/service.js:4)](../worker/src/referral/service.js#L4). The spelling lives in one place, and the route's `REFUSALS` table is keyed by it.
+- A number with a unit says so in its name: [`millisecondsPerDay` (dates.js:83)](../worker/src/time/dates.js#L83).
+- "Not allowed" and "does not exist" are the same `null` on purpose (principle 14).
+
+**Enforced by:** a review.
+**Falls short:** this is the *primitive obsession* smell. A date is a plain string, and nothing in its type says that it has been checked, so [`isValidDateStr` (dates.js:28)](../worker/src/time/dates.js#L28) is called again at every edge (`computeStreaks`, `addDays`, `daysBetween`, the service). The other choice, a small `CalendarDate` class, would have to be created and unwrapped at the database and JSON edges, where the value is text anyway. I took the repeated check over the extra type.
+
+## 14. The principle of least astonishment
+
+A function does what its name and its neighbours lead a reader to expect.
+
+- A predicate answers `true` or `false` and does not throw ([`isValidDateStr` (dates.js:28)](../worker/src/time/dates.js#L28), [`isValidTimeZone` (dates.js:89)](../worker/src/time/dates.js#L89)). A function that transforms a value throws a `RangeError` for bad input ([`addDays` (dates.js:55)](../worker/src/time/dates.js#L55), [`daysBetween` (dates.js:72)](../worker/src/time/dates.js#L72)). A caller can tell which is which from the name.
+- [`notFound` (routes/insights.js:10)](../worker/src/routes/insights.js#L10) gives the same answer for five different reasons, so the route never tells a caller something they should not know.
+- Having no logs is a normal answer, not an error: zeros and `lastWatchedOn: null` ([streaks.js:17](../worker/src/insights/streaks.js#L17)).
+- A bad `now` throws also when there is nothing to write ([`assertValidNow` (ics.js:30)](../worker/src/calendar/ics.js#L30)). Before the review of 2026-11-30, `serializeCalendar([], "garbage")` stayed quiet and threw as soon as the calendar had one event, which is the kind of surprise this principle is about.
+
+**Enforced by:** the tests, which state each module's promises in a contract comment, and a review.
+**Falls short:** `addDays("1900-01-01", -1)` returns `"1899-12-31"`, a date that `isValidDateStr` then rejects, so the result of one function is not always accepted by the next. And a denial is a `null` that the caller has to remember to handle ([`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31)); it is explained in a comment, but an exception would be louder.
+
+## 15. YAGNI
+
+Do not build what nothing needs yet.
+
+- No `compareDates` helper: `YYYY-MM-DD` text already compares correctly with `<=`, so a wrapper would add nothing ([streaks.js:14](../worker/src/insights/streaks.js#L14)).
+- The calendar feed was cut for time (details in principle 19), and so was a rule that streaks count only from launch day.
+- No class, no plugin point and no configuration for the streak code: it has one caller.
+
+**Enforced by:** a review.
+**Falls short, and this is the clearest case in the codebase:** [`addDays` (dates.js:55)](../worker/src/time/dates.js#L55) and all of [`ics.js`](../worker/src/calendar/ics.js) (119 lines, 73 tests) have no caller in `src`. They were written for the calendar feed before anything needed them, and then the feed was cut. That is what YAGNI warns against. They stay, tested, and they cost upkeep: the review of 2026-11-30 spent fixes on them (a `uid` with a line break, an unchecked `now`). Deleting them would be the consistent move.
+
+## 16. Modularity, cohesion and coupling
+
+Each module has one topic, and the dependencies run in one direction.
+
+- The folders are topics: `time/` (calendar dates and timezones), `insights/` (streaks), `referral/`, `calendar/` (ICS text). [`time/dates.js`](../worker/src/time/dates.js) is cohesive: every function is about calendar dates or timezones, and none reads the clock, the database or a request (`now` is passed in).
+- Dependencies go one way and have no cycle: the date core imports nothing of ours; streaks ([`../time/dates.js` (streaks.js:1)](../worker/src/insights/streaks.js#L1)) and the ICS code ([`../time/dates.js` (ics.js:1)](../worker/src/calendar/ics.js#L1)) import it; the service imports the date core and streaks ([`../time/dates.js` (insights/service.js:1)](../worker/src/insights/service.js#L1), [`./streaks.js` (insights/service.js:2)](../worker/src/insights/service.js#L2)).
+- The database is imported in two files only: [`../db.js` (loadStreaks.js:1)](../worker/src/insights/loadStreaks.js#L1) and [`../db.js` (useCode.js:1)](../worker/src/referral/useCode.js#L1). The two routes import Hono and nothing about SQL ([routes/insights.js:1](../worker/src/routes/insights.js#L1), [routes/referral.js:1-2](../worker/src/routes/referral.js#L1-L2)), and the services import no HTTP and no SQL.
+
+**Enforced by:** a review. No tool checks the direction of imports here.
+**Falls short:** the two glue functions take the whole Hono context `c` ([loadStreaks.js:7](../worker/src/insights/loadStreaks.js#L7), [useCode.js:9](../worker/src/referral/useCode.js#L9)) only to call `withSql`, so they are tied to Hono. The referral route also knows the service's outcome names (`OUTCOME`), which is a one-way dependency I accepted: the route has to turn each name into a status.
+
+## 17. Interfaces and encapsulation
+
+A module shows what a caller needs and hides how it works.
+
+- Each repository exports one factory, [`createInsightsRepo` (insights/repo.js:39)](../worker/src/insights/repo.js#L39) and [`createReferralRepo` (referral/repo.js:30)](../worker/src/referral/repo.js#L30), and keeps its SQL functions private. The service sees three or four named questions and cannot tell that they use `sql`.
+- The repository speaks the service's language: `insertReferral` answers `true` or `false`, and the Postgres error code `23505` never leaves the repository (principle 19).
+- The service answers with a name and the route owns the status codes (principle 5), so a caller of the service knows nothing about HTTP.
+- In the date core the helpers [`parseDateStr` (dates.js:3)](../worker/src/time/dates.js#L3) and [`daysInMonth` (dates.js:15)](../worker/src/time/dates.js#L15), and the constant `MIN_YEAR`, are not exported. A caller cannot come to depend on the day-0 trick.
+- The date core exports five functions, and that is all the streak code needs.
+
+**Enforced by:** the language: in an ES module, what is not exported cannot be imported. The rest is a review.
+**Falls short:** [`escapeText` (ics.js:16)](../worker/src/calendar/ics.js#L16), `formatDate`, `formatTimestampUtc`, `foldLine` and `serializeEvent` are exported only so that the tests can reach them; [`serializeCalendar` (ics.js:97)](../worker/src/calendar/ics.js#L97) is the one function a caller would use. `DEFAULT_TIME_ZONE` ([service.js:4](../worker/src/insights/service.js#L4)) is exported for the same reason. The interface is wider than it needs to be.
+
+## 18. Composition over inheritance
+
+Build behaviour by putting parts together, not by extending a base class.
+
+- There is no `class` and no `extends` in `time`, `insights`, `referral`, `calendar` or the two routes (checked with a search).
+- Parts are passed in: [`createInsightsRoutes` (routes/insights.js:16)](../worker/src/routes/insights.js#L16), [`createReferralRoutes` (routes/referral.js:18)](../worker/src/routes/referral.js#L18) and [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) take their collaborators as arguments, and the real parts are chosen in one place, `index.js`: [`createReferralRoutes` (index.js:52)](../worker/src/index.js#L52) and [`createInsightsRoutes` (index.js:62)](../worker/src/index.js#L62).
+- For the calendar events the choice was a plain shape instead of a hierarchy. An episode and a movie are both `{ uid, date, summary }` ([`episode` in ics.test.js:269](../worker/test/ics.test.js#L269), [`serializeEvent` (ics.js:71)](../worker/src/calendar/ics.js#L71)). They differ in their data, not in what they do, so subclasses would only add classes.
+
+**Enforced by:** a review.
+**Falls short:** this decision was never hard. No feature here needed polymorphism, and the code that would have built the events from TMDB data was cut, so the choice is easy to defend and was not tested by a real case.
+
+## 19. What I decided against
 
 A principle is easier to trust when you can see where it was weighed against something else.
 
