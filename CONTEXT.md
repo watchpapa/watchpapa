@@ -775,6 +775,15 @@ palette pushed vivid. Key recurring conventions introduced:
 
 ## Recent Fixes & Features
 
+**2026-12-01 fixes from a code review of the streak and calendar code (branch `feat/time-insights`, not merged, not pushed):**
+
+- **The date core supports the years 1900 to 9999.** `isValidDateStr` rejects earlier years (`MIN_YEAR` in `time/dates.js`), because JavaScript reads the years 0 to 99 as 1900 to 1999 and `addDays("0050-01-01", 1)` used to return `"1950-01-02"`. `addDays`, `daysBetween` and `computeStreaks` inherit the check. `addDays` does not range-check its *result* (`addDays("1900-01-01", -1)` is `"1899-12-31"`).
+- **A stored date the core cannot read no longer breaks the streak endpoint.** `watch_log.watched_at` has no `CHECK`, so a row such as `0050-01-01` or a year after 9999 would have made `computeStreaks` throw and the endpoint answer 500. `getStreaks` in `insights/service.js` now leaves such a row out before calling `computeStreaks`.
+- `calendar/ics.js` (still no caller): an event `uid` with CR or LF throws a `RangeError` (it was written as it is and could add a line to the calendar), and `serializeCalendar` checks `now` also when there are no events (`assertValidNow`). `LINE_END` names the line ending of the output.
+- `worker/test/e2e/helpers/environment.js` stops the Vite server when the start fails, so a broken browser path no longer keeps the port.
+- Comments only: the reasons for `MAX_LINE_OCTETS - 1`, `"en-CA"`, the default `.sort()` in `streaks.js`, the `eslint-disable` in `useProfileStreak.js` and the precondition on the ids in `getStreaksForViewer`.
+- Each behaviour change has tests that were red first. Unit tests are committed with their fix (the pre-commit hook blocks a red commit). `Documentation/clean-code-principles.md` has the line numbers and the "falls short" lines updated.
+
 **2026-12-01 documentation replaced with the technical writing set (branch `feat/time-insights`, not merged, not pushed):**
 
 - The prepared docs from the technical writing module (the separate repo `CODE-techwriting`) were brought in. `README.md` was replaced (overview, one architecture diagram, getting started, documentation table, roadmap, contributing, licence). Added under `Documentation/`: `tutorial.md`, `how-to.md` with four pages in `How-Tos/` (account, tracking, finding, people), `about.md`, `conceptual.md`, `code-comments.md` and 28 screenshots in `images/`. `Documentation/README.md` now indexes user guides, background, contributors and the technical reference. The internal docs (security, schema, deployment, compliance, subscription system, announcements, releases, tech stack) are unchanged.
