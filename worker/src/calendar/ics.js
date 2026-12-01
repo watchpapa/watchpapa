@@ -1,5 +1,9 @@
 import { isValidDateStr } from "../time/dates.js";
 
+// How every line of an ICS file ends (RFC 5545). The "\r\n" in TEXT_ESCAPES and in the checks of
+// escapeText and serializeEvent is different: there it is a line break in the INPUT text.
+const LINE_END = "\r\n";
+
 const TEXT_ESCAPES = {
   "\\": "\\\\",
   ";": "\\;",
@@ -59,7 +63,7 @@ export function foldLine(line) {
   }
   physicalLines.push(current);
 
-  return physicalLines.join("\r\n ");
+  return physicalLines.join(`${LINE_END} `);
 }
 
 export function serializeEvent(event, now) {
@@ -83,7 +87,7 @@ export function serializeEvent(event, now) {
     `SUMMARY:${escapeText(event.summary)}`,
     "END:VEVENT",
   ];
-  return lines.map(foldLine).join("\r\n") + "\r\n";
+  return lines.map(foldLine).join(LINE_END) + LINE_END;
 }
 
 const PRODID = "-//watchpapa//Calendar feed//EN";
@@ -104,6 +108,10 @@ export function serializeCalendar(events, now) {
   const body = events.map((event) => serializeEvent(event, now)).join("");
 
   return (
-    header.map(foldLine).join("\r\n") + "\r\n" + body + "END:VCALENDAR\r\n"
+    header.map(foldLine).join(LINE_END) +
+    LINE_END +
+    body +
+    "END:VCALENDAR" +
+    LINE_END
   );
 }
