@@ -4,15 +4,20 @@ name: CI (worker tests)
 # touches the worker, so nobody has to remember to run them.
 # The same suite runs in four timezones: the date code must give the same
 # result everywhere (see worker/test/dates.test.js).
+# A second job runs the database tests (worker/test/db) against a throwaway
+# Postgres 17 in Docker; the migrations they load live in Backend/src/db/migrations,
+# so a change there starts the workflow too.
 
 on:
   push:
     paths:
       - "worker/**"
+      - "Backend/src/db/migrations/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
       - "worker/**"
+      - "Backend/src/db/migrations/**"
       - ".github/workflows/ci.yml"
 
 jobs:
@@ -53,3 +58,26 @@ jobs:
         if: matrix.timezone == 'UTC'
 
       - run: npm test
+
+  # The tests that need a real database: the repositories, the glue functions and the
+  # timezone triggers. Not part of the timezone matrix: they pick their timezones themselves,
+  # and starting Postgres four times would only add time. The runner has Docker; the tests
+  # start (and remove) their own container, nothing touches the real Supabase project.
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run test:db
