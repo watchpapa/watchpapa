@@ -17,8 +17,14 @@ function daysInMonth(year, month) {
   return new Date(year, month, dayBeforeTheFirst).getDate();
 }
 
-// A valid date string is `YYYY-MM-DD`: a 4-digit year, a 2-digit month and a 2-digit day,
-// and the day must exist in the calendar (2026-02-28 yes, 2026-02-30 no).
+// The first year the date core supports. JavaScript's Date reads the years 0 to 99 as 1900 to 1999
+// (new Date(50, 0, 1) is 1 January 1950), so "0050-01-01" would silently turn into another date.
+// Rejecting those years is cheaper than working around them, and nobody logs a watch before 1900.
+// The last year, 9999, comes from the 4-digit format.
+const MIN_YEAR = 1900;
+
+// A valid date string is `YYYY-MM-DD`: a 4-digit year (1900 or later), a 2-digit month and a
+// 2-digit day, and the day must exist in the calendar (2026-02-28 yes, 2026-02-30 no).
 export function isValidDateStr(dateStr) {
   if (typeof dateStr !== "string") {
     return false;
@@ -29,6 +35,10 @@ export function isValidDateStr(dateStr) {
   }
 
   const [year, month, day] = parseDateStr(dateStr);
+
+  if (year < MIN_YEAR) {
+    return false;
+  }
 
   const monthsInYear = 12;
   if (month < 1 || month > monthsInYear) {

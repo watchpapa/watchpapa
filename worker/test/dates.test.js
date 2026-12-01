@@ -11,7 +11,9 @@ import {
 // - exactly `YYYY-MM-DD`,
 // - zero-padded,
 // - no surrounding whitespace,
-// - the date must exist on the calendar.
+// - the date must exist on the calendar,
+// - the year is 1900 or later (added 2026-12-01: JavaScript reads the years 0 to 99 as 1900 to 1999,
+//   so "0050-01-01" would silently be a different date; nobody logs a watch before 1900 anyway).
 
 describe("isValidDateStr", () => {
   describe("well-formed dates", () => {
@@ -151,6 +153,28 @@ describe("isValidDateStr", () => {
     it("returns true for February 29 in a century year divisible by 400", () => {
       // given
       const input = "2000-02-29";
+      // when
+      const result = isValidDateStr(input);
+      // then
+      expect(result).toBe(true);
+    });
+  });
+
+  describe("years before the supported range", () => {
+    it.each([["0000-01-01"], ["0050-01-01"], ["0099-12-31"], ["1899-12-31"]])(
+      "returns false for the date %s, before the year 1900",
+      (input) => {
+        // given: a well-formed date that exists on the calendar but is before 1900
+        // when
+        const result = isValidDateStr(input);
+        // then
+        expect(result).toBe(false);
+      },
+    );
+
+    it("returns true for the first supported day, 1900-01-01", () => {
+      // given
+      const input = "1900-01-01";
       // when
       const result = isValidDateStr(input);
       // then
@@ -336,17 +360,21 @@ describe("addDays", () => {
   });
 
   describe("invalid input", () => {
-    it.each([["2026-02-30"], ["not-a-date"], [""], [null], [20261017]])(
-      "throws a RangeError for the invalid date %o",
-      (dateStr) => {
-        // given: an input that isValidDateStr would reject
-        const daysToAdd = 1;
-        // when
-        const call = () => addDays(dateStr, daysToAdd);
-        // then
-        expect(call).toThrow(RangeError);
-      },
-    );
+    it.each([
+      ["2026-02-30"],
+      ["not-a-date"],
+      [""],
+      [null],
+      [20261017],
+      ["0050-01-01"],
+    ])("throws a RangeError for the invalid date %o", (dateStr) => {
+      // given: an input that isValidDateStr would reject
+      const daysToAdd = 1;
+      // when
+      const call = () => addDays(dateStr, daysToAdd);
+      // then
+      expect(call).toThrow(RangeError);
+    });
 
     it.each([[1.5], [NaN], [Infinity], ["3"], [null], [undefined]])(
       "throws a RangeError when daysToAdd is %o",
@@ -445,6 +473,16 @@ describe("daysBetween", () => {
     const result = daysBetween(dateStr1, dateStr2);
     // then
     expect(result).toBe(2);
+  });
+
+  it("throws a RangeError for a date before the year 1900", () => {
+    // given: "0000-02-28" is a well-formed date, but JavaScript would read its year as 1900
+    const dateStr1 = "0000-02-28";
+    const dateStr2 = "0000-03-01";
+    // when
+    const call = () => daysBetween(dateStr1, dateStr2);
+    // then
+    expect(call).toThrow(RangeError);
   });
 
   it("throws a RangeError for an invalid first date string", () => {
