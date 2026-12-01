@@ -8,6 +8,9 @@ export function computeStreaks(dates, today) {
     throw new RangeError("today must be a YYYY-MM-DD string");
   }
 
+  // No comparison function on purpose: .sort() compares as text, and YYYY-MM-DD text sorts in the
+  // same order as the dates (the same reason `date <= today` works). That needs the zero-padded
+  // 4-digit year that isValidDateStr guarantees.
   const streakDays = [...new Set(dates)].filter((date) => date <= today).sort();
 
   if (streakDays.length === 0) {

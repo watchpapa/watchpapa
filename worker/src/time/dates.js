@@ -112,6 +112,8 @@ export function todayInZone(now, timeZone) {
     month: "2-digit",
     day: "2-digit",
   };
+  // "en-CA" is chosen for its date format: year-month-day with Latin digits and hyphens, which is
+  // the YYYY-MM-DD this module uses. Other locales put the day first or use other digits.
   const formatter = new Intl.DateTimeFormat("en-CA", options);
   const parts = formatter.formatToParts(now);
 

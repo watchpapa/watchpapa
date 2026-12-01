@@ -56,6 +56,8 @@ export function foldLine(line) {
       physicalLines.push(current);
       current = "";
       currentOctets = 0;
+      // A continuation line starts with one space (the join at the end adds it). That space
+      // counts towards the 75 octets, so the line has one octet less for text.
       limit = MAX_LINE_OCTETS - 1;
     }
     current += character;
