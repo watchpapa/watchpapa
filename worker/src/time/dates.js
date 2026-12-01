@@ -4,6 +4,15 @@ function parseDateStr(dateStr) {
   return dateStr.split("-").map(Number);
 }
 
+// A calendar date as a moment in time: midnight UTC of that day, in milliseconds, moved by
+// `dayOffset` whole days. UTC has no clock changes, so every day is exactly 24 hours.
+// The month goes in as 0-11 because Date.UTC counts months from 0 (people count from 1).
+// Only call it with a string that isValidDateStr accepts.
+function utcTimeOf(dateStr, dayOffset = 0) {
+  const [year, month, day] = parseDateStr(dateStr);
+  return Date.UTC(year, month - 1, day + dayOffset);
+}
+
 // Number of days in a month; `month` is 1-12.
 // Example: daysInMonth(2028, 2) returns 29.
 // How it works:
@@ -61,8 +70,7 @@ export function addDays(dateStr, daysToAdd) {
     throw new RangeError("daysToAdd must be an integer");
   }
 
-  const [year, month, day] = parseDateStr(dateStr);
-  const utcTime = Date.UTC(year, month - 1, day + daysToAdd);
+  const utcTime = utcTimeOf(dateStr, daysToAdd);
 
   // toISOString() gives "2026-11-05T00:00:00.000Z"; the first 10 characters are the date.
   const dateStrLength = "YYYY-MM-DD".length;
@@ -74,14 +82,9 @@ export function daysBetween(startDateStr, endDateStr) {
     throw new RangeError("Invalid date string");
   }
 
-  const [startYear, startMonth, startDay] = parseDateStr(startDateStr);
-  const [endYear, endMonth, endDay] = parseDateStr(endDateStr);
-
-  const startUtcTime = Date.UTC(startYear, startMonth - 1, startDay);
-  const endUtcTime = Date.UTC(endYear, endMonth - 1, endDay);
-
   const millisecondsPerDay = 86_400_000;
-  const differenceInMilliseconds = endUtcTime - startUtcTime;
+  const differenceInMilliseconds =
+    utcTimeOf(endDateStr) - utcTimeOf(startDateStr);
 
   return differenceInMilliseconds / millisecondsPerDay;
 }
