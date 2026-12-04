@@ -6,7 +6,8 @@
 -- 2. local_date(instant, timezone): the calendar date of an instant in a timezone.
 -- 3. watch_log: a row without a date gets today's date in the user's timezone (it used to get
 --    the UTC date, which is the wrong day for anybody whose clock is ahead of or behind UTC
---    around midnight); a date later than today in the user's timezone is rejected.
+--    around midnight); a date later than today in the user's timezone is rejected on insert
+--    (the trigger is BEFORE INSERT only, so an UPDATE can still set a later date).
 --    The column default is dropped: a BEFORE INSERT trigger cannot tell an omitted date from
 --    an explicit one while the default fills it in first.
 
