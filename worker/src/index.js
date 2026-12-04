@@ -18,6 +18,7 @@ import { announcements } from "./routes/announcements.js";
 import { importRoutes } from "./routes/import.js";
 import { admin } from "./routes/admin/index.js";
 import { runImportTick } from "./cron.js";
+import { runMonitors, shouldRunMonitors } from "./monitors.js";
 
 const app = new Hono();
 
@@ -79,5 +80,9 @@ export default {
   fetch: app.fetch,
   // Advances background import jobs (worker/src/cron.js), several chunks per
   // job per tick.
-  scheduled: (event, env, ctx) => ctx.waitUntil(runImportTick(env)),
+  scheduled: (event, env, ctx) => {
+    ctx.waitUntil(runImportTick(env));
+    // Discord alert monitors, every 10th minute (src/monitors.js).
+    if (shouldRunMonitors(event.scheduledTime)) ctx.waitUntil(runMonitors(env, event.scheduledTime));
+  },
 };
