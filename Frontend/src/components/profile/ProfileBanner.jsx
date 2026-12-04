@@ -14,7 +14,7 @@ function ProfileBanner({ favourites, position, crop, className, children }) {
       {url ? (
         <div className="absolute left-0 top-1/2 w-full -translate-y-1/2 opacity-70" style={{ aspectRatio: `${BANNER_ASPECT} / 1`, ...cropStyle(url, crop) }} />
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-brand-deep via-[#1f1a55] to-accent/40" />
+        <div className="absolute inset-0 bg-surface-4" />
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent" />
       {children}

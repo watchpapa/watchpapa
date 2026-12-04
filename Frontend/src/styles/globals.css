@@ -1,3 +1,10 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(0.19 0.03 275) · accent: oklch(0.75 0.17 55) · display: Proxima Nova · body: Proxima Nova
+ * nav: kept · signature: the streak flame, which grows with the days · states: loading, empty, private, full
+ * axes: dark/grotesk-sans/warm · posture: app · contrast: pass · v2.0.0
+ * scope: the profile page only; the scaffold's base.css and tokens.css are not imported (global resets) */
+/* Hallmark · waive 26b · the page has no form control of its own and sets no aria-disabled · its buttons come from components/ui/Button.jsx, which has the active and disabled states */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the stat panels reuse one recipe on purpose so the page reads as one object */
 @import "tailwindcss";
 
 /* ── Design tokens ─────────────────────────────────────────────────────────
@@ -25,6 +32,11 @@
   --color-text-faint: #4a4a7a;
   --color-heading: #8383e7;
 
+  /* Fire: used only for the streak (components/profile/StreakFlame.jsx). */
+  --color-fire-core: #ffd27a;
+  --color-fire: #ff8a1f;
+  --color-fire-deep: #e5391a;
+
   --breakpoint-xs: 25rem;   /* 400px  — large phones: 3-col poster grids */
   --breakpoint-3xl: 120rem; /* 1920px — ultrawide: page cap + card bump */
 
@@ -39,6 +51,7 @@
   --animate-fade-in: fadeIn 0.15s ease-out;
   --animate-auth-form-in: authFormIn 0.35s ease-out;
   --animate-follow-pop: followPop 0.4s ease-out;
+  --animate-flame-flicker: flameFlicker 1.8s ease-in-out infinite;
 }
 
 /* Rotated phones: 844×390, 956×440 … — chrome must shrink, tab bar must go. */
@@ -149,6 +162,13 @@ input[type="date"] {
   0%   { transform: scale(1); }
   40%  { transform: scale(1.12); }
   100% { transform: scale(1); }
+}
+
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25%      { transform: scale(0.97, 1.04) rotate(-1.5deg); }
+  50%      { transform: scale(1.02, 0.97) rotate(1deg); }
+  75%      { transform: scale(0.98, 1.03) rotate(-0.5deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

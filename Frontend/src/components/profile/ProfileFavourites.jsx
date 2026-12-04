@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { tmdbImg } from "../../lib/tmdbImage.js";
-import SectionTitle from "../ui/SectionTitle.jsx";
+import { ProfileSectionHeading } from "./ProfileSection.jsx";
 
 function FavSlot({ fav }) {
   if (!fav) return <div className="aspect-[2/3] w-full rounded-xl border border-dashed border-border/60 bg-surface" />;
@@ -12,9 +12,9 @@ function FavSlot({ fav }) {
   const to = isMovie ? `/movies/${item?.id}` : `/shows/${item?.id}`;
 
   return (
-    <Link to={to} className="group relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/50 bg-surface transition hover:border-brand" title={title}>
+    <Link to={to} className="group relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-border/50 bg-surface transition hover:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light" title={title}>
       {poster ? (
-        <img src={tmdbImg(poster, "w342")} alt={title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+        <img src={tmdbImg(poster, "w342")} alt={title} className="h-full w-full object-cover" loading="lazy" />
       ) : (
         <div className="flex h-full w-full items-center justify-center p-2 text-center text-xs text-border-strong">{title}</div>
       )}
@@ -31,7 +31,7 @@ export function ProfileFavourites({ favourites, isOwn, username }) {
 
   return (
     <section>
-      <SectionTitle>{isOwn ? "Your favourites" : `@${username}'s favourites`}</SectionTitle>
+      <ProfileSectionHeading>{isOwn ? "Your favourites" : `@${username}'s favourites`}</ProfileSectionHeading>
       <div className="grid grid-cols-5 gap-2 sm:gap-3">
         {slots.map((fav, i) => <FavSlot key={i} fav={fav} />)}
       </div>

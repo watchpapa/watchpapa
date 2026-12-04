@@ -70,19 +70,19 @@ export function ProfileRatingCard({ rating }) {
   return (
     <Link
       to={meta.to}
-      className="group flex flex-col overflow-hidden rounded-xl border border-[#2a3570]/50 bg-[#0a0c18] transition hover:border-[#3a3a7a]"
+      className="group flex flex-col overflow-hidden rounded-xl border border-border/50 bg-surface transition hover:border-border-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
     >
-      <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#0d0f1e]">
+      <div className="relative aspect-[2/3] w-full overflow-hidden bg-surface-2">
         {meta.poster ? (
           <img
             src={tmdbImg(meta.poster, "w185")}
             alt={meta.title}
-            className="h-full w-full object-cover transition group-hover:scale-105"
+            className="h-full w-full object-cover"
             loading="lazy"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-[#3a3a7a]">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
+          <div className="flex h-full items-center justify-center text-border-strong">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
               <rect x="2" y="3" width="20" height="14" rx="2" />
               <path d="M8 21h8M12 17v4" />
             </svg>
@@ -91,14 +91,14 @@ export function ProfileRatingCard({ rating }) {
         {/* Rating overlay */}
         <div className="absolute bottom-0 inset-x-0 flex items-center gap-1 bg-gradient-to-t from-black/90 to-transparent px-2 pb-2 pt-6">
           <HeartDisplay value={rating.value} size="sm" />
-          <span className="text-[10px] font-bold text-white">{rating.value}/10</span>
+          <span className="text-[11px] font-bold tabular-nums text-text-strong">{rating.value}/10</span>
         </div>
       </div>
       <div className="p-2">
-        <p className="truncate text-xs font-semibold text-white leading-tight">{meta.title}</p>
-        <div className="mt-1 flex items-center gap-1.5">
-          {ratedOn && <span className="text-[10px] text-[#6868b8]">{ratedOn}</span>}
-          {meta.year && <span className="text-[10px] text-[#6868b8]">{meta.year}</span>}
+        <p className="truncate text-xs font-semibold leading-tight text-text-strong">{meta.title}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          {ratedOn && <span className="text-[10px] text-text-muted">{ratedOn}</span>}
+          {meta.year && <span className="text-[10px] text-text-muted">{meta.year}</span>}
           <span className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold ${badge.color}`}>
             {badge.label}
           </span>
