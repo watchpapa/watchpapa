@@ -28,23 +28,31 @@ const FROM_IP = { headers: { "cf-connecting-ip": "203.0.113.7" } };
 // - over the limit is 429 { error: "Too many requests" }
 // - a missing or failing binding lets the request through
 describe("rate limits", () => {
+  const IP = "203.0.113.7";
+
   it.each([
-    ["global, per IP", globalRateLimit, "RL_GLOBAL", "user-1", "203.0.113.7"],
-    [
-      "mutation, per user",
-      mutationRateLimit,
-      "RL_MUTATION",
-      "user-1",
-      "user-1",
-    ],
-    [
-      "mutation, signed out",
-      mutationRateLimit,
-      "RL_MUTATION",
-      null,
-      "203.0.113.7",
-    ],
-  ])("counts %s", async (_, middleware, name, userId, key) => {
+    {
+      scope: "global, per IP",
+      middleware: globalRateLimit,
+      name: "RL_GLOBAL",
+      userId: "user-1",
+      key: IP,
+    },
+    {
+      scope: "mutation, per user",
+      middleware: mutationRateLimit,
+      name: "RL_MUTATION",
+      userId: "user-1",
+      key: "user-1",
+    },
+    {
+      scope: "mutation, signed out",
+      middleware: mutationRateLimit,
+      name: "RL_MUTATION",
+      userId: null,
+      key: IP,
+    },
+  ])("counts $scope", async ({ middleware, name, userId, key }) => {
     const binding = makeBinding();
 
     const res = await appWith(middleware, userId).request("/", FROM_IP, {
