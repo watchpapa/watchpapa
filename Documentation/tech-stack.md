@@ -16,7 +16,7 @@
 | Storage | Supabase Storage (`avatars` bucket); Cloudflare R2 (encrypted DB backups) |
 | Backups | GitHub Actions nightly `pg_dump` → `age` → R2, 30-day retention |
 | Breached passwords | Have I Been Pwned range API, called from the browser (`Frontend/src/lib/pwned.js`) |
-| Tests | Vitest (Worker); `node --test` for RLS, unit, Playwright e2e, backup pipeline, live smoke; pytest environment check |
+| Tests | Vitest (Worker); `node --test` for RLS, unit, Playwright e2e, backup pipeline, live smoke |
 | CI/CD | Cloudflare Pages git build + Workers Builds on push to `production`; GitHub Actions for backups and a manual deploy fallback |
 
 ## Not used (any more)
@@ -31,5 +31,5 @@ Express, Sequelize, Next.js, a DigitalOcean droplet/nginx/pm2, TMDB ingestion sc
 | Worker (secret) | `TMDB_API_KEY_SECRET` |
 | Worker (local dev) | `worker/.dev.vars` + shell var `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` |
 | Frontend (Pages / `Frontend/.env`) | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL` |
-| RLS tests (root `.env`) | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TMDB_API_KEY_SECRET` |
+| RLS tests (root `.env`) | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
 | GitHub Actions | `SUPABASE_DB_POOLER_URL`, `AGE_PUBLIC_KEY`, `R2_*` (backup); `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` (manual deploy) |

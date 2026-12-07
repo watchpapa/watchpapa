@@ -108,7 +108,7 @@ The end-to-end tests drive a real browser. Install the browser once with `cd Fro
 | Worker settings | `vars` in [worker/wrangler.jsonc](../worker/wrangler.jsonc) | `ALLOWED_ORIGINS`, `SUPABASE_URL`, `BATCH_MAX`, `BATCH_SUBREQ_BUDGET`, `IMPORT_CHUNK_MAX`, `RELEASES_MAX_SHOWS`, `SITEMAP_PAGES`, `RECOMMENDATIONS_MAX_SEEDS`, `RECOMMENDATIONS_PROVIDER_CHECK_MAX`, `SHOW_STATUS_BACKFILL_MAX` |
 | Rate limits and cron | `worker/wrangler.jsonc` | The `RL_GLOBAL` and `RL_MUTATION` bindings, and a cron trigger that runs every minute |
 | Frontend settings | `Frontend/.env` locally. Pages environment variables in production. | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL` |
-| Test settings | Root `.env` | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TMDB_API_KEY_SECRET`. The smoke tests also read `VITE_SUPABASE_PUBLISHABLE_KEY` from `Frontend/.env`. |
+| Test settings | Root `.env` | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. The smoke tests also read `VITE_SUPABASE_PUBLISHABLE_KEY` from `Frontend/.env`. |
 | Backup and deploy secrets | GitHub Actions secrets | `SUPABASE_DB_POOLER_URL`, `AGE_PUBLIC_KEY`, `R2_*`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |
 | Database schema | `Backend/src/db/migrations/` | Numbered Structured Query Language (SQL) migrations that you only append to |
 
@@ -139,7 +139,7 @@ watchpapa/
 │   └── wrangler.jsonc        #   bindings, variables, cron trigger, routes
 ├── Backend/src/db/migrations/  # numbered SQL migrations
 ├── scripts/db-backup.sh      # nightly encrypted database backup
-├── tests/                    # rls_tests, unit, backup, smoke, plus pytest checks
+├── tests/                    # rls_tests, unit, backup, smoke
 ├── Documentation/            # user guides, deployment, database, security, compliance
 ├── .github/workflows/        # worker tests (CI), nightly database backup, manual Worker deploy
 └── CONTEXT.md                # codebase reference: routes, schema, conventions
@@ -303,7 +303,6 @@ Run `npm install` once in the repository root before you run the root test suite
 | `npm run test:e2e` | root | Runs Playwright against the real interface with all network calls mocked. Run `cd Frontend && npx playwright install chromium` first. |
 | `npm run test:backup` | root | Tests the backup pipeline and runs a restore test. Needs Docker and [`age`](https://github.com/FiloSottile/age). |
 | `npm run test:smoke` | root | Checks the live Supabase project and a Worker. Creates and deletes one temporary user. The Worker is `https://api.watchpapa.tv` unless you set `WORKER_URL`. |
-| `npm run test:py` | root | Runs the pytest check that `TMDB_API_KEY_SECRET` is set. Run `pip install -r requirements-dev.txt` first. |
 
 <p align="right">(<a href="#contributing-to-watchpapatv">back to top</a>)</p>
 

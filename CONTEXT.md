@@ -26,7 +26,7 @@ Monorepo for watchpapa.tv — a web app for tracking movie/TV show releases. Vit
 | Code quality (Worker) | Prettier (`worker/.prettierrc`), ESLint (`worker/eslint.config.js`), jscpd (`worker/.jscpd.json`), Husky + lint-staged + commitlint git hooks (`worker/.husky/`, installed by `npm install` in `worker/`). **Scoped to the newer modules** (`src/time`, `src/insights`, `src/referral`, `src/calendar`, `src/routes/insights.js`, `src/routes/referral.js`, their tests, `test/e2e`) via `.prettierignore` and the `ignores` in the ESLint config; older worker code is deliberately left alone. See [Documentation/contributing.md](Documentation/contributing.md). |
 | CI/CD | Cloudflare Pages git build (`watchpapa`, `production` branch) + Cloudflare Workers Builds (`watchpapa-api`, `production`, root `worker/`). `.github/workflows/deploy-worker.yml` is a manual-dispatch backup. |
 | Email | Supabase Auth SMTP via Resend |
-| Testing | Worker: `vitest` (`worker/test/`, `cd worker && npm test`), run in 4 timezones by CI. **Database tests** (`worker/test/db/`, 53 tests, `cd worker && npm run test:db`; needs Docker; run by the `database` job of CI): a throwaway `postgres:17` container loaded from `test/db/bootstrap.sql` (roles, `auth` stub), `baseline.sql` (the `profile` table) and real migrations; nothing touches the live project. **E2E** (`worker/test/e2e/`, `cd worker && npm run test:e2e`; root `npm run test:e2e` delegates there): Playwright against the real UI with all network mocked, shared setup in `worker/test/e2e/helpers/environment.js`; needs `cd Frontend && npx playwright install chromium`. Root (`node --test`): `npm run test:rls` (live DB, rolled-back txns), `test:unit` (`tests/unit/` — HIBP check + password-write guard), `test:backup` (`tests/backup/` — real Postgres 17 in Docker + `age`; includes a restore drill), `test:smoke` (`tests/smoke/` — live Supabase + Worker, creates and deletes one throwaway user). pytest (`tests/test_environment.py`). |
+| Testing | Worker: `vitest` (`worker/test/`, `cd worker && npm test`), run in 4 timezones by CI. **Database tests** (`worker/test/db/`, 53 tests, `cd worker && npm run test:db`; needs Docker; run by the `database` job of CI): a throwaway `postgres:17` container loaded from `test/db/bootstrap.sql` (roles, `auth` stub), `baseline.sql` (the `profile` table) and real migrations; nothing touches the live project. **E2E** (`worker/test/e2e/`, `cd worker && npm run test:e2e`; root `npm run test:e2e` delegates there): Playwright against the real UI with all network mocked, shared setup in `worker/test/e2e/helpers/environment.js`; needs `cd Frontend && npx playwright install chromium`. Root (`node --test`): `npm run test:rls` (live DB, rolled-back txns), `test:unit` (`tests/unit/` — HIBP check + password-write guard), `test:backup` (`tests/backup/` — real Postgres 17 in Docker + `age`; includes a restore drill), `test:smoke` (`tests/smoke/` — live Supabase + Worker, creates and deletes one throwaway user). |
 
 ---
 
@@ -151,7 +151,7 @@ watchpapa/
 
 **Frontend** — Pages production env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`), **`VITE_API_BASE_URL=https://api.watchpapa.tv`** (must be set — the frontend calls the Worker cross-origin). Local dev: `Frontend/.env` + `vite.config.js` proxies `/api` → `localhost:8787`.
 
-**RLS tests** — root `.env`: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `TMDB_API_KEY_SECRET`.
+**RLS tests** — root `.env`: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
 ---
 
