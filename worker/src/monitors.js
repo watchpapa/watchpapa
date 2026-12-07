@@ -49,8 +49,12 @@ export function buildQuotaText(used, level) {
   return `📈 watchpapa request quota: ~${used.toLocaleString("en-US")} of ${FREE_DAILY_LIMIT.toLocaleString("en-US")} today (${pct}%, crossed ${level.toLocaleString("en-US")}). Estimate from zone analytics, resets 00:00 UTC. Check Security → Analytics grouped by user agent for the source.`;
 }
 
+function totalCount(groups) {
+  return groups.reduce((sum, group) => sum + (group.count ?? 0), 0);
+}
+
 export function buildErrorText(groups, threshold) {
-  const total = groups.reduce((n, g) => n + (g.count ?? 0), 0);
+  const total = totalCount(groups);
   const by = groups
     .map((g) => `${g.dimensions?.edgeResponseStatus}: ${g.count}`)
     .join(", ");
@@ -89,21 +93,15 @@ function analyticsQuery(env, now) {
   }}}`;
 }
 
-async function runAnalyticsMonitors(env, now) {
-  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ZONE_ID) return;
-  const zone = (await cfGraphql(env, analyticsQuery(env, now)))?.viewer
-    ?.zones?.[0];
-  if (!zone) return;
-
-  const trafficThreshold = positiveInt(env.TRAFFIC_ALERT_THRESHOLD, 1500);
-  const noisy = findNoisyAgents(zone.agents, trafficThreshold);
+async function checkTraffic(env, zone) {
+  const threshold = positiveInt(env.TRAFFIC_ALERT_THRESHOLD, 1500);
+  const noisy = findNoisyAgents(zone.agents, threshold);
   if (noisy.length && !(await alreadyAlerted(`agent:${noisy[0].ua}`))) {
-    await sendAlert(
-      env,
-      buildAlertText(noisy, { threshold: trafficThreshold }),
-    );
+    await sendAlert(env, buildAlertText(noisy, { threshold }));
   }
+}
 
+async function checkQuota(env, zone, now) {
   const used = estimateQuotaUse({
     api: zone.apiToday?.[0]?.count,
     html: zone.htmlToday?.[0]?.count,
@@ -114,15 +112,31 @@ async function runAnalyticsMonitors(env, now) {
   if (level && !(await alreadyAlerted(`quota:${day}:${level}`, 86_400))) {
     await sendAlert(env, buildQuotaText(used, level));
   }
+}
 
-  const errorThreshold = positiveInt(env.ERROR_ALERT_THRESHOLD, 15);
+async function checkErrors(env, zone) {
+  const threshold = positiveInt(env.ERROR_ALERT_THRESHOLD, 15);
   const errors = zone.errors ?? [];
   if (
-    errors.reduce((n, g) => n + (g.count ?? 0), 0) >= errorThreshold &&
+    totalCount(errors) >= threshold &&
     !(await alreadyAlerted("api-errors"))
   ) {
-    await sendAlert(env, buildErrorText(errors, errorThreshold));
+    await sendAlert(env, buildErrorText(errors, threshold));
   }
+}
+
+async function runAnalyticsMonitors(env, now) {
+  if (!env.CF_ANALYTICS_TOKEN || !env.CF_ZONE_ID) {
+    return;
+  }
+  const data = await cfGraphql(env, analyticsQuery(env, now));
+  const zone = data?.viewer?.zones?.[0];
+  if (!zone) {
+    return;
+  }
+  await checkTraffic(env, zone);
+  await checkQuota(env, zone, now);
+  await checkErrors(env, zone);
 }
 
 // Accounts are soft-deleted (profile.deleted_at) while the auth.users row stays, so
