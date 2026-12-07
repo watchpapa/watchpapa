@@ -39,6 +39,7 @@ export default [
       "!test/auth.test.js",
       "!test/monitors.test.js",
       "!test/monitorsRun.test.js",
+      "!test/tmdbFetch.test.js",
       "!test/trafficGuard.test.js",
       "!test/auditLog.test.js",
       "!test/ratelimit.test.js",
