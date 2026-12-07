@@ -9,13 +9,31 @@
 //      /discover sorted by popularity also enter the pool this way).
 // A small random jitter keeps the order from being frozen between visits.
 
+// A seed the user did not rate counts like a rating of this.
+const DEFAULT_SEED_WEIGHT = 6;
+// How many genres count as "the user's taste".
+const TASTE_GENRE_COUNT = 3;
+// log10 of a popularity of ~1000, which scores 1.
+const POPULARITY_LOG_CEILING = 3;
+// The middle of what Math.random returns.
+const MIDPOINT = 0.5;
+// How much each signal adds to the recommendation score.
+const SCORE_WEIGHT = Object.freeze({
+  genre: 1.2,
+  popularity: 0.8,
+  jitter: 0.3,
+});
+
 // Weighted random sample without replacement (Efraimidis–Spirakis keys).
-// `weight` is the user's rating (1-10); missing/invalid falls back to 6.
+// `weight` is the user's rating (1-10).
 export function sampleSeeds(items, n, rng = Math.random) {
   if (items.length <= n) return items.slice();
   return items
     .map((it) => {
-      const w = Number.isFinite(it.weight) && it.weight > 0 ? it.weight : 6;
+      const w =
+        Number.isFinite(it.weight) && it.weight > 0
+          ? it.weight
+          : DEFAULT_SEED_WEIGHT;
       return { it, key: Math.pow(rng(), 1 / w) };
     })
     .sort((a, b) => b.key - a.key)
@@ -30,7 +48,7 @@ export function addToProfile(profile, genreIds, seedWeight) {
     profile.set(g, (profile.get(g) ?? 0) + seedWeight);
 }
 
-export function topGenres(profile, n = 3) {
+export function topGenres(profile, n = TASTE_GENRE_COUNT) {
   return [...profile.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
@@ -43,12 +61,15 @@ export function genreScore(profile, genreIds) {
   const max = Math.max(...profile.values());
   let sum = 0;
   for (const g of genreIds) sum += (profile.get(g) ?? 0) / max;
-  return Math.min(1, sum / Math.min(genreIds.length, 3));
+  return Math.min(1, sum / Math.min(genreIds.length, TASTE_GENRE_COUNT));
 }
 
 // 0..1 on a log scale — TMDB popularity is heavy-tailed (≈1 … several hundred).
 export function popularityScore(popularity) {
-  return Math.min(1, Math.log10(1 + Math.max(0, popularity ?? 0)) / 3);
+  return Math.min(
+    1,
+    Math.log10(1 + Math.max(0, popularity ?? 0)) / POPULARITY_LOG_CEILING,
+  );
 }
 
 export function scoreCandidate(
@@ -58,8 +79,9 @@ export function scoreCandidate(
 ) {
   return (
     recScore +
-    genreScore(profile, genres) * 1.2 +
-    popularityScore(popularity) * 0.8 +
-    (rng() - 0.5) * 0.3
+    genreScore(profile, genres) * SCORE_WEIGHT.genre +
+    popularityScore(popularity) * SCORE_WEIGHT.popularity +
+    // Centred on zero, so the order is not frozen between visits.
+    (rng() - MIDPOINT) * SCORE_WEIGHT.jitter
   );
 }
