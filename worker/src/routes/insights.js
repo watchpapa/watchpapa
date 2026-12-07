@@ -1,9 +1,8 @@
 import { Hono } from "hono";
+import { NOT_FOUND } from "../httpStatus.js";
 
 const UUID_FORMAT =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-const NOT_FOUND = 404;
 
 // One answer for every "no": an invalid id, a private profile, a block, an unknown profile.
 // They share this function so they can never differ, and nobody can tell them apart.
