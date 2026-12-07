@@ -36,3 +36,42 @@ describe("Pages middleware meta lookup", () => {
     expect((await load("/no-such-page", CHROME)).res.status).toBe(404);
   });
 });
+
+// Contract for the JSON-LD tags: whatever text TMDB sends, it stays data inside
+// its own <script> tag. It cannot end the tag, and it reads back unchanged.
+describe("Pages middleware JSON-LD", () => {
+  // Node has no HTMLRewriter. This one only collects what is appended to <head>.
+  class HeadRecorder {
+    on(selector, handlers) {
+      if (selector === "head") this.head = handlers;
+      return this;
+    }
+    transform() {
+      let appended = "";
+      this.head.element({ append: (content) => (appended += content) });
+      return new Response(appended);
+    }
+  }
+
+  async function appendedToHead(jsonLd) {
+    vi.stubGlobal("HTMLRewriter", HeadRecorder);
+    vi.stubGlobal("fetch", async () => Response.json({ jsonLd: [jsonLd] }));
+    const res = await onRequest({
+      request: new Request("https://watchpapa.tv/movies/550", {
+        headers: { accept: "text/html", "user-agent": "Googlebot" },
+      }),
+      next: async () => new Response("<html></html>"),
+    });
+    return res.text();
+  }
+
+  it.each(["</script><script>alert(1)</script>", "</SCRIPT >", "<!--<script>"])(
+    "keeps %j inside the tag",
+    async (name) => {
+      const html = await appendedToHead({ name });
+      const [, content] = html.match(/^<script [^>]*>(.*)<\/script>$/s);
+      expect(content).not.toContain("<");
+      expect(JSON.parse(content)).toEqual({ name });
+    },
+  );
+});

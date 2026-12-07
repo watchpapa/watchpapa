@@ -100,6 +100,14 @@ async function fetchMeta(pathname, search) {
   }
 }
 
+// TMDB text is community-editable and JSON.stringify leaves "<" as it is, so a
+// "</script>" in a title would end the tag and run what follows. \u003c is the
+// same character to a JSON parser but means nothing to the HTML parser.
+function jsonLdScript(obj) {
+  const json = JSON.stringify(obj).replaceAll("<", "\\u003c");
+  return `<script type="application/ld+json" data-rh="true">${json}</script>`;
+}
+
 function injectMeta(response, meta) {
   const rewriter = new HTMLRewriter()
     .on("title", { element: (e) => meta.title && e.setInnerContent(meta.title) })
@@ -123,9 +131,7 @@ function injectMeta(response, meta) {
       element(e) {
         if (meta.noindex) e.append('<meta name="robots" content="noindex">', { html: true });
         for (const obj of meta.jsonLd || []) {
-          e.append(`<script type="application/ld+json" data-rh="true">${JSON.stringify(obj)}</script>`, {
-            html: true,
-          });
+          e.append(jsonLdScript(obj), { html: true });
         }
       },
     });
