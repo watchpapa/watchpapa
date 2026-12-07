@@ -772,7 +772,7 @@ palette pushed vivid. Key recurring conventions introduced:
 - **Frontend data split.** `supabase` client for user tables (RLS-gated). `apiFetch()` (`lib/api.js`) → Worker for content, search, import, rewards, referral, announcements, admin.
 - **Admin fetches.** `adminFetch()` at `Frontend/src/features/admin/adminFetch.js` — auto-attaches the Bearer token.
 - **Free-plan awareness (Worker).** 50 subrequests + 10 ms CPU per request. Cache API calls share that budget → use `fetch(url, { cf: { cacheEverything, cacheTtl } })`, not `caches.default`. Fan-out endpoints cap by a wrangler `var`.
-- **Worker code quality.** New modules follow the developer guide ([Documentation/contributing.md](Documentation/contributing.md)): pure functions with the clock passed in, `RangeError` for invalid input, camelCase names (ALL_CAPS only for fixed module-level constants), Conventional Commits enforced by the commit hook. Prettier/ESLint/jscpd only cover the newer modules, so run `cd worker && npm run format:check && npm run lint && npm run dup` before pushing.
+- **Worker code quality.** New modules follow the developer guide ([Documentation/contributing.md](Documentation/contributing.md)): pure functions with the clock passed in, `RangeError` for invalid input, camelCase names (ALL_CAPS only for fixed module-level constants), Conventional Commits enforced by the commit hook. Prettier/ESLint/jscpd cover a list of files (newer modules plus older ones as they are cleaned up), so run `cd worker && npm run format:check && npm run lint && npm run dup` before pushing.
 - **Migrations are one-way.** Never modify an applied migration file. Create a new numbered file.
 - **Standing rules for AI sessions** are in [.claude/CLAUDE.md](.claude/CLAUDE.md) (2026-12-08): clean code, testing, security, and which document to update with which change. Security concerns are written into [Documentation/security/security.md](Documentation/security/security.md) as soon as they are found.
 - **Content locale travels as query params, never headers/JWT.** `/api/content*` and `/api/search*` are anonymous, edge-cached routes — a locale read from a JWT/DB would poison a shared cache or force it private. `lang`/`region`/`native` (see API Route Map) are the only channel; `worker/src/tmdb/client.js` `buildUrl` relies on their fixed position in the query string to keep the edge cache key stable.
@@ -783,6 +783,14 @@ palette pushed vivid. Key recurring conventions introduced:
 ---
 
 ## Recent Fixes & Features
+
+### Clean-up of older Worker code, first batch (2026-12-08)
+
+- Covered by tests and the linters now: `auth.js`, `db.js`, `env.js`, `ratelimit.js`, `audit.js`, `auditActions.js`, `alerts.js`, `monitors.js`, `trafficGuard.js`, `tmdb/{client,locale,lists,nsfw,recommend}.js`, `import/{resolve,filmKey}.js`, `lib/{csv,letterboxdUri}.js`.
+- New small modules: `httpStatus.js` (shared status codes), `tmdb/language.js` (`DEFAULT_LANGUAGE`), `tmdb/idList.js`. `auth.js` exports `ROLE`; `requireAdmin` and `requireEditor` are one `requireRole`. `env.js` exports `positiveInt`.
+- The audit middleware now builds its row with `buildAuditEntry` / `pickBodyFields` (before, the tests covered those two while the middleware used its own copy).
+- Two fixes: alert messages can no longer ping Discord (`allowed_mentions`), and the TMDB key is redacted before an error body is shortened.
+- Not done yet: the routes, `cron.js`, `import/commit.js`, `lib/{meta,structuredData}.js`, `tmdb/{discover,normalize}.js`, and the frontend (which has no test runner).
 
 **2026-12-04 profile page redesign with Hallmark (working tree on `production`, not committed, not deployed):**
 - Full-depth redesign of `pages/app/ProfilePage.jsx` and the profile components, keeping the app's brand (indigo/violet tokens) and adding a fire accent used only for the streak (`--color-fire-core`, `--color-fire`, `--color-fire-deep` and `--animate-flame-flicker` in `styles/globals.css`, which also carries the Hallmark stamp and one waiver). The scaffold's `base.css`/`tokens.css` were NOT imported (global resets would change every page).

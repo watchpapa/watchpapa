@@ -1,8 +1,8 @@
 # Clean code principles in this codebase
 
-This page lists the clean code principles that the newer Worker modules follow, and points at the code that shows each one. For every principle it also says **what enforces it** (a tool or a review) and **where the code falls short**, because a principle that is only claimed is not worth much. The modules in question are `worker/src/time`, `insights`, `referral` and `calendar`, the routes `insights.js` and `referral.js`, and their tests. The older Worker code is outside this page on purpose; see [Code style](contributing.md#code-style) for why.
+This page lists the clean code principles that the newer Worker modules follow, and points at the code that shows each one. For every principle it also says **what enforces it** (a tool or a review) and **where the code falls short**, because a principle that is only claimed is not worth much. The modules in question are `worker/src/time`, `insights`, `referral` and `calendar`, the routes `insights.js` and `referral.js`, and their tests. Older Worker code is being brought up to the same rules module by module (started 2026-12-08); see [Code style](contributing.md#code-style) for what is covered.
 
-Line numbers are as of 2026-12-01, after the review fixes and the CI change (code files: commit `b377cbc`). If a line no longer matches, search for the identifier in the link text. How to work with these rules day to day is in the [contributing guide](contributing.md).
+Line numbers are as of 2026-12-01 (code files: commit `b377cbc`), updated on 2026-12-08 where the clean-up of the older code moved them. If a line no longer matches, search for the identifier in the link text. How to work with these rules day to day is in the [contributing guide](contributing.md).
 
 ## At a glance
 
@@ -56,7 +56,7 @@ A name says what a thing is, and carries its unit or role when that is not obvio
 - [`startDateStr` (dates.js:80)](../worker/src/time/dates.js#L80) and `endDateStr` name roles, not order (`dateStr1`, `dateStr2`).
 - [`isStillAlive` (streaks.js:32)](../worker/src/insights/streaks.js#L32) is a boolean that reads as a question.
 
-**Enforced by:** ESLint `camelcase` ([eslint.config.js:48](../worker/eslint.config.js#L48)) checks the spelling. Whether a name is a good one is a review.
+**Enforced by:** ESLint `camelcase` ([eslint.config.js:86](../worker/eslint.config.js#L86)) checks the spelling. Whether a name is a good one is a review.
 **Falls short:** error messages in `dates.js` are generic ("Invalid date string") and do not name the parameter, while `ics.js` messages do ("dateStr must be a valid YYYY-MM-DD string").
 
 ## 2. No magic numbers
@@ -66,12 +66,12 @@ A number that means something gets a name.
 - [`monthsInYear` (dates.js:52)](../worker/src/time/dates.js#L52)
 - [`millisecondsPerDay` (dates.js:85)](../worker/src/time/dates.js#L85)
 - [`MIN_CODE_LENGTH` (referral/service.js:12)](../worker/src/referral/service.js#L12) and `MAX_CODE_LENGTH`
-- [`BAD_REQUEST` (routes/referral.js:4)](../worker/src/routes/referral.js#L4), `NOT_FOUND` and `CONFLICT`
+- [`BAD_REQUEST` (httpStatus.js:1)](../worker/src/httpStatus.js#L1) and the other status codes, shared by the routes and middlewares
 - [`MAX_LINE_OCTETS` (ics.js:44)](../worker/src/calendar/ics.js#L44), the 75-octet limit of the ICS format
 - [`LINE_END` (ics.js:5)](../worker/src/calendar/ics.js#L5), the CRLF that ends every line of an ICS file
 - [`MIN_YEAR` (dates.js:33)](../worker/src/time/dates.js#L33), the first year the date core supports
 
-**Enforced by:** ESLint `no-magic-numbers` ([eslint.config.js:42](../worker/eslint.config.js#L42)), as a warning. It allows -1, 0, 1 and 2.
+**Enforced by:** ESLint `no-magic-numbers` ([eslint.config.js:80](../worker/eslint.config.js#L80)), as a warning. It allows -1, 0, 1 and 2.
 **Falls short:** the rule is a warning, not an error, and it covers only the files on the whitelist. A review found two gaps in `ics.js` on 2026-11-30 and both are closed: the `"\r\n"` that ends output lines was written out six times and is now [`LINE_END` (ics.js:5)](../worker/src/calendar/ics.js#L5), and the `- 1` in [`MAX_LINE_OCTETS - 1` (ics.js:61)](../worker/src/calendar/ics.js#L61) has a comment (principle 4). The `"\r\n"` in the escaping code stays a literal on purpose: there it is a line break in the input text, not the end of an output line, and a comment says so.
 
 ## 3. Small functions with one job
@@ -82,7 +82,7 @@ A number that means something gets a name.
 - Arguments: a function with several inputs of a similar kind takes one object, so the call site names each one. [`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31) takes `{ repo, now, viewerId, profileId }`, so the two ids cannot be swapped by position. A function with two plain inputs stays positional: [`computeStreaks(dates, today)` (streaks.js:3)](../worker/src/insights/streaks.js#L3).
 - Return values: an answer is a plain object or a boolean, never a mix. [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) returns, at [`lastWatchedOn: null` (streaks.js:17)](../worker/src/insights/streaks.js#L17), the same shape for "no logs" (zeros and `lastWatchedOn: null`) as for a streak, so the caller needs no special case. [`insertReferral` (referral/repo.js:19)](../worker/src/referral/repo.js#L19) returns `true` or `false`.
 
-**Enforced by:** ESLint `max-lines-per-function` (30 lines, [eslint.config.js:37](../worker/eslint.config.js#L37)) and `complexity` (8, [eslint.config.js:36](../worker/eslint.config.js#L36)), both as warnings. The lint run currently has 0 warnings.
+**Enforced by:** ESLint `max-lines-per-function` (30 lines, [eslint.config.js:75](../worker/eslint.config.js#L75)) and `complexity` (8, [eslint.config.js:74](../worker/eslint.config.js#L74)), both as warnings. On 2026-12-08 the lint run has 3 warnings, all in [`tmdb/client.js`](../worker/src/tmdb/client.js): `buildUrl` and `tmdbFetch` take four arguments, which every caller depends on, and the defaults of `tmdbFetch` count towards its complexity. They are known and left.
 **Falls short:** [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) validates its input and counts streaks in one function. It stays under the lint limit, so I left it.
 
 ## 4. Comments say why, not what
@@ -105,10 +105,10 @@ A route turns a request into a call and an answer into a response. A service hol
 
 | | Route (HTTP) | Service (rules) | Repository (SQL) |
 |---|---|---|---|
-| Streaks | [`createInsightsRoutes` (routes/insights.js:16)](../worker/src/routes/insights.js#L16) | [`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31) | [`createInsightsRepo` (insights/repo.js:39)](../worker/src/insights/repo.js#L39) |
-| Referral | [`createReferralRoutes` (routes/referral.js:18)](../worker/src/routes/referral.js#L18) | [`useReferralCode` (referral/service.js:19)](../worker/src/referral/service.js#L19) | [`createReferralRepo` (referral/repo.js:30)](../worker/src/referral/repo.js#L30) |
+| Streaks | [`createInsightsRoutes` (routes/insights.js:15)](../worker/src/routes/insights.js#L15) | [`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31) | [`createInsightsRepo` (insights/repo.js:39)](../worker/src/insights/repo.js#L39) |
+| Referral | [`createReferralRoutes` (routes/referral.js:15)](../worker/src/routes/referral.js#L15) | [`useReferralCode` (referral/service.js:19)](../worker/src/referral/service.js#L19) | [`createReferralRepo` (referral/repo.js:30)](../worker/src/referral/repo.js#L30) |
 
-The service answers with a name such as `OUTCOME.ALREADY_USED` ([referral/service.js:4](../worker/src/referral/service.js#L4)) and never with a status code. The route owns the status codes in [`REFUSALS` (routes/referral.js:9)](../worker/src/routes/referral.js#L9).
+The service answers with a name such as `OUTCOME.ALREADY_USED` ([referral/service.js:4](../worker/src/referral/service.js#L4)) and never with a status code. The route owns the status codes in [`REFUSALS` (routes/referral.js:6)](../worker/src/routes/referral.js#L6).
 
 **Enforced by:** a review. The tests prove it: the route tests ([insightsRoutes.test.js](../worker/test/insightsRoutes.test.js), [referralRoutes.test.js](../worker/test/referralRoutes.test.js)) need no database, the service tests ([insightsService.test.js](../worker/test/insightsService.test.js), [referralService.test.js](../worker/test/referralService.test.js)) need no HTTP, and only the repository tests ([worker/test/db](../worker/test/db)) need Postgres.
 **Falls short:** many of the older routes in `worker/src/routes` still mix all three jobs in one handler. The referral route was one of them.
@@ -117,8 +117,8 @@ The service answers with a name such as `OUTCOME.ALREADY_USED` ([referral/servic
 
 Code that touches the outside world (login, database, clock) receives it as an argument, so a test can pass a fake.
 
-- [`createInsightsRoutes` (routes/insights.js:16)](../worker/src/routes/insights.js#L16) takes `{ auth, loadStreaks }`.
-- [`createReferralRoutes` (routes/referral.js:18)](../worker/src/routes/referral.js#L18) takes `{ auth, rateLimit, audit, useCode }`.
+- [`createInsightsRoutes` (routes/insights.js:15)](../worker/src/routes/insights.js#L15) takes `{ auth, loadStreaks }`.
+- [`createReferralRoutes` (routes/referral.js:15)](../worker/src/routes/referral.js#L15) takes `{ auth, rateLimit, audit, useCode }`.
 - [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) takes `{ repo, now, userId }`. The clock is a parameter.
 - The one place that connects the real parts is the glue: [`loadStreaksFromDatabase` (insights/loadStreaks.js:7)](../worker/src/insights/loadStreaks.js#L7) and [`useReferralCodeFromDatabase` (referral/useCode.js:9)](../worker/src/referral/useCode.js#L9).
 
@@ -141,7 +141,7 @@ Invalid input throws a `RangeError`. A denial is one answer. An error from the d
 
 - [`RangeError` (dates.js:66)](../worker/src/time/dates.js#L66) for every invalid date in the date core, and [streaks.js:5](../worker/src/insights/streaks.js#L5) for invalid input to `computeStreaks`.
 - The same in the calendar code: a `uid` with a line break ([ics.js:81](../worker/src/calendar/ics.js#L81)) and an invalid `now`, also for a calendar without events ([`assertValidNow` (ics.js:30)](../worker/src/calendar/ics.js#L30)), throw. Both were gaps the review of 2026-11-30 found.
-- [`notFound` (routes/insights.js:10)](../worker/src/routes/insights.js#L10) is the single answer for an invalid id, a private profile, a block and an unknown profile, so nobody can tell them apart.
+- [`notFound` (routes/insights.js:9)](../worker/src/routes/insights.js#L9) is the single answer for an invalid id, a private profile, a block and an unknown profile, so nobody can tell them apart.
 - A failing repository is not caught in the services or the routes; the global handler answers 500. Two tests pin this: [`does not catch an error` (insightsRoutes.test.js:122)](../worker/test/insightsRoutes.test.js#L122) and [`does not catch an error` (referralService.test.js:180)](../worker/test/referralService.test.js#L180).
 - Where a safe fallback is right (an unknown timezone, a stored date the date core cannot read), the service decides it, not the date code: [`storedDates` (insights/service.js:13-17)](../worker/src/insights/service.js#L13-L17).
 
@@ -150,13 +150,13 @@ Invalid input throws a `RangeError`. A denial is one answer. An error from the d
 
 ## 9. No duplication
 
-- [`notFound` (routes/insights.js:10)](../worker/src/routes/insights.js#L10) is one function for five different "no" cases, so they can never differ.
-- [`REFUSALS` (routes/referral.js:9)](../worker/src/routes/referral.js#L9) is a table from outcome to status and message, instead of four `if ... return c.json(...)` lines.
+- [`notFound` (routes/insights.js:9)](../worker/src/routes/insights.js#L9) is one function for five different "no" cases, so they can never differ.
+- [`REFUSALS` (routes/referral.js:6)](../worker/src/routes/referral.js#L6) is a table from outcome to status and message, instead of four `if ... return c.json(...)` lines.
 - [`utcTimeOf` (dates.js:11)](../worker/src/time/dates.js#L11) turns a date string into a UTC time once. `addDays` and `daysBetween` had the same two steps three times, with the same `month - 1` trap each time.
 - [`partOf` (dates.js:126)](../worker/src/time/dates.js#L126) finds one part of a formatted date; `todayInZone` had three identical lines.
 - [`insertUser` (fixtures.js:7)](../worker/test/db/helpers/fixtures.js#L7) and [`openConnection` (database.js:46)](../worker/test/db/helpers/database.js#L46) replace a "create a user" helper that was written in five database test files, and the Worker's connection settings that were written in three places.
 
-**Enforced by:** jscpd ([worker/.jscpd.json](../worker/.jscpd.json)), which runs on every push in CI. It currently finds 0 clones.
+**Enforced by:** jscpd ([worker/.jscpd.json](../worker/.jscpd.json)), which runs on every push in CI. On 2026-12-08 it finds 1 clone, below the 3% threshold: the lines that close the database connection in `audit.js` and `monitors.js`.
 **Falls short:** [`TEXT_ESCAPES` (ics.js:7)](../worker/src/calendar/ics.js#L7) and the regular expression in `escapeText` ([ics.js:20](../worker/src/calendar/ics.js#L20)) list the same characters twice. In the E2E test the streak assertion is written out twice ([streak.e2e.test.js:224](../worker/test/e2e/streak.e2e.test.js#L224) and [:247](../worker/test/e2e/streak.e2e.test.js#L247)). jscpd does not flag either, because they are below its threshold. The same was true of the three repeats that the self-review of 2026-12-01 found (above): jscpd found 0 clones both before and after, so a person had to find them.
 
 ## 10. Tests as a specification
@@ -226,7 +226,7 @@ Use the type that fits what the value is, and keep the facts the type cannot say
 A function does what its name and its neighbours lead a reader to expect.
 
 - A predicate answers `true` or `false` and does not throw ([`isValidDateStr` (dates.js:37)](../worker/src/time/dates.js#L37), [`isValidTimeZone` (dates.js:92)](../worker/src/time/dates.js#L92)). A function that transforms a value throws a `RangeError` for bad input ([`addDays` (dates.js:64)](../worker/src/time/dates.js#L64), [`daysBetween` (dates.js:80)](../worker/src/time/dates.js#L80)). A caller can tell which is which from the name.
-- [`notFound` (routes/insights.js:10)](../worker/src/routes/insights.js#L10) gives the same answer for five different reasons, so the route never tells a caller something they should not know.
+- [`notFound` (routes/insights.js:9)](../worker/src/routes/insights.js#L9) gives the same answer for five different reasons, so the route never tells a caller something they should not know.
 - Having no logs is a normal answer, not an error: zeros and `lastWatchedOn: null` ([streaks.js:17](../worker/src/insights/streaks.js#L17)).
 - A bad `now` throws also when there is nothing to write ([`assertValidNow` (ics.js:30)](../worker/src/calendar/ics.js#L30)). Before the review of 2026-11-30, `serializeCalendar([], "garbage")` stayed quiet and threw as soon as the calendar had one event, which is the kind of surprise this principle is about.
 
@@ -250,7 +250,7 @@ Each module has one topic, and the dependencies run in one direction.
 
 - The folders are topics: `time/` (calendar dates and timezones), `insights/` (streaks), `referral/`, `calendar/` (ICS text). [`time/dates.js`](../worker/src/time/dates.js) is cohesive: every function is about calendar dates or timezones, and none reads the clock, the database or a request (`now` is passed in).
 - Dependencies go one way and have no cycle: the date core imports nothing of ours; streaks ([`../time/dates.js` (streaks.js:1)](../worker/src/insights/streaks.js#L1)) and the ICS code ([`../time/dates.js` (ics.js:1)](../worker/src/calendar/ics.js#L1)) import it; the service imports the date core and streaks ([`../time/dates.js` (insights/service.js:1)](../worker/src/insights/service.js#L1), [`./streaks.js` (insights/service.js:2)](../worker/src/insights/service.js#L2)).
-- The database is imported in two files only: [`../db.js` (loadStreaks.js:1)](../worker/src/insights/loadStreaks.js#L1) and [`../db.js` (useCode.js:1)](../worker/src/referral/useCode.js#L1). The two routes import Hono and nothing about SQL ([routes/insights.js:1](../worker/src/routes/insights.js#L1), [routes/referral.js:1-2](../worker/src/routes/referral.js#L1-L2)), and the services import no HTTP and no SQL.
+- The database is imported in two files only: [`../db.js` (loadStreaks.js:1)](../worker/src/insights/loadStreaks.js#L1) and [`../db.js` (useCode.js:1)](../worker/src/referral/useCode.js#L1). The two routes import Hono and nothing about SQL ([routes/insights.js:1](../worker/src/routes/insights.js#L1), [routes/referral.js:1-3](../worker/src/routes/referral.js#L1-L3)), and the services import no HTTP and no SQL.
 
 **Enforced by:** a review. No tool checks the direction of imports here.
 **Falls short:** the two glue functions take the whole Hono context `c` ([loadStreaks.js:7](../worker/src/insights/loadStreaks.js#L7), [useCode.js:9](../worker/src/referral/useCode.js#L9)) only to call `withSql`, so they are tied to Hono. The referral route also knows the service's outcome names (`OUTCOME`), which is a one-way dependency I accepted: the route has to turn each name into a status.
@@ -273,7 +273,7 @@ A module shows what a caller needs and hides how it works.
 Build behaviour by putting parts together, not by extending a base class.
 
 - There is no `class` and no `extends` in `time`, `insights`, `referral`, `calendar` or the two routes (checked with a search).
-- Parts are passed in: [`createInsightsRoutes` (routes/insights.js:16)](../worker/src/routes/insights.js#L16), [`createReferralRoutes` (routes/referral.js:18)](../worker/src/routes/referral.js#L18) and [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) take their collaborators as arguments, and the real parts are chosen in one place, `index.js`: [`createReferralRoutes` (index.js:52)](../worker/src/index.js#L52) and [`createInsightsRoutes` (index.js:62)](../worker/src/index.js#L62).
+- Parts are passed in: [`createInsightsRoutes` (routes/insights.js:15)](../worker/src/routes/insights.js#L15), [`createReferralRoutes` (routes/referral.js:15)](../worker/src/routes/referral.js#L15) and [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) take their collaborators as arguments, and the real parts are chosen in one place, `index.js`: [`createReferralRoutes` (index.js:52)](../worker/src/index.js#L52) and [`createInsightsRoutes` (index.js:62)](../worker/src/index.js#L62).
 - For the calendar events the choice was a plain shape instead of a hierarchy. An episode and a movie are both `{ uid, date, summary }` ([`episode` in ics.test.js:269](../worker/test/ics.test.js#L269), [`serializeEvent` (ics.js:71)](../worker/src/calendar/ics.js#L71)). They differ in their data, not in what they do, so subclasses would only add classes.
 
 **Enforced by:** a review.
