@@ -9,6 +9,14 @@ describe("csv", () => {
     expect(escapeCsvField(null)).toBe("");
   });
   it("builds a header + rows document", () => {
-    expect(toCsv(["a", "b"], [[1, "x,y"], [2, "z"]])).toBe('a,b\n1,"x,y"\n2,z');
+    expect(
+      toCsv(
+        ["a", "b"],
+        [
+          [1, "x,y"],
+          [2, "z"],
+        ],
+      ),
+    ).toBe('a,b\n1,"x,y"\n2,z');
   });
 });

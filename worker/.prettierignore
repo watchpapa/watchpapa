@@ -23,8 +23,12 @@ src/tmdb/*
 !src/tmdb/lists.js
 !src/tmdb/nsfw.js
 !src/tmdb/recommend.js
-src/lib
-src/import
+src/lib/*
+src/import/*
+!src/import/filmKey.js
+!src/import/resolve.js
+!src/lib/csv.js
+!src/lib/letterboxdUri.js
 test/*.test.js
 !test/dates.test.js
 !test/streaks.test.js
@@ -38,6 +42,7 @@ test/*.test.js
 !test/auth.test.js
 !test/monitors.test.js
 !test/monitorsRun.test.js
+!test/csv.test.js
 !test/importResolve.test.js
 !test/client.test.js
 !test/locale.test.js
