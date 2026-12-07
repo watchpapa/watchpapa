@@ -2,10 +2,17 @@
 // incidents): pick User-Agents over the threshold from zone-analytics groups and
 // word the Discord message. The runner lives in src/monitors.js.
 
-const WINDOW_MIN = 15;
+// The monitors run every MONITOR_INTERVAL_MINUTES and look back
+// ALERT_WINDOW_MINUTES.
+export const MONITOR_INTERVAL_MINUTES = 10;
+export const ALERT_WINDOW_MINUTES = 15;
+
+const MAX_AGENT_LENGTH_IN_ALERT = 120;
 
 export function shouldRunGuard(scheduledTime) {
-  return new Date(scheduledTime).getUTCMinutes() % 10 === 0;
+  return (
+    new Date(scheduledTime).getUTCMinutes() % MONITOR_INTERVAL_MINUTES === 0
+  );
 }
 
 export function findNoisyAgents(groups, threshold) {
@@ -44,11 +51,11 @@ function suggestRule(ua) {
 export function buildAlertText(agents, { threshold }) {
   const lines = agents.map(
     (a) =>
-      `• ${a.count} requests in ${WINDOW_MIN} min — ${a.ua.slice(0, 120) || "(empty user agent)"}`,
+      `• ${a.count} requests in ${ALERT_WINDOW_MINUTES} min — ${a.ua.slice(0, MAX_AGENT_LENGTH_IN_ALERT) || "(empty user agent)"}`,
   );
   const [advice, expr] = suggestRule(agents[0].ua);
   return [
-    `⚠️ watchpapa traffic spike (≥${threshold} unblocked requests / ${WINDOW_MIN} min from one user agent):`,
+    `⚠️ watchpapa traffic spike (≥${threshold} unblocked requests / ${ALERT_WINDOW_MINUTES} min from one user agent):`,
     ...lines,
     `If the first one isn't a crawler you want (Googlebot/Bing are fine), go to Cloudflare → watchpapa.tv → Security → Security rules and ${advice}`,
     expr,
