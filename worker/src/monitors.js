@@ -23,7 +23,12 @@ export const shouldRunMonitors = shouldRunGuard;
 
 const FREE_DAILY_LIMIT = 100_000;
 const PERCENT = 100;
-const DEFAULT_QUOTA_LEVELS = Object.freeze([50_000, 80_000]);
+const QUOTA_FIRST_WARNING = 50_000;
+const QUOTA_LAST_WARNING = 80_000;
+const DEFAULT_QUOTA_LEVELS = Object.freeze([
+  QUOTA_FIRST_WARNING,
+  QUOTA_LAST_WARNING,
+]);
 const DEFAULT_TRAFFIC_THRESHOLD = 1500;
 const DEFAULT_ERROR_THRESHOLD = 15;
 
