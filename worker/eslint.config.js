@@ -13,6 +13,7 @@ export default [
       "!src/auth.js",
       "!src/db.js",
       "!src/env.js",
+      "!src/httpStatus.js",
       "!src/ratelimit.js",
       "src/routes/*",
       "!src/routes/insights.js",

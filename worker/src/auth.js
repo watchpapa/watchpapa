@@ -1,5 +1,15 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { getSql } from "./db.js";
+import { withSql } from "./db.js";
+import {
+  FORBIDDEN,
+  INTERNAL_SERVER_ERROR,
+  UNAUTHORIZED,
+} from "./httpStatus.js";
+
+// The values of profile.role that grant something (0 is a normal user).
+export const ROLE = Object.freeze({ EDITOR: 3, ADMIN: 4 });
+
+const BEARER_PREFIX = "Bearer ";
 
 // Verify the Supabase access token locally against the project JWKS (ES256).
 // No network round-trip to Supabase Auth per request — the JWKS is fetched once
@@ -19,8 +29,10 @@ function getJwks(supabaseUrl) {
 
 async function verify(c) {
   const auth = c.req.header("Authorization") ?? "";
-  if (!auth.startsWith("Bearer ")) return null;
-  const token = auth.slice(7);
+  if (!auth.startsWith(BEARER_PREFIX)) {
+    return null;
+  }
+  const token = auth.slice(BEARER_PREFIX.length);
   const supabaseUrl = (c.env.SUPABASE_URL ?? "").replace(/\/$/, "");
   try {
     const { payload } = await jwtVerify(token, getJwks(supabaseUrl), {
@@ -37,42 +49,35 @@ async function verify(c) {
 // Hono middleware: 401 unless a valid token; sets c.get('user').
 export async function requireAuth(c, next) {
   const user = await verify(c);
-  if (!user) return c.json({ error: "Unauthorized" }, 401);
+  if (!user) {
+    return c.json({ error: "Unauthorized" }, UNAUTHORIZED);
+  }
   c.set("user", user);
   await next();
 }
 
-// Requires profile.role === 4. DB-checked (a crafted JWT cannot spoof it).
-export async function requireAdmin(c, next) {
-  const user = c.get("user");
-  const sql = getSql(c);
-  try {
-    const rows =
-      await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
-    if (Number(rows[0]?.role) !== 4) return c.json({ error: "Forbidden" }, 403);
-    c.set("role", 4);
-  } catch {
-    return c.json({ error: "Internal server error" }, 500);
-  } finally {
-    c.executionCtx.waitUntil(sql.end({ timeout: 5 }));
-  }
-  await next();
+async function findRole(sql, userId) {
+  const rows = await sql`SELECT role FROM public.profile WHERE id = ${userId}`;
+  return Number(rows[0]?.role);
 }
 
-// Requires profile.role IN (3, 4).
-export async function requireEditor(c, next) {
-  const user = c.get("user");
-  const sql = getSql(c);
-  try {
-    const rows =
-      await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
-    const role = Number(rows[0]?.role);
-    if (role !== 3 && role !== 4) return c.json({ error: "Forbidden" }, 403);
+// Runs after requireAuth. The role is read from the database on every request,
+// so a crafted token cannot claim one.
+function requireRole(allowedRoles) {
+  return async (c, next) => {
+    let role;
+    try {
+      role = await withSql(c, (sql) => findRole(sql, c.get("user").id));
+    } catch {
+      return c.json({ error: "Internal server error" }, INTERNAL_SERVER_ERROR);
+    }
+    if (!allowedRoles.includes(role)) {
+      return c.json({ error: "Forbidden" }, FORBIDDEN);
+    }
     c.set("role", role);
-  } catch {
-    return c.json({ error: "Internal server error" }, 500);
-  } finally {
-    c.executionCtx.waitUntil(sql.end({ timeout: 5 }));
-  }
-  await next();
+    await next();
+  };
 }
+
+export const requireAdmin = requireRole([ROLE.ADMIN]);
+export const requireEditor = requireRole([ROLE.EDITOR, ROLE.ADMIN]);
