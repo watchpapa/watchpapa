@@ -10,6 +10,10 @@ export default [
       "node_modules",
       "coverage",
       "src/*.js",
+      "!src/auth.js",
+      "!src/db.js",
+      "!src/env.js",
+      "!src/ratelimit.js",
       "src/routes/*",
       "!src/routes/insights.js",
       "!src/routes/referral.js",
@@ -52,6 +56,12 @@ export default [
       "no-var": "error",
       curly: "error",
     },
+  },
+  {
+    // postgres.js has snake_case options (fetch_types, idle_timeout). Variables
+    // and functions must still be camelCase.
+    files: ["src/db.js"],
+    rules: { camelcase: ["error", { properties: "never" }] },
   },
   {
     // Tests are full of literal numbers and long `describe` blocks by design.

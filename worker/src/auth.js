@@ -47,7 +47,8 @@ export async function requireAdmin(c, next) {
   const user = c.get("user");
   const sql = getSql(c);
   try {
-    const rows = await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
+    const rows =
+      await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
     if (Number(rows[0]?.role) !== 4) return c.json({ error: "Forbidden" }, 403);
     c.set("role", 4);
   } catch {
@@ -63,7 +64,8 @@ export async function requireEditor(c, next) {
   const user = c.get("user");
   const sql = getSql(c);
   try {
-    const rows = await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
+    const rows =
+      await sql`SELECT role FROM public.profile WHERE id = ${user.id}`;
     const role = Number(rows[0]?.role);
     if (role !== 3 && role !== 4) return c.json({ error: "Forbidden" }, 403);
     c.set("role", role);

@@ -3,6 +3,10 @@
 # The older worker code uses a different style; reformatting those 43 files
 # would bury the git history in noise, so it stays out until a separate decision.
 src/*.js
+!src/auth.js
+!src/db.js
+!src/env.js
+!src/ratelimit.js
 src/routes/*
 !src/routes/insights.js
 !src/routes/referral.js

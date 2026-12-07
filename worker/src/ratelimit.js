@@ -23,4 +23,7 @@ export function rateLimit(bindingName, keyFn) {
 }
 
 export const globalRateLimit = rateLimit("RL_GLOBAL", clientIp);
-export const mutationRateLimit = rateLimit("RL_MUTATION", (c) => c.get("user")?.id ?? clientIp(c));
+export const mutationRateLimit = rateLimit(
+  "RL_MUTATION",
+  (c) => c.get("user")?.id ?? clientIp(c),
+);
