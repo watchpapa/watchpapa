@@ -1,9 +1,6 @@
 import { Hono } from "hono";
 import { OUTCOME } from "../referral/service.js";
-
-const BAD_REQUEST = 400;
-const NOT_FOUND = 404;
-const CONFLICT = 409;
+import { BAD_REQUEST, CONFLICT, NOT_FOUND } from "../httpStatus.js";
 
 // What the client is told for each way the rules can say no: [status, message].
 const REFUSALS = {
