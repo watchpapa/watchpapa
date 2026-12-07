@@ -10,6 +10,7 @@ export default [
       "node_modules",
       "coverage",
       "src/*.js",
+      "!src/alerts.js",
       "!src/audit.js",
       "!src/auditActions.js",
       "!src/auth.js",
@@ -41,7 +42,8 @@ export default [
   },
   js.configs.recommended,
   {
-    languageOptions: { globals: { ...globals.node } },
+    // `caches` is a Workers runtime global that Node does not list.
+    languageOptions: { globals: { ...globals.node, caches: "readonly" } },
     rules: {
       // Real mistakes: errors (they come from js.configs.recommended above).
       // Clean-code smells: warnings, so they show up without blocking a commit.
