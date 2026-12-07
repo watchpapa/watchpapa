@@ -3,12 +3,18 @@
 const ONE_HOUR_IN_SECONDS = 3600;
 
 // `content` = Discord, `text` = Slack; each ignores the other's field.
+// Alerts carry text that users choose (usernames, user agents), so Discord is
+// told not to turn any of it into a ping.
 export async function sendAlert(env, text) {
   if (!env.ALERT_WEBHOOK_URL) return;
   await fetch(env.ALERT_WEBHOOK_URL, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ content: text, text }),
+    body: JSON.stringify({
+      content: text,
+      text,
+      allowed_mentions: { parse: [] },
+    }),
   });
 }
 

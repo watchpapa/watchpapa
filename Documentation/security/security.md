@@ -236,6 +236,7 @@
 ### ⚡ Other threats
 
 - 📅 **Watch dates can be moved into the future** (noted 2026-12-01, open) — migration 049 rejects a future `watched_at` on insert only, so a user can change their own row afterwards. Low impact: own data only, and streaks ignore future days.
+- 🔔 **Mentions in alert messages** (found and fixed 2026-12-08) — usernames and user agents are part of the alert text and the database only limits a username's length, so a name like `@everyone` would have pinged the Discord channel. `sendAlert` now sends `allowed_mentions: { parse: [] }`. Still open if a Slack webhook is used instead: Slack reads its mention syntax from the text itself.
 - 📱 **Device theft** — device that has stored `.env` / `worker/.dev.vars` keys and other credentials
 - 🌐 **Mono-culture related risks** — project relies on availability of: Supabase, TMDB, Resend, Cloudflare (Pages, Workers, Hyperdrive, R2), GitHub Actions
 - 🔓 **Lost, stolen, or unlocked device with an active session** — browser storage may still hold a valid JWT; usable until natural expiry with no server-side revocation (see T1, T17); complements developer `.env` exposure on theft

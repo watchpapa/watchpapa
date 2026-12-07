@@ -68,9 +68,9 @@ export default [
     },
   },
   {
-    // postgres.js has snake_case options (fetch_types, idle_timeout). Variables
-    // and functions must still be camelCase.
-    files: ["src/db.js"],
+    // Names from outside are snake_case: postgres.js options (fetch_types) and
+    // Discord fields (allowed_mentions). Variables and functions stay camelCase.
+    files: ["src/db.js", "src/alerts.js"],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   {

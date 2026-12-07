@@ -12,6 +12,7 @@ function stubFetch(response = new Response("{}")) {
 // Contract for sendAlert(env, text):
 // - posts the text to the webhook, in the field Discord reads and the one Slack
 //   reads
+// - never pings a user, role or channel on Discord
 // - does nothing without a webhook
 describe("sendAlert", () => {
   const env = { ALERT_WEBHOOK_URL: "https://hooks.test/abc" };
@@ -28,6 +29,16 @@ describe("sendAlert", () => {
       content: "hello",
       text: "hello",
     });
+  });
+
+  // Usernames end up in the text, and the database only limits their length.
+  it("does not let the text ping anyone on Discord", async () => {
+    const fetch = stubFetch();
+
+    await sendAlert(env, "new user: @everyone");
+
+    const [, init] = fetch.mock.calls[0];
+    expect(JSON.parse(init.body).allowed_mentions).toEqual({ parse: [] });
   });
 
   it("does nothing without a webhook", async () => {
