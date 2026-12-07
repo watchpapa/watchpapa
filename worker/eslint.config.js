@@ -35,6 +35,7 @@ export default [
       "!test/audit.test.js",
       "!test/alerts.test.js",
       "!test/auth.test.js",
+      "!test/monitorsRun.test.js",
       "!test/auditLog.test.js",
       "!test/ratelimit.test.js",
       "!test/env.test.js",
@@ -86,7 +87,7 @@ export default [
     // E2E and database tests use names from outside: Supabase replies are snake_case by
     // contract (access_token, created_at, ...), and postgres.js has options like fetch_types.
     // Variables and functions must still be camelCase.
-    files: ["test/e2e/**/*.js", "test/db/**/*.js"],
+    files: ["test/e2e/**/*.js", "test/db/**/*.js", "test/monitorsRun.test.js"],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   prettier,
