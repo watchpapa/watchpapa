@@ -40,7 +40,8 @@ Read the parts of these that cover what you are about to change. They are the so
 - UI that shows watch-provider data credits JustWatch.
 - Do not add a `wrangler.toml` to `Frontend/`.
 - Conventional Commits, one logical change per commit, never skip the hooks. The hook blocks a red commit, so commit a unit test together with its fix.
-- A push to `production` deploys. Work on a branch and push to `production` only when the user says so.
+- Do not create a new branch unless the user asks; make changes on the current branch. This overrides the branch step in `Documentation/contributing.md`, which is for invited contributors.
+- A push to `production` deploys: push only when the user says so.
 
 ## Security
 
