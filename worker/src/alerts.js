@@ -1,5 +1,7 @@
 // Shared plumbing for the Discord/Slack alert monitors (src/monitors.js).
 
+const ONE_HOUR_IN_SECONDS = 3600;
+
 // `content` = Discord, `text` = Slack; each ignores the other's field.
 export async function sendAlert(env, text) {
   if (!env.ALERT_WEBHOOK_URL) return;
@@ -12,7 +14,7 @@ export async function sendAlert(env, text) {
 
 // Best-effort de-dupe (Cache API is per-colo): true if `key` was already alerted
 // within `ttlSeconds`; otherwise records it and returns false.
-export async function alreadyAlerted(key, ttlSeconds = 3600) {
+export async function alreadyAlerted(key, ttlSeconds = ONE_HOUR_IN_SECONDS) {
   const cache = caches.default;
   const req = new Request(`https://alerts.invalid/${encodeURIComponent(key)}`);
   if (await cache.match(req)) return true;
