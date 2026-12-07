@@ -19,7 +19,9 @@ describe("quotaLevels", () => {
 describe("estimateQuotaUse", () => {
   it("adds api + html + one cron run per elapsed minute of the UTC day", () => {
     const now = Date.UTC(2026, 9, 20, 10, 30); // 630 minutes in
-    expect(estimateQuotaUse({ api: 1000, html: 500, now })).toBe(1000 + 500 + 630);
+    expect(estimateQuotaUse({ api: 1000, html: 500, now })).toBe(
+      1000 + 500 + 630,
+    );
     expect(estimateQuotaUse({ now })).toBe(630);
   });
 });
@@ -40,7 +42,13 @@ describe("alert text", () => {
     expect(t).toContain("81%");
   });
   it("error text totals the 5xx and lists each status", () => {
-    const t = buildErrorText([{ count: 12, dimensions: { edgeResponseStatus: 502 } }, { count: 5, dimensions: { edgeResponseStatus: 500 } }], 15);
+    const t = buildErrorText(
+      [
+        { count: 12, dimensions: { edgeResponseStatus: 502 } },
+        { count: 5, dimensions: { edgeResponseStatus: 500 } },
+      ],
+      15,
+    );
     expect(t).toContain("17 5xx");
     expect(t).toContain("502: 12");
   });
@@ -57,7 +65,12 @@ describe("alert text", () => {
     expect(t).not.toContain("@");
   });
   it("signup text notes overflow beyond the row cap", () => {
-    const rows = Array.from({ length: 10 }, (_, i) => ({ username: `u${i}`, provider: "email", window_count: 14, total: 500 }));
+    const rows = Array.from({ length: 10 }, (_, i) => ({
+      username: `u${i}`,
+      provider: "email",
+      window_count: 14,
+      total: 500,
+    }));
     expect(buildSignupText(rows)).toContain("…and 4 more");
   });
 });

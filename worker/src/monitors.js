@@ -1,6 +1,10 @@
 import { getSqlFromEnv } from "./db.js";
 import { sendAlert, alreadyAlerted, cfGraphql } from "./alerts.js";
-import { findNoisyAgents, buildAlertText, shouldRunGuard } from "./trafficGuard.js";
+import {
+  findNoisyAgents,
+  buildAlertText,
+  shouldRunGuard,
+} from "./trafficGuard.js";
 
 // Alert-only monitors, called from the Worker's `scheduled` handler on every 10th
 // minute (see CONTEXT.md "Alerts"). All post to the Discord/Slack webhook
@@ -51,14 +55,19 @@ export function buildQuotaText(used, level) {
 
 export function buildErrorText(groups, threshold) {
   const total = groups.reduce((n, g) => n + (g.count ?? 0), 0);
-  const by = groups.map((g) => `${g.dimensions?.edgeResponseStatus}: ${g.count}`).join(", ");
+  const by = groups
+    .map((g) => `${g.dimensions?.edgeResponseStatus}: ${g.count}`)
+    .join(", ");
   return `🔥 api.watchpapa.tv returned ${total} 5xx responses in the last 15 min (≥${threshold}) — ${by}. Likely TMDB/Supabase trouble or a Worker error: run \`wrangler tail watchpapa-api\`.`;
 }
 
 export function buildSignupText(rows) {
   const total = rows[0]?.total;
   const count = rows[0]?.window_count ?? rows.length;
-  const lines = rows.map((r) => `• ${r.username ?? "(username not chosen yet)"} via ${r.provider ?? "unknown"}`);
+  const lines = rows.map(
+    (r) =>
+      `• ${r.username ?? "(username not chosen yet)"} via ${r.provider ?? "unknown"}`,
+  );
   const more = count > rows.length ? `\n…and ${count - rows.length} more` : "";
   return `🎉 ${count} new watchpapa registration${count === 1 ? "" : "s"}:\n${lines.join("\n")}${more}\nTotal users: ${total}`;
 }
@@ -66,7 +75,13 @@ export function buildSignupText(rows) {
 function analyticsQuery(env, now) {
   const until = new Date(now).toISOString();
   const since = new Date(now - 15 * 60_000).toISOString();
-  const dayStart = new Date(Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), new Date(now).getUTCDate())).toISOString();
+  const dayStart = new Date(
+    Date.UTC(
+      new Date(now).getUTCFullYear(),
+      new Date(now).getUTCMonth(),
+      new Date(now).getUTCDate(),
+    ),
+  ).toISOString();
   const z = `zoneTag:"${env.CF_ZONE_ID}"`;
   const win = `datetime_geq:"${since}",datetime_leq:"${until}"`;
   const day = `datetime_geq:"${dayStart}",datetime_leq:"${until}"`;
@@ -80,16 +95,24 @@ function analyticsQuery(env, now) {
 
 async function runAnalyticsMonitors(env, now) {
   if (!env.CF_ANALYTICS_TOKEN || !env.CF_ZONE_ID) return;
-  const zone = (await cfGraphql(env, analyticsQuery(env, now)))?.viewer?.zones?.[0];
+  const zone = (await cfGraphql(env, analyticsQuery(env, now)))?.viewer
+    ?.zones?.[0];
   if (!zone) return;
 
   const trafficThreshold = posInt(env.TRAFFIC_ALERT_THRESHOLD, 1500);
   const noisy = findNoisyAgents(zone.agents, trafficThreshold);
   if (noisy.length && !(await alreadyAlerted(`agent:${noisy[0].ua}`))) {
-    await sendAlert(env, buildAlertText(noisy, { threshold: trafficThreshold }));
+    await sendAlert(
+      env,
+      buildAlertText(noisy, { threshold: trafficThreshold }),
+    );
   }
 
-  const used = estimateQuotaUse({ api: zone.apiToday?.[0]?.count, html: zone.htmlToday?.[0]?.count, now });
+  const used = estimateQuotaUse({
+    api: zone.apiToday?.[0]?.count,
+    html: zone.htmlToday?.[0]?.count,
+    now,
+  });
   const level = highestLevelReached(used, quotaLevels(env.QUOTA_ALERT_LEVELS));
   const day = new Date(now).toISOString().slice(0, 10);
   if (level && !(await alreadyAlerted(`quota:${day}:${level}`, 86_400))) {
@@ -98,7 +121,10 @@ async function runAnalyticsMonitors(env, now) {
 
   const errorThreshold = posInt(env.ERROR_ALERT_THRESHOLD, 15);
   const errors = zone.errors ?? [];
-  if (errors.reduce((n, g) => n + (g.count ?? 0), 0) >= errorThreshold && !(await alreadyAlerted("api-errors"))) {
+  if (
+    errors.reduce((n, g) => n + (g.count ?? 0), 0) >= errorThreshold &&
+    !(await alreadyAlerted("api-errors"))
+  ) {
     await sendAlert(env, buildErrorText(errors, errorThreshold));
   }
 }
@@ -132,6 +158,10 @@ async function runSignupMonitor(env, now) {
 
 export async function runMonitors(env, now = Date.now()) {
   if (!env.ALERT_WEBHOOK_URL) return;
-  const results = await Promise.allSettled([runAnalyticsMonitors(env, now), runSignupMonitor(env, now)]);
-  for (const r of results) if (r.status === "rejected") console.error("[MONITORS]", r.reason?.message);
+  const results = await Promise.allSettled([
+    runAnalyticsMonitors(env, now),
+    runSignupMonitor(env, now),
+  ]);
+  for (const r of results)
+    if (r.status === "rejected") console.error("[MONITORS]", r.reason?.message);
 }

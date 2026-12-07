@@ -17,7 +17,9 @@ export default [
       "!src/db.js",
       "!src/env.js",
       "!src/httpStatus.js",
+      "!src/monitors.js",
       "!src/ratelimit.js",
+      "!src/trafficGuard.js",
       "src/routes/*",
       "!src/routes/insights.js",
       "!src/routes/referral.js",
@@ -35,7 +37,9 @@ export default [
       "!test/audit.test.js",
       "!test/alerts.test.js",
       "!test/auth.test.js",
+      "!test/monitors.test.js",
       "!test/monitorsRun.test.js",
+      "!test/trafficGuard.test.js",
       "!test/auditLog.test.js",
       "!test/ratelimit.test.js",
       "!test/env.test.js",
@@ -71,7 +75,7 @@ export default [
   {
     // Names from outside are snake_case: postgres.js options (fetch_types) and
     // Discord fields (allowed_mentions). Variables and functions stay camelCase.
-    files: ["src/db.js", "src/alerts.js"],
+    files: ["src/db.js", "src/alerts.js", "src/monitors.js"],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   {
@@ -87,7 +91,7 @@ export default [
     // E2E and database tests use names from outside: Supabase replies are snake_case by
     // contract (access_token, created_at, ...), and postgres.js has options like fetch_types.
     // Variables and functions must still be camelCase.
-    files: ["test/e2e/**/*.js", "test/db/**/*.js", "test/monitorsRun.test.js"],
+    files: ["test/e2e/**/*.js", "test/db/**/*.js", "test/monitors*.test.js"],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   prettier,

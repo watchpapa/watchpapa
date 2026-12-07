@@ -24,8 +24,14 @@ const quote = (value) => `"${value.replace(/[\\"]/g, "\\$&")}"`;
 // browser starts with the same 40 characters).
 function suggestRule(ua) {
   if (!ua) return ["add a Block rule:", '(http.user_agent eq "")'];
-  const botName = ua.match(/[A-Za-z][A-Za-z0-9_-]*Bot[A-Za-z0-9_-]*|crawler[\w.-]*/i)?.[0];
-  if (botName) return ["add a Block rule:", `(http.user_agent contains ${quote(botName)})`];
+  const botName = ua.match(
+    /[A-Za-z][A-Za-z0-9_-]*Bot[A-Za-z0-9_-]*|crawler[\w.-]*/i,
+  )?.[0];
+  if (botName)
+    return [
+      "add a Block rule:",
+      `(http.user_agent contains ${quote(botName)})`,
+    ];
   if (ua.startsWith("Mozilla/")) {
     return [
       "note that it looks like a normal browser, which real visitors may share. Use Managed Challenge (never Block), on the website only:",
@@ -36,7 +42,10 @@ function suggestRule(ua) {
 }
 
 export function buildAlertText(agents, { threshold }) {
-  const lines = agents.map((a) => `• ${a.count} requests in ${WINDOW_MIN} min — ${a.ua.slice(0, 120) || "(empty user agent)"}`);
+  const lines = agents.map(
+    (a) =>
+      `• ${a.count} requests in ${WINDOW_MIN} min — ${a.ua.slice(0, 120) || "(empty user agent)"}`,
+  );
   const [advice, expr] = suggestRule(agents[0].ua);
   return [
     `⚠️ watchpapa traffic spike (≥${threshold} unblocked requests / ${WINDOW_MIN} min from one user agent):`,

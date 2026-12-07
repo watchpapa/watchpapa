@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { findNoisyAgents, buildAlertText, shouldRunGuard } from "../src/trafficGuard.js";
+import {
+  findNoisyAgents,
+  buildAlertText,
+  shouldRunGuard,
+} from "../src/trafficGuard.js";
 
 describe("shouldRunGuard", () => {
   it("fires only on every 10th minute", () => {
@@ -10,7 +14,10 @@ describe("shouldRunGuard", () => {
 
 describe("findNoisyAgents", () => {
   const groups = [
-    { count: 4000, dimensions: { userAgent: "Mozilla/5.0 (compatible; ExaSearchBot/1.0)" } },
+    {
+      count: 4000,
+      dimensions: { userAgent: "Mozilla/5.0 (compatible; ExaSearchBot/1.0)" },
+    },
     { count: 1500, dimensions: { userAgent: "" } },
     { count: 10, dimensions: { userAgent: "Chrome" } },
   ];
@@ -27,7 +34,15 @@ describe("findNoisyAgents", () => {
 
 describe("buildAlertText", () => {
   it("suggests a WAF expression using the bot's token", () => {
-    const t = buildAlertText([{ ua: "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)", count: 4000 }], { threshold: 1500 });
+    const t = buildAlertText(
+      [
+        {
+          ua: "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)",
+          count: 4000,
+        },
+      ],
+      { threshold: 1500 },
+    );
     expect(t).toContain('(http.user_agent contains "ExaSearchBot")');
     expect(t).toContain("4000 requests");
   });
@@ -37,14 +52,19 @@ describe("buildAlertText", () => {
     expect(t).toContain("(empty user agent)");
   });
   it("never suggests a prefix or Block rule for a browser-like user agent", () => {
-    const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+    const ua =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
     const t = buildAlertText([{ ua, count: 13000 }], { threshold: 1500 });
-    expect(t).toContain(`(http.host eq "watchpapa.tv" and http.user_agent eq "${ua}")`);
+    expect(t).toContain(
+      `(http.host eq "watchpapa.tv" and http.user_agent eq "${ua}")`,
+    );
     expect(t).toContain("Managed Challenge (never Block)");
     expect(t).not.toContain("user_agent contains");
   });
   it("does not let a crafted user agent break out of the rule", () => {
-    const t = buildAlertText([{ ua: 'x" or true or "\\', count: 9 }], { threshold: 5 });
+    const t = buildAlertText([{ ua: 'x" or true or "\\', count: 9 }], {
+      threshold: 5,
+    });
     expect(t).toContain('(http.user_agent eq "x\\" or true or \\"\\\\")');
   });
 });

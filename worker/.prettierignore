@@ -10,7 +10,9 @@ src/*.js
 !src/db.js
 !src/env.js
 !src/httpStatus.js
+!src/monitors.js
 !src/ratelimit.js
+!src/trafficGuard.js
 src/routes/*
 !src/routes/insights.js
 !src/routes/referral.js
@@ -28,7 +30,9 @@ test/*.test.js
 !test/audit.test.js
 !test/alerts.test.js
 !test/auth.test.js
+!test/monitors.test.js
 !test/monitorsRun.test.js
+!test/trafficGuard.test.js
 !test/auditLog.test.js
 !test/ratelimit.test.js
 !test/env.test.js
