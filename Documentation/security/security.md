@@ -124,6 +124,7 @@
 
 - ✅ **Prevention:** `RL_GLOBAL` (240/min per IP) on every route and `RL_MUTATION` (30/min per user) on writes, both Workers Rate Limiting bindings (shared across instances, unlike the old in-process limiters); edge caching absorbs repeat content requests; fan-out endpoints are capped by wrangler vars to stay under the Free-plan 50-subrequest limit; the import queue advances at most 1 job × 2 chunks per cron tick.
 - ⚠️ **Known gap:** Limits are per Cloudflare location; a distributed flood is handled by Cloudflare's network protection, not by our code. The limiter fails open if the binding errors.
+- ⚠️ **Incident (2026-12-07), risk still open:** a crawler spread over thousands of IPs stayed under the per-IP limit and used up the Free plan's daily request quota; Cloudflare's network protection did not stop it. Crawled pages were made cheaper and challenge rules were added in the Cloudflare dashboard, but the code cannot prevent a repeat. See [CONTEXT.md](../../CONTEXT.md) → SEO & Crawlability.
 
 ---
 
@@ -234,6 +235,7 @@
 
 ### ⚡ Other threats
 
+- 📅 **Watch dates can be moved into the future** (noted 2026-12-01, open) — migration 049 rejects a future `watched_at` on insert only, so a user can change their own row afterwards. Low impact: own data only, and streaks ignore future days.
 - 📱 **Device theft** — device that has stored `.env` / `worker/.dev.vars` keys and other credentials
 - 🌐 **Mono-culture related risks** — project relies on availability of: Supabase, TMDB, Resend, Cloudflare (Pages, Workers, Hyperdrive, R2), GitHub Actions
 - 🔓 **Lost, stolen, or unlocked device with an active session** — browser storage may still hold a valid JWT; usable until natural expiry with no server-side revocation (see T1, T17); complements developer `.env` exposure on theft
