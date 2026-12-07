@@ -18,7 +18,12 @@ export const ACTION_GROUPS = [
   { key: "content", label: "Announcements", color: "warning" },
 ];
 
-const A = (action, group, label, source = "db") => ({ action, group, label, source });
+const A = (action, group, label, source = "db") => ({
+  action,
+  group,
+  label,
+  source,
+});
 
 export const AUDIT_ACTIONS = [
   // Account & profile (db: audit_profile_change / audit_profile_delete)
@@ -39,7 +44,11 @@ export const AUDIT_ACTIONS = [
   A("locale_changed", "privacy", "Language / region changed"),
   A("watch_settings_changed", "privacy", "Watch regions / services changed"),
   A("home_rows_changed", "privacy", "Home rows changed"),
-  A("bottom_tab_preference_changed", "privacy", "Bottom tab bar preference changed"),
+  A(
+    "bottom_tab_preference_changed",
+    "privacy",
+    "Bottom tab bar preference changed",
+  ),
   // Social
   A("observe_requested", "social", "Observe requested"),
   A("observe_accepted", "social", "Observe accepted"),

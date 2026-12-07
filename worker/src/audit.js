@@ -72,7 +72,16 @@ export function setAudit(c, patch) {
 }
 
 // Pure: the row the middleware writes.
-export function buildAuditEntry({ action, user, ctx, method, url, ip, status, picked }) {
+export function buildAuditEntry({
+  action,
+  user,
+  ctx,
+  method,
+  url,
+  ip,
+  status,
+  picked,
+}) {
   return {
     action,
     userId: user?.id ?? null,
@@ -88,5 +97,7 @@ export function buildAuditEntry({ action, user, ctx, method, url, ip, status, pi
 
 export function pickBodyFields(raw, bodyFields = []) {
   if (!raw || bodyFields.length === 0) return {};
-  return Object.fromEntries(bodyFields.filter((k) => k in raw).map((k) => [k, raw[k]]));
+  return Object.fromEntries(
+    bodyFields.filter((k) => k in raw).map((k) => [k, raw[k]]),
+  );
 }
