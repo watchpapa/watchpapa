@@ -38,6 +38,7 @@ test/*.test.js
 !test/auth.test.js
 !test/monitors.test.js
 !test/monitorsRun.test.js
+!test/importResolve.test.js
 !test/client.test.js
 !test/locale.test.js
 !test/nsfw.test.js
