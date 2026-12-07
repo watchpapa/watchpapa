@@ -2,6 +2,8 @@
 // available on the Free plan — in that case add a Cloudflare WAF rate-limiting
 // rule on api.watchpapa.tv instead), this middleware is a no-op.
 
+import { TOO_MANY_REQUESTS } from "./httpStatus.js";
+
 function clientIp(c) {
   return c.req.header("cf-connecting-ip") ?? "0.0.0.0";
 }
@@ -13,7 +15,8 @@ export function rateLimit(bindingName, keyFn) {
       const key = keyFn ? keyFn(c) : clientIp(c);
       try {
         const { success } = await binding.limit({ key });
-        if (!success) return c.json({ error: "Too many requests" }, 429);
+        if (!success)
+          return c.json({ error: "Too many requests" }, TOO_MANY_REQUESTS);
       } catch {
         // fail open — never let the limiter take the API down
       }
