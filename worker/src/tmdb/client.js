@@ -3,9 +3,8 @@
 // Caching: we rely on Cloudflare's edge cache via `fetch(url, { cf: { cacheEverything,
 // cacheTtl } })` rather than explicit `caches.default` calls — on the Free plan those
 // share the 50-subrequest budget, so one `fetch()` per TMDB hit (warm or cold) is the
-// cheapest option. The api_key never appears in the cache key because Cloudflare keys
-// on the full URL and we keep the key in the query string of every request the same
-// way; to be safe we also send it as a header-free query param on a stable URL shape.
+// cheapest option. The cache key is the full URL, api_key included, so every URL is
+// built the same way (see buildUrl).
 //
 // Rate limiting: no cross-isolate limiter is possible, so we lean on caching and do a
 // small bounded retry on 429/5xx honouring Retry-After.
@@ -73,10 +72,9 @@ export async function tmdbFetch(env, path, params, { ttl = 3600, retries = 2, la
     }
 
     const body = await res.text().catch(() => "");
-    throw new TmdbError(
-      res.status,
-      `TMDB ${res.status} for ${path}: ${body.slice(0, 200).replace(apiKey, "[redacted]")}`,
-    );
+    // Redact before cutting: a cut through the key would leave part of it.
+    const redacted = body.replaceAll(apiKey, "[redacted]").slice(0, 200);
+    throw new TmdbError(res.status, `TMDB ${res.status} for ${path}: ${redacted}`);
   }
 }
 

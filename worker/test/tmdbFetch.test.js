@@ -107,6 +107,20 @@ describe("tmdbFetch", () => {
   });
 });
 
+// The message reaches the client, so no part of the key may survive in it.
+describe("tmdbFetch error messages", () => {
+  it.each([
+    ["twice", "KEY123 and KEY123"],
+    ["across the 200 character cut", `${"x".repeat(196)}KEY123`],
+  ])("never carry the API key, echoed %s", async (_, body) => {
+    stubTmdb(failed(401, {}, body));
+
+    const { error } = await settle(tmdbFetch(ENV, "/movie/1"));
+
+    expect(error.message).not.toContain("KEY");
+  });
+});
+
 // Contract: one result per request, in order; null where a request failed.
 describe("tmdbFetchAllSettled", () => {
   it("keeps the order and turns a failure into null", async () => {

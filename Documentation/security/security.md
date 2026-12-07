@@ -165,7 +165,7 @@
 
 **T11** (application) — 👁️ Information disclosure — TMDB API key leak
 
-- ✅ **Prevention:** Key is a Worker secret (`wrangler secret put`), never in the frontend bundle; error text redacts it; Cloudflare's cache key ignores it.
+- ✅ **Prevention:** Key is a Worker secret (`wrangler secret put`), never in the frontend bundle; error text redacts every copy of it before being shortened (fixed 2026-12-08: only the first copy was removed, after the cut, so an echoed key could have survived in part); it is part of Cloudflare's cache key, which never leaves Cloudflare.
 - ⚠️ **Known gap:** The key travels as a query parameter (`api_key=`) on outbound requests, so it would appear in any URL logged by an intermediary; TMDB v3 also supports a Bearer token, which would avoid this.
 
 ---
