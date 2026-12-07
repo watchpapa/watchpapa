@@ -9,7 +9,20 @@
 // Rate limiting: no cross-isolate limiter is possible, so we lean on caching and do a
 // small bounded retry on 429/5xx honouring Retry-After.
 
+import {
+  INTERNAL_SERVER_ERROR,
+  NOT_FOUND,
+  SERVICE_UNAVAILABLE,
+  TOO_MANY_REQUESTS,
+} from "../httpStatus.js";
+import { DEFAULT_LANGUAGE } from "./language.js";
+
 const BASE = "https://api.themoviedb.org/3";
+const DEFAULT_TTL_SECONDS = 3600;
+const MS_PER_SECOND = 1000;
+const MAX_RETRY_AFTER_MS = 5000;
+const FIRST_BACKOFF_MS = 300;
+const MAX_ERROR_BODY_LENGTH = 200;
 
 export class TmdbError extends Error {
   constructor(status, message) {
@@ -21,7 +34,7 @@ export class TmdbError extends Error {
 
 export class TmdbNotFound extends TmdbError {
   constructor(message = "Not found on TMDB") {
-    super(404, message);
+    super(NOT_FOUND, message);
     this.name = "TmdbNotFound";
   }
 }
@@ -30,7 +43,7 @@ export class TmdbNotFound extends TmdbError {
 // keeping that position stable matters because Cloudflare's edge cache keys on
 // the full URL, so a caller-supplied `language` (or any `params` key) naturally
 // partitions the cache without any extra work.
-function buildUrl(path, params, apiKey, language = "en-US") {
+function buildUrl(path, params, apiKey, language = DEFAULT_LANGUAGE) {
   const u = new URL(BASE + path);
   u.searchParams.set("api_key", apiKey);
   u.searchParams.set("language", language);
@@ -43,49 +56,59 @@ function buildUrl(path, params, apiKey, language = "en-US") {
 
 export { buildUrl };
 
+// Retry-After when TMDB sends one (capped), otherwise a doubling backoff.
+function retryDelayMs(res, attempt) {
+  const retryAfter = Number.parseInt(res.headers.get("retry-after") ?? "", 10);
+  return Number.isFinite(retryAfter)
+    ? Math.min(retryAfter * MS_PER_SECOND, MAX_RETRY_AFTER_MS)
+    : FIRST_BACKOFF_MS * 2 ** attempt;
+}
+
+function isRetryable(status) {
+  return status === TOO_MANY_REQUESTS || status >= INTERNAL_SERVER_ERROR;
+}
+
+async function toError(res, path, apiKey) {
+  if (res.status === NOT_FOUND) {
+    return new TmdbNotFound();
+  }
+  const body = await res.text().catch(() => "");
+  // Redact before cutting: a cut through the key would leave part of it.
+  const redacted = body
+    .replaceAll(apiKey, "[redacted]")
+    .slice(0, MAX_ERROR_BODY_LENGTH);
+  return new TmdbError(
+    res.status,
+    `TMDB ${res.status} for ${path}: ${redacted}`,
+  );
+}
+
 // GET a TMDB JSON resource. `ttl` is the edge cache TTL in seconds.
 export async function tmdbFetch(
   env,
   path,
   params,
-  { ttl = 3600, retries = 2, language = "en-US" } = {},
+  { ttl = DEFAULT_TTL_SECONDS, retries = 2, language = DEFAULT_LANGUAGE } = {},
 ) {
   const apiKey = env.TMDB_API_KEY_SECRET;
-  if (!apiKey) throw new TmdbError(503, "TMDB API key not configured");
+  if (!apiKey) {
+    throw new TmdbError(SERVICE_UNAVAILABLE, "TMDB API key not configured");
+  }
 
   const url = buildUrl(path, params, apiKey, language);
-  let attempt = 0;
 
-  while (true) {
+  for (let attempt = 0; ; attempt += 1) {
     const res = await fetch(url, {
       headers: { accept: "application/json" },
       cf: { cacheEverything: true, cacheTtl: ttl },
     });
-
-    if (res.ok) return res.json();
-
-    if (res.status === 404) throw new TmdbNotFound();
-
-    if ((res.status === 429 || res.status >= 500) && attempt < retries) {
-      const retryAfter = Number.parseInt(
-        res.headers.get("retry-after") ?? "",
-        10,
-      );
-      const waitMs = Number.isFinite(retryAfter)
-        ? Math.min(retryAfter * 1000, 5000)
-        : 300 * 2 ** attempt;
-      await new Promise((r) => setTimeout(r, waitMs));
-      attempt += 1;
-      continue;
+    if (res.ok) {
+      return res.json();
     }
-
-    const body = await res.text().catch(() => "");
-    // Redact before cutting: a cut through the key would leave part of it.
-    const redacted = body.replaceAll(apiKey, "[redacted]").slice(0, 200);
-    throw new TmdbError(
-      res.status,
-      `TMDB ${res.status} for ${path}: ${redacted}`,
-    );
+    if (!isRetryable(res.status) || attempt >= retries) {
+      throw await toError(res, path, apiKey);
+    }
+    await new Promise((r) => setTimeout(r, retryDelayMs(res, attempt)));
   }
 }
 
