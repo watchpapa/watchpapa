@@ -44,7 +44,12 @@ function buildUrl(path, params, apiKey, language = "en-US") {
 export { buildUrl };
 
 // GET a TMDB JSON resource. `ttl` is the edge cache TTL in seconds.
-export async function tmdbFetch(env, path, params, { ttl = 3600, retries = 2, language = "en-US" } = {}) {
+export async function tmdbFetch(
+  env,
+  path,
+  params,
+  { ttl = 3600, retries = 2, language = "en-US" } = {},
+) {
   const apiKey = env.TMDB_API_KEY_SECRET;
   if (!apiKey) throw new TmdbError(503, "TMDB API key not configured");
 
@@ -62,7 +67,10 @@ export async function tmdbFetch(env, path, params, { ttl = 3600, retries = 2, la
     if (res.status === 404) throw new TmdbNotFound();
 
     if ((res.status === 429 || res.status >= 500) && attempt < retries) {
-      const retryAfter = Number.parseInt(res.headers.get("retry-after") ?? "", 10);
+      const retryAfter = Number.parseInt(
+        res.headers.get("retry-after") ?? "",
+        10,
+      );
       const waitMs = Number.isFinite(retryAfter)
         ? Math.min(retryAfter * 1000, 5000)
         : 300 * 2 ** attempt;
@@ -74,7 +82,10 @@ export async function tmdbFetch(env, path, params, { ttl = 3600, retries = 2, la
     const body = await res.text().catch(() => "");
     // Redact before cutting: a cut through the key would leave part of it.
     const redacted = body.replaceAll(apiKey, "[redacted]").slice(0, 200);
-    throw new TmdbError(res.status, `TMDB ${res.status} for ${path}: ${redacted}`);
+    throw new TmdbError(
+      res.status,
+      `TMDB ${res.status} for ${path}: ${redacted}`,
+    );
   }
 }
 

@@ -23,7 +23,12 @@ export default [
       "src/routes/*",
       "!src/routes/insights.js",
       "!src/routes/referral.js",
-      "src/tmdb",
+      "src/tmdb/*",
+      "!src/tmdb/client.js",
+      "!src/tmdb/locale.js",
+      "!src/tmdb/lists.js",
+      "!src/tmdb/nsfw.js",
+      "!src/tmdb/recommend.js",
       "src/lib",
       "src/import",
       "test/*.test.js",
@@ -39,6 +44,10 @@ export default [
       "!test/auth.test.js",
       "!test/monitors.test.js",
       "!test/monitorsRun.test.js",
+      "!test/client.test.js",
+      "!test/locale.test.js",
+      "!test/nsfw.test.js",
+      "!test/recommend.test.js",
       "!test/tmdbFetch.test.js",
       "!test/trafficGuard.test.js",
       "!test/auditLog.test.js",
@@ -74,9 +83,17 @@ export default [
     },
   },
   {
-    // Names from outside are snake_case: postgres.js options (fetch_types) and
-    // Discord fields (allowed_mentions). Variables and functions stay camelCase.
-    files: ["src/db.js", "src/alerts.js", "src/monitors.js"],
+    // Names from outside are snake_case: postgres.js options, Discord and TMDB
+    // fields. Variables and functions stay camelCase.
+    files: [
+      "src/db.js",
+      "src/alerts.js",
+      "src/monitors.js",
+      "src/tmdb/**/*.js",
+      "test/nsfw.test.js",
+      "test/client.test.js",
+      "test/locale.test.js",
+    ],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
   {

@@ -26,7 +26,8 @@ export function sampleSeeds(items, n, rng = Math.random) {
 // genre id -> weight, accumulated from the candidates each seed recommended
 // (list-shaped TMDB items carry `genre_ids`), scaled by the seed's weight.
 export function addToProfile(profile, genreIds, seedWeight) {
-  for (const g of genreIds ?? []) profile.set(g, (profile.get(g) ?? 0) + seedWeight);
+  for (const g of genreIds ?? [])
+    profile.set(g, (profile.get(g) ?? 0) + seedWeight);
 }
 
 export function topGenres(profile, n = 3) {
@@ -50,6 +51,15 @@ export function popularityScore(popularity) {
   return Math.min(1, Math.log10(1 + Math.max(0, popularity ?? 0)) / 3);
 }
 
-export function scoreCandidate({ recScore, genres, popularity }, profile, rng = Math.random) {
-  return recScore + genreScore(profile, genres) * 1.2 + popularityScore(popularity) * 0.8 + (rng() - 0.5) * 0.3;
+export function scoreCandidate(
+  { recScore, genres, popularity },
+  profile,
+  rng = Math.random,
+) {
+  return (
+    recScore +
+    genreScore(profile, genres) * 1.2 +
+    popularityScore(popularity) * 0.8 +
+    (rng() - 0.5) * 0.3
+  );
 }

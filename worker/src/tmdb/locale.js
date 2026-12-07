@@ -21,7 +21,8 @@ export function readLocale(c) {
   // Search kept its original camelCase param; content routes use snake_case.
   // Accept both everywhere so either caller shape works.
   const includeAdult =
-    c.req.query("include_adult") === "true" || c.req.query("includeAdult") === "true";
+    c.req.query("include_adult") === "true" ||
+    c.req.query("includeAdult") === "true";
 
   const providersRaw = c.req.query("providers");
   const providers = providersRaw

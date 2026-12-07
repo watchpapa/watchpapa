@@ -23,7 +23,8 @@ export const NSFW_KEYWORD_IDS = new Set([
   335048, // sexsploitation
 ]);
 
-export const NSFW_TITLE_RE = /\b(porn\w*|xxx|hentai|soft-?core|erotica?|sex\s*tape|nudes?)\b/i;
+export const NSFW_TITLE_RE =
+  /\b(porn\w*|xxx|hentai|soft-?core|erotica?|sex\s*tape|nudes?)\b/i;
 
 // Ids that would otherwise false-positive on the title regex (franchise names,
 // mainstream titles that happen to contain a flagged word). Checked before the
@@ -56,7 +57,11 @@ export function withKeywordsParam() {
 // the `keyword` query param. Every id here must also be in NSFW_KEYWORD_IDS —
 // parseNsfwKeywordIds() rejects anything outside that set.
 export const NSFW_CATEGORIES = [
-  { key: "porn", label: "Adult film", ids: "356759|345933|345881|190366|322288" },
+  {
+    key: "porn",
+    label: "Adult film",
+    ids: "356759|345933|345881|190366|322288",
+  },
   { key: "parody", label: "Adult parody", ids: "155139" },
   { key: "softcore", label: "Softcore", ids: "155477" },
   { key: "erotic", label: "Erotic", ids: "190370|343572|256466" },
@@ -83,7 +88,9 @@ function keywordIds(keywordsField) {
 }
 
 function titleHit(...titles) {
-  return titles.some((t) => typeof t === "string" && t && NSFW_TITLE_RE.test(t));
+  return titles.some(
+    (t) => typeof t === "string" && t && NSFW_TITLE_RE.test(t),
+  );
 }
 
 // raw: a TMDB movie/tv/person-credit-ish object. Accepts either a raw `keywords`

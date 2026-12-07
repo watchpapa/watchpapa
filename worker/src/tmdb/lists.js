@@ -21,15 +21,31 @@
 export const LIST_KINDS = {
   "movies-popular": { path: "/trending/movie/day", media: "movie", ttl: 21600 },
   "movies-top-rated": {
-    discover: { type: "movie", params: { sort_by: "vote_average.desc", "vote_count.gte": 300 } },
+    discover: {
+      type: "movie",
+      params: { sort_by: "vote_average.desc", "vote_count.gte": 300 },
+    },
     media: "movie",
     ttl: 21600,
   },
-  "movies-upcoming": { path: "/movie/upcoming", media: "movie", ttl: 21600, regional: true },
-  "movies-now-playing": { path: "/movie/now_playing", media: "movie", ttl: 21600, regional: true },
+  "movies-upcoming": {
+    path: "/movie/upcoming",
+    media: "movie",
+    ttl: 21600,
+    regional: true,
+  },
+  "movies-now-playing": {
+    path: "/movie/now_playing",
+    media: "movie",
+    ttl: 21600,
+    regional: true,
+  },
   "shows-popular": { path: "/trending/tv/day", media: "show", ttl: 21600 },
   "shows-top-rated": {
-    discover: { type: "tv", params: { sort_by: "vote_average.desc", "vote_count.gte": 200 } },
+    discover: {
+      type: "tv",
+      params: { sort_by: "vote_average.desc", "vote_count.gte": 200 },
+    },
     media: "show",
     ttl: 21600,
   },
