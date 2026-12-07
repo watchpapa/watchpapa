@@ -25,6 +25,7 @@ export default [
       "!src/routes/referral.js",
       "src/tmdb/*",
       "!src/tmdb/client.js",
+      "!src/tmdb/idList.js",
       "!src/tmdb/language.js",
       "!src/tmdb/locale.js",
       "!src/tmdb/lists.js",

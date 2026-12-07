@@ -3,6 +3,7 @@
 // `language`/`region` values — and therefore the edge cache-key shape — the
 // same no matter which route builds the request.
 
+import { parseIdList } from "./idList.js";
 import { DEFAULT_LANGUAGE } from "./language.js";
 
 const LANG_RE = /^[a-z]{2}-[A-Z]{2}$/;
@@ -19,9 +20,7 @@ function parseProviders(raw) {
   if (!raw) {
     return [];
   }
-  return raw
-    .split("|")
-    .map((s) => Number.parseInt(s, 10))
+  return parseIdList(raw)
     .filter((n) => Number.isInteger(n) && n > 0)
     .slice(0, MAX_PROVIDERS);
 }

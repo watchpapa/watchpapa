@@ -3,6 +3,8 @@
 // keywords. Every tunable (keyword ids, title regex) lives here so adjusting
 // a category is a one-line change in one file.
 
+import { parseIdList } from "./idList.js";
+
 // TMDB keyword ids for genuinely adult/softcore/erotica content. Deliberately
 // narrow — generic keywords like "nudity" or "erotic thriller" hit mainstream
 // titles and are intentionally NOT included.
@@ -84,10 +86,7 @@ export const NSFW_CATEGORIES = [
 // "" / junk / anything outside the set -> null (caller falls back to the full list).
 export function parseNsfwKeywordIds(raw) {
   if (!raw || typeof raw !== "string") return null;
-  const ids = raw
-    .split("|")
-    .map((s) => Number.parseInt(s, 10))
-    .filter((n) => NSFW_KEYWORD_IDS.has(n));
+  const ids = parseIdList(raw).filter((n) => NSFW_KEYWORD_IDS.has(n));
   return ids.length > 0 ? anyOf(ids) : null;
 }
 
