@@ -6,22 +6,24 @@
 // TMDB keyword ids for genuinely adult/softcore/erotica content. Deliberately
 // narrow — generic keywords like "nudity" or "erotic thriller" hit mainstream
 // titles and are intentionally NOT included.
-export const NSFW_KEYWORD_IDS = new Set([
-  356759, // porn
-  345933, // porn films
-  345881, // porn classic
-  190366, // feature porn
-  155139, // porn parody
-  322288, // alternative porn
-  155477, // softcore
-  190370, // erotic movie
-  343572, // erotic film
-  256466, // erotic
-  159551, // pink film
-  198385, // hentai
-  10053, // sexploitation
-  335048, // sexsploitation
-]);
+const KEYWORD = Object.freeze({
+  porn: 356759,
+  pornFilms: 345933,
+  pornClassic: 345881,
+  featurePorn: 190366,
+  pornParody: 155139,
+  alternativePorn: 322288,
+  softcore: 155477,
+  eroticMovie: 190370,
+  eroticFilm: 343572,
+  erotic: 256466,
+  pinkFilm: 159551,
+  hentai: 198385,
+  sexploitation: 10053,
+  sexsploitation: 335048,
+});
+
+export const NSFW_KEYWORD_IDS = new Set(Object.values(KEYWORD));
 
 export const NSFW_TITLE_RE =
   /\b(porn\w*|xxx|hentai|soft-?core|erotica?|sex\s*tape|nudes?)\b/i;
@@ -32,42 +34,50 @@ export const NSFW_TITLE_RE =
 // collision is found in practice — e.g. the "xXx" franchise or "Sex Tape" (2014).
 export const NSFW_ALLOW_IDS = { movie: new Set(), tv: new Set() };
 
-// TMDB discover `without_keywords` — pipe-joined ids ("OR": exclude a result if it
-// carries ANY of these keywords). Comma means AND, which is the wrong semantics for
-// an exclusion list of unrelated keywords.
+// TMDB reads a pipe-joined list as "any of these" (a comma would mean "all").
+const anyOf = (ids) => ids.join("|");
+
+// For discover's `without_keywords`: exclude a result with any of these.
 export function withoutKeywordsParam() {
-  return [...NSFW_KEYWORD_IDS].join("|");
+  return anyOf([...NSFW_KEYWORD_IDS]);
 }
 
-// The inverse — TMDB discover `with_keywords`, same ids, same pipe-joined "OR"
-// semantics (a result matches if it carries ANY of these). Backs the hidden
-// "Adult" browse rows (worker/src/tmdb/lists.js `adult-movies`/`adult-shows`):
-// same curated category list, used to affirmatively select this content instead
-// of excluding it. Combined with `discoverParams()` still adding its own
-// `without_keywords` when `include_adult` is off, a request without adult
-// content enabled gets zero matches either way — the list is empty unless the
-// caller's own preference already allows adult content.
+// For discover's `with_keywords`: the hidden "Adult" rows select the same list
+// instead of excluding it. discoverParams() still adds `without_keywords` when
+// `include_adult` is off, so such a request matches nothing.
 export function withKeywordsParam() {
-  return [...NSFW_KEYWORD_IDS].join("|");
+  return anyOf([...NSFW_KEYWORD_IDS]);
 }
 
-// The same ids grouped into user-facing categories for the /adult page's
-// category filter (GET /api/content/adult/categories). `ids` is already in
-// TMDB's pipe-joined "OR" form so the frontend can pass it straight back as
-// the `keyword` query param. Every id here must also be in NSFW_KEYWORD_IDS —
-// parseNsfwKeywordIds() rejects anything outside that set.
+// The same ids as user-facing categories for the /adult page's filter
+// (GET /api/content/adult/categories). The frontend sends `ids` straight back as
+// the `keyword` query param.
 export const NSFW_CATEGORIES = [
   {
     key: "porn",
     label: "Adult film",
-    ids: "356759|345933|345881|190366|322288",
+    ids: anyOf([
+      KEYWORD.porn,
+      KEYWORD.pornFilms,
+      KEYWORD.pornClassic,
+      KEYWORD.featurePorn,
+      KEYWORD.alternativePorn,
+    ]),
   },
-  { key: "parody", label: "Adult parody", ids: "155139" },
-  { key: "softcore", label: "Softcore", ids: "155477" },
-  { key: "erotic", label: "Erotic", ids: "190370|343572|256466" },
-  { key: "pink", label: "Pink film", ids: "159551" },
-  { key: "hentai", label: "Hentai", ids: "198385" },
-  { key: "sexploitation", label: "Sexploitation", ids: "10053|335048" },
+  { key: "parody", label: "Adult parody", ids: anyOf([KEYWORD.pornParody]) },
+  { key: "softcore", label: "Softcore", ids: anyOf([KEYWORD.softcore]) },
+  {
+    key: "erotic",
+    label: "Erotic",
+    ids: anyOf([KEYWORD.eroticMovie, KEYWORD.eroticFilm, KEYWORD.erotic]),
+  },
+  { key: "pink", label: "Pink film", ids: anyOf([KEYWORD.pinkFilm]) },
+  { key: "hentai", label: "Hentai", ids: anyOf([KEYWORD.hentai]) },
+  {
+    key: "sexploitation",
+    label: "Sexploitation",
+    ids: anyOf([KEYWORD.sexploitation, KEYWORD.sexsploitation]),
+  },
 ];
 
 // "155477|198385" -> "155477|198385" (only ids from the curated set kept);
@@ -78,7 +88,7 @@ export function parseNsfwKeywordIds(raw) {
     .split("|")
     .map((s) => Number.parseInt(s, 10))
     .filter((n) => NSFW_KEYWORD_IDS.has(n));
-  return ids.length > 0 ? ids.join("|") : null;
+  return ids.length > 0 ? anyOf(ids) : null;
 }
 
 // Movie keywords append_to_response = { keywords: [{id,name}] }; TV = { results: [...] }.
