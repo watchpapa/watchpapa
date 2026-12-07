@@ -24,6 +24,7 @@ export default [
       "!test/insightsRoutes.test.js",
       "!test/referralRoutes.test.js",
       "!test/referralService.test.js",
+      "!test/auth.test.js",
     ],
   },
   js.configs.recommended,
