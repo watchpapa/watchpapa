@@ -32,6 +32,7 @@ export default [
       "!test/referralRoutes.test.js",
       "!test/referralService.test.js",
       "!test/audit.test.js",
+      "!test/alerts.test.js",
       "!test/auth.test.js",
       "!test/auditLog.test.js",
       "!test/ratelimit.test.js",
