@@ -1,4 +1,5 @@
 import { getSqlFromEnv } from "./db.js";
+import { positiveInt } from "./env.js";
 import { sendAlert, alreadyAlerted, cfGraphql } from "./alerts.js";
 import {
   findNoisyAgents,
@@ -20,11 +21,6 @@ export const shouldRunMonitors = shouldRunGuard;
 
 const FREE_DAILY_LIMIT = 100_000;
 const DEFAULT_QUOTA_LEVELS = [50_000, 80_000];
-
-function posInt(raw, fallback) {
-  const n = Number.parseInt(raw, 10);
-  return Number.isFinite(n) && n > 0 ? n : fallback;
-}
 
 export function quotaLevels(raw) {
   const parsed = String(raw ?? "")
@@ -99,7 +95,7 @@ async function runAnalyticsMonitors(env, now) {
     ?.zones?.[0];
   if (!zone) return;
 
-  const trafficThreshold = posInt(env.TRAFFIC_ALERT_THRESHOLD, 1500);
+  const trafficThreshold = positiveInt(env.TRAFFIC_ALERT_THRESHOLD, 1500);
   const noisy = findNoisyAgents(zone.agents, trafficThreshold);
   if (noisy.length && !(await alreadyAlerted(`agent:${noisy[0].ua}`))) {
     await sendAlert(
@@ -119,7 +115,7 @@ async function runAnalyticsMonitors(env, now) {
     await sendAlert(env, buildQuotaText(used, level));
   }
 
-  const errorThreshold = posInt(env.ERROR_ALERT_THRESHOLD, 15);
+  const errorThreshold = positiveInt(env.ERROR_ALERT_THRESHOLD, 15);
   const errors = zone.errors ?? [];
   if (
     errors.reduce((n, g) => n + (g.count ?? 0), 0) >= errorThreshold &&
