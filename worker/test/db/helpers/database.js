@@ -74,7 +74,12 @@ export function readMigration(name) {
   return readFileSync(resolve(MIGRATIONS_DIR, name), "utf8");
 }
 
-export async function startTestDatabase({ migrations = [] } = {}) {
+// `schemas` are SQL files in test/db, loaded after the baseline and before the
+// migrations.
+export async function startTestDatabase({
+  schemas = [],
+  migrations = [],
+} = {}) {
   const container = startContainer();
   try {
     await waitUntilReady(container.url);
@@ -82,6 +87,7 @@ export async function startTestDatabase({ migrations = [] } = {}) {
     const files = [
       resolve(HERE, "../bootstrap.sql"),
       resolve(HERE, "../baseline.sql"),
+      ...schemas.map((name) => resolve(HERE, "..", name)),
       ...migrations.map((name) => resolve(MIGRATIONS_DIR, name)),
     ];
     for (const file of files) {
