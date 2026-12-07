@@ -71,6 +71,11 @@ export function setAudit(c, patch) {
   c.set("audit", { ...(c.get("audit") ?? {}), ...patch });
 }
 
+// Who did it: both are null for a request without a signed-in user.
+function actorOf(user) {
+  return { userId: user?.id ?? null, email: user?.email ?? null };
+}
+
 // Pure: the row the middleware writes.
 export function buildAuditEntry({
   action,
@@ -84,14 +89,13 @@ export function buildAuditEntry({
 }) {
   return {
     action,
-    userId: user?.id ?? null,
-    email: user?.email ?? null,
+    ...actorOf(user),
     ip: ip ?? null,
     method,
     path: new URL(url).pathname,
     status: status ?? null,
     targetUserId: ctx?.targetUserId ?? null,
-    body: JSON.stringify({ ...(picked ?? {}), ...(ctx?.extra ?? {}) }),
+    body: JSON.stringify({ ...picked, ...ctx?.extra }),
   };
 }
 
