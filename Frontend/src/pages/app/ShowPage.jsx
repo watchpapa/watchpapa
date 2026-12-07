@@ -21,8 +21,7 @@ import Button from "../../components/ui/Button.jsx";
 import { MediaShareModal } from "../../components/detail/MediaShareModal.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { tvSeriesJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
-import { useCertifications } from "../../features/content/hooks/useContent.js";
-import { certificationMeaning } from "../../lib/certifications.js";
+import CertBadge from "../../components/detail/CertBadge.jsx";
 import { useRating } from "../../features/rating/hooks/useRating.js";
 import { useShowCompletion } from "../../features/rating/hooks/useShowCompletion.js";
 import { ChevronRightIcon, TvIcon } from "../../components/icons/index.jsx";
@@ -69,7 +68,6 @@ function ShowPage({ session, showAdult }) {
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const { show, genres, seasons, cast, crew, isFollowing, followLimitError, clearFollowLimitError, isLoading, error, toggleFollow } = useShowData(id, session, showAdult);
-  const { data: certCatalog } = useCertifications();
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
   const { value: ratingValue } = useRating("show", id ? Number(id) : null, session);
   const seasonsComplete = useShowCompletion(id ? Number(id) : null, seasons, session);
@@ -86,7 +84,6 @@ function ShowPage({ session, showAdult }) {
   const yearRange = firstYear
     ? (show.status === "Ended" && lastYear && lastYear !== firstYear ? `${firstYear}–${lastYear}` : `${firstYear}–`)
     : null;
-  const certMeaning = certificationMeaning(certCatalog, "tv", show.certification_region, show.certification);
   const ogImage = tmdbImg(show.backdrop_path, "w1280") ?? tmdbImg(show.poster_path, "w500");
   const isUnreleased = !!(show.first_air_date && new Date(show.first_air_date) > new Date());
   const jsonLd = [tvSeriesJsonLd(show, genres), breadcrumbJsonLd(breadcrumbs)];
@@ -108,16 +105,7 @@ function ShowPage({ session, showAdult }) {
     yearRange && <span key="y">{yearRange}</span>,
     show.number_of_seasons && <span key="s">{show.number_of_seasons} season{show.number_of_seasons !== 1 ? "s" : ""}</span>,
     show.status && <span key="st" className={show.status === "Ended" || show.status === "Canceled" ? "text-text-faint" : "text-emerald-300"}>{show.status}</span>,
-    show.certification && (
-      <Link
-        key="c"
-        to="/certifications"
-        title={certMeaning ? `${certMeaning} — see all certifications` : "See all certifications"}
-        className="rounded-md border border-border-hover bg-surface-4 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white transition hover:border-brand-light hover:text-[#c8c8ff]"
-      >
-        {show.certification}
-      </Link>
-    ),
+    show.certification && <CertBadge key="c" kind="tv" region={show.certification_region} value={show.certification} />,
   ];
 
   const visibleSeasons = showAllSeasons ? seasons : seasons.slice(0, 5);

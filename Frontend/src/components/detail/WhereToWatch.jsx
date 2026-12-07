@@ -9,9 +9,18 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
-import { useWatchRegionCatalog } from "../../features/preferences/hooks/useWatchProviderCatalog.js";
 import PillTabs from "../ui/PillTabs.jsx";
 import { JUSTWATCH_ATTRIBUTION_URL, TMDB_ATTRIBUTION_URL } from "../../lib/constants.js";
+
+// Country names come from the browser, so a detail page needs no API call for them.
+const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+function regionName(code) {
+  try {
+    return regionNames.of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 const BUCKETS = [
   { key: "flatrate", label: "Stream" },
@@ -206,20 +215,7 @@ function OtherCountriesDialog({ regions, regionName, data, watchProviders, onClo
 
 function WhereToWatch({ data }) {
   const { effectiveWatchRegions, watchProviders, anonRegion, setAnonRegion, isAuthenticated } = usePreferences();
-  const { regions: regionCatalog } = useWatchRegionCatalog();
   const availableRegions = useMemo(() => Object.keys(data?.regions ?? {}).sort(), [data]);
-
-  const regionName = useMemo(() => {
-    const byCode = new Map(regionCatalog.map((r) => [r.code, r.name]));
-    return (code) => {
-      if (byCode.has(code)) return byCode.get(code);
-      try {
-        return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
-      } catch {
-        return code;
-      }
-    };
-  }, [regionCatalog]);
 
   const chosenRegions = isAuthenticated ? effectiveWatchRegions : anonRegion ? [anonRegion] : [];
   const preferredRegions = chosenRegions.filter((r) => availableRegions.includes(r));

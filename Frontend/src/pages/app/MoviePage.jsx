@@ -20,8 +20,7 @@ import ErrorNote from "../../components/ui/ErrorNote.jsx";
 import { MediaShareModal } from "../../components/detail/MediaShareModal.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { movieJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
-import { useCertifications } from "../../features/content/hooks/useContent.js";
-import { certificationMeaning } from "../../lib/certifications.js";
+import CertBadge from "../../components/detail/CertBadge.jsx";
 import { useRating } from "../../features/rating/hooks/useRating.js";
 
 // TMDB collection names already end in "Collection" ("The Matrix Collection"); avoid "the The … Collection Collection".
@@ -51,24 +50,11 @@ function fmtRuntime(val) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-function CertBadge({ value, meaning }) {
-  return (
-    <Link
-      to="/certifications"
-      title={meaning ? `${meaning} — see all certifications` : "See all certifications"}
-      className="rounded-md border border-border-hover bg-surface-4 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white transition hover:border-brand-light hover:text-[#c8c8ff]"
-    >
-      {value}
-    </Link>
-  );
-}
-
 function MoviePage({ session, showAdult }) {
   const { id } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const { movie, genres, cast, crew, isFollowing, followLimitError, clearFollowLimitError, isLoading, error, toggleFollow } = useMovieData(id, session, showAdult);
-  const { data: certCatalog } = useCertifications();
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
   const { value: ratingValue } = useRating("movie", id ? Number(id) : null, session);
   const watchLog = useWatchLog("movie", id ? Number(id) : null, session);
@@ -80,7 +66,6 @@ function MoviePage({ session, showAdult }) {
   if (!movie) return null;
 
   const year = movie.release_date ? new Date(movie.release_date).getFullYear() : null;
-  const certMeaning = certificationMeaning(certCatalog, "movie", movie.certification_region, movie.certification);
   const ogImage = tmdbImg(movie.backdrop_path, "w1280") ?? tmdbImg(movie.poster_path, "w500");
   const directorPeople = crew.find((c) => c.department === "Directing")?.jobs.find((j) => j.job === "Director")?.people ?? [];
   const director = directorPeople[0];
@@ -101,7 +86,7 @@ function MoviePage({ session, showAdult }) {
   const meta = [
     year && <span key="y">{year}</span>,
     fmtRuntime(movie.runtime) && <span key="r">{fmtRuntime(movie.runtime)}</span>,
-    movie.certification && <CertBadge key="c" value={movie.certification} meaning={certMeaning} />,
+    movie.certification && <CertBadge key="c" kind="movie" region={movie.certification_region} value={movie.certification} />,
     isUnreleased && <span key="u" className="font-semibold text-amber-300">Coming {fmtDate(movie.release_date)}</span>,
     director && <span key="d">Directed by <Link to={`/people/${director.id}`} className="font-semibold text-text hover:text-white">{director.name}</Link></span>,
   ];

@@ -71,7 +71,7 @@ function analyticsQuery(env, now) {
   const win = `datetime_geq:"${since}",datetime_leq:"${until}"`;
   const day = `datetime_geq:"${dayStart}",datetime_leq:"${until}"`;
   return `{viewer{zones(filter:{${z}}){
-    agents: httpRequestsAdaptiveGroups(limit:5,orderBy:[count_DESC],filter:{${win},edgeResponseStatus_neq:403}){count dimensions{userAgent}}
+    agents: httpRequestsAdaptiveGroups(limit:5,orderBy:[count_DESC],filter:{${win},requestSource:"eyeball",edgeResponseStatus_neq:403}){count dimensions{userAgent}}
     apiToday: httpRequestsAdaptiveGroups(limit:1,filter:{${day},clientRequestHTTPHost:"api.watchpapa.tv",edgeResponseStatus_neq:403}){count}
     htmlToday: httpRequestsAdaptiveGroups(limit:1,filter:{${day},clientRequestHTTPHost:"watchpapa.tv",edgeResponseContentTypeName:"html",edgeResponseStatus_neq:403}){count}
     errors: httpRequestsAdaptiveGroups(limit:10,filter:{${win},clientRequestHTTPHost:"api.watchpapa.tv",edgeResponseStatus_geq:500}){count dimensions{edgeResponseStatus}}

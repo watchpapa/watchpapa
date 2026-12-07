@@ -36,4 +36,15 @@ describe("buildAlertText", () => {
     expect(t).toContain('(http.user_agent eq "")');
     expect(t).toContain("(empty user agent)");
   });
+  it("never suggests a prefix or Block rule for a browser-like user agent", () => {
+    const ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+    const t = buildAlertText([{ ua, count: 13000 }], { threshold: 1500 });
+    expect(t).toContain(`(http.host eq "watchpapa.tv" and http.user_agent eq "${ua}")`);
+    expect(t).toContain("Managed Challenge (never Block)");
+    expect(t).not.toContain("user_agent contains");
+  });
+  it("does not let a crafted user agent break out of the rule", () => {
+    const t = buildAlertText([{ ua: 'x" or true or "\\', count: 9 }], { threshold: 5 });
+    expect(t).toContain('(http.user_agent eq "x\\" or true or \\"\\\\")');
+  });
 });

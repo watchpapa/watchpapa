@@ -1,6 +1,6 @@
 // Used by:
-// - Frontend/src/pages/app/SettingsPage.jsx
-// - Frontend/src/components/detail/WhereToWatch.jsx
+// - Frontend/src/features/settings/sections/{Streaming,ContentRegion}Section.jsx
+// - Frontend/src/features/myServices/hooks/useMyServicesPageData.js
 //
 // Thin wrappers over the Worker's locale/watch-provider config endpoints. These
 // are public, edge-cached, language-only (no per-user data), so a plain

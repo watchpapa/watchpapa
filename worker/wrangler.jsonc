@@ -6,8 +6,11 @@
 	"compatibility_flags": [
 		"nodejs_compat"
 	],
+	// Log 10% of invocations: logging all of them nears the Free plan's daily
+	// Observability allowance during a crawler flood. Errors are sampled too.
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"head_sampling_rate": 0.1
 	},
 	// Worker serves api.watchpapa.tv via this route (on the existing proxied A record).
 	// Rollback = comment this out + `wrangler deploy` → traffic returns to the droplet.

@@ -9,7 +9,9 @@
 //     the generic homepage <title>/OG tags baked into index.html. For
 //     content routes (and a handful of static ones) we ask the Worker's
 //     GET /api/meta for the real tag values and rewrite the response <head>
-//     with HTMLRewriter before handing it back.
+//     with HTMLRewriter before handing it back. Only for the crawlers in
+//     META_AGENTS: the lookup is a second billed request, and browsers set
+//     the same tags themselves once the SPA renders.
 //
 // Keep this in sync with the route table in src/App.jsx.
 
@@ -73,6 +75,11 @@ const STATIC_META_PATHS = new Set([
   "/privacy",
   "/certifications",
 ]);
+
+// Search engines and link-preview fetchers. iMessage identifies itself as
+// facebookexternalhit + Twitterbot, Signal as WhatsApp.
+const META_AGENTS =
+  /googlebot|google-inspectiontool|bingbot|bingpreview|duckduckbot|yandex|baiduspider|applebot|qwantbot|seznambot|facebookexternalhit|facebot|twitterbot|slackbot|discordbot|linkedinbot|whatsapp|telegrambot|pinterest|redditbot|embedly|iframely|skypeuripreview|mastodon|bluesky|vkshare|viber/i;
 
 function isKnownRoute(pathname) {
   return KNOWN_ROUTES.some((re) => re.test(pathname));
@@ -143,7 +150,7 @@ export async function onRequest({ request, next }) {
   const known = isKnownRoute(pathname);
   const res = await next(); // the SPA shell (index.html), normally 200
 
-  if (!wantsMeta(pathname)) {
+  if (!wantsMeta(pathname) || !META_AGENTS.test(request.headers.get("user-agent") ?? "")) {
     return known ? res : new Response(res.body, { status: 404, headers: res.headers });
   }
 
