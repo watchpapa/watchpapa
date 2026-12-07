@@ -16,6 +16,9 @@ import postgres from "postgres";
 //     return c.json(rows);
 //   });
 
+// Postgres' type id of int8 (bigint).
+const INT8_TYPE_ID = 20;
+
 // Same client, built from a raw `env` (no Hono context) — for code that runs
 // outside a request, e.g. the import-job cron handler (see cron.js).
 export function getSqlFromEnv(env) {
@@ -29,8 +32,8 @@ export function getSqlFromEnv(env) {
     // strings, which breaks numeric comparisons like `role !== 4`.
     types: {
       bigint: {
-        to: 20,
-        from: [20],
+        to: INT8_TYPE_ID,
+        from: [INT8_TYPE_ID],
         parse: (x) => (x === null ? null : Number(x)),
         serialize: (x) => x.toString(),
       },
