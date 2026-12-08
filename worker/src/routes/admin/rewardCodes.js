@@ -2,93 +2,62 @@ import { Hono } from "hono";
 import { withSql } from "../../db.js";
 import { toCsv } from "../../lib/csv.js";
 import { auditLog, setAudit } from "../../audit.js";
-
-// Port of Backend/src/routes/admin/rewardCodes.js. randomBytes → crypto.getRandomValues.
+import { readJsonBody } from "../../requestBody.js";
+import { readPaging } from "../../paging.js";
+import * as repo from "../../admin/rewardCodeRepo.js";
+import * as rules from "../../admin/rewardCodeRules.js";
+import { applyBulkAction, generateCodes } from "../../admin/rewardCodes.js";
+import {
+  BAD_REQUEST,
+  CONFLICT,
+  CREATED,
+  INTERNAL_SERVER_ERROR,
+  NOT_FOUND,
+} from "../../httpStatus.js";
 
 export const rewardCodes = new Hono();
 
-const ALLOWED_TIERS = new Set(["premium", "pro", "pro_plus"]);
+const CSV_COLUMNS = [
+  "code",
+  "tier",
+  "duration_days",
+  "max_uses",
+  "current_uses",
+  "expires_at",
+  "is_active",
+  "status",
+  "created_at",
+];
 
-const COMPUTED_STATUS = (sql) => sql`
-  CASE
-    WHEN is_active = false THEN 'inactive'
-    WHEN expires_at IS NOT NULL AND expires_at <= now() THEN 'expired'
-    WHEN max_uses IS NOT NULL AND current_uses >= max_uses THEN 'depleted'
-    ELSE 'active'
-  END AS status
-`;
+const reject = (c, error) => c.json({ error }, BAD_REQUEST);
+const readPayload = async (c) => (await readJsonBody(c)) ?? {};
+const statusFilter = (c) => c.req.query("status") ?? "all";
+const newCodeRules = () => ({ now: new Date(), allowPastExpiry: false });
 
-function generateCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  const b64 = btoa(String.fromCharCode(...bytes));
-  return b64.replace(/[+/=]/g, "").toUpperCase().slice(0, 8);
-}
-
-function statusWhere(sql, filter) {
-  switch (filter) {
-    case "active":
-      return sql`WHERE is_active = true AND (expires_at IS NULL OR expires_at > now()) AND (max_uses IS NULL OR current_uses < max_uses)`;
-    case "expired":
-      return sql`WHERE expires_at IS NOT NULL AND expires_at <= now()`;
-    case "depleted":
-      return sql`WHERE max_uses IS NOT NULL AND current_uses >= max_uses`;
-    case "inactive":
-      return sql`WHERE is_active = false`;
-    default:
-      return sql``;
-  }
-}
-
-function validateOptions(
-  { durationDays, maxUses, expiresAt },
-  { allowPastExpiry = false } = {},
-) {
-  if ((durationDays ?? null) !== null) {
-    const d = Number.parseInt(durationDays, 10);
-    if (!Number.isInteger(d) || d < 1)
-      return "durationDays must be a positive integer or null";
-  }
-  if ((maxUses ?? null) !== null) {
-    const m = Number.parseInt(maxUses, 10);
-    if (!Number.isInteger(m) || m < 1)
-      return "maxUses must be a positive integer or null";
-  }
-  if ((expiresAt ?? null) !== null) {
-    const d = new Date(expiresAt);
-    if (Number.isNaN(d.getTime()))
-      return "expiresAt must be a valid date or null";
-    if (!allowPastExpiry && d <= new Date())
-      return "expiresAt must be a valid future date or null";
-  }
-  return null;
-}
-
-rewardCodes.get("/", async (c) => {
-  const page = Math.max(
-    1,
-    Number.parseInt(c.req.query("page") ?? "1", 10) || 1,
-  );
-  const limit = Math.min(
-    100,
-    Math.max(1, Number.parseInt(c.req.query("limit") ?? "50", 10) || 50),
-  );
-  const offset = (page - 1) * limit;
-  const filter = c.req.query("status") ?? "all";
-
+rewardCodes.get("/", (c) => {
+  const { page, limit, offset } = readPaging(c);
+  const filter = statusFilter(c);
   return withSql(c, async (sql) => {
-    const where = statusWhere(sql, filter);
-    const [codes, [count]] = await Promise.all([
-      sql`
-        SELECT id, code, tier, duration_days, max_uses, current_uses, expires_at, is_active, created_at, ${COMPUTED_STATUS(sql)}
-        FROM public.reward_codes ${where}
-        ORDER BY created_at DESC
-        LIMIT ${limit} OFFSET ${offset}
-      `,
-      sql`SELECT COUNT(*)::int AS total FROM public.reward_codes ${where}`,
+    const [codes, [{ total } = {}]] = await Promise.all([
+      repo.listCodes(sql, { filter, limit, offset }),
+      repo.countCodes(sql, filter),
     ]);
-    return c.json({ codes, total: count.total, page, limit });
+    return c.json({ codes, total, page, limit });
   });
 });
+
+async function generate(c, count, limits) {
+  try {
+    const codes = await withSql(c, (sql) =>
+      generateCodes(sql, { count, limits }),
+    );
+    setAudit(c, { extra: { generated: codes.length } });
+    return c.json({ ok: true, codes });
+  } catch (error) {
+    console.error("generate reward codes failed:", error?.message);
+    return c.json({ error: "Internal server error" }, INTERNAL_SERVER_ERROR);
+  }
+}
 
 rewardCodes.post(
   "/generate",
@@ -100,180 +69,74 @@ rewardCodes.post(
     "expiresAt",
   ]),
   async (c) => {
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
-    }
-    const { count, tier, durationDays, maxUses, expiresAt } = payload ?? {};
-    const parsedCount = Number.parseInt(count, 10);
-    if (
-      !Number.isInteger(parsedCount) ||
-      parsedCount < 1 ||
-      parsedCount > 1000
-    ) {
-      return c.json(
-        { error: "count must be an integer between 1 and 1000" },
-        400,
-      );
-    }
-    if (!ALLOWED_TIERS.has(tier))
-      return c.json({ error: "tier must be premium, pro, or pro_plus" }, 400);
-    const optErr = validateOptions({ durationDays, maxUses, expiresAt });
-    if (optErr) return c.json({ error: optErr }, 400);
-
-    const codes = new Set();
-    while (codes.size < parsedCount) codes.add(generateCode());
-
-    return withSql(c, async (sql) => {
-      try {
-        const inserted = await sql.begin(async (tx) => {
-          const out = [];
-          for (const base of codes) {
-            let code = base;
-            // Resolve the rare collision by regenerating.
-            while (true) {
-              const rows = await tx`
-              INSERT INTO public.reward_codes (code, tier, duration_days, max_uses, expires_at)
-              VALUES (${code}, ${tier}, ${durationDays ?? null}, ${maxUses ?? null}, ${expiresAt ?? null})
-              ON CONFLICT (code) DO NOTHING
-              RETURNING id, code, tier, duration_days, max_uses, expires_at, is_active, created_at
-            `;
-              if (rows.length > 0) {
-                out.push(rows[0]);
-                break;
-              }
-              code = generateCode();
-            }
-          }
-          return out;
-        });
-        setAudit(c, { extra: { generated: inserted.length } });
-        return c.json({ ok: true, codes: inserted });
-      } catch (e) {
-        console.error("generate reward codes failed:", e?.message);
-        return c.json({ error: "Internal server error" }, 500);
-      }
-    });
+    const { count, ...limits } = await readPayload(c);
+    const problem =
+      rules.findCountProblem(count) ??
+      rules.findCodeProblem(limits, newCodeRules());
+    return problem
+      ? reject(c, problem)
+      : generate(c, Number.parseInt(count, 10), limits);
   },
 );
 
-rewardCodes.get("/export", async (c) => {
-  const filter = c.req.query("status") ?? "all";
-  return withSql(c, async (sql) => {
-    const codes = await sql`
-      SELECT code, tier, duration_days, max_uses, current_uses, expires_at, is_active, ${COMPUTED_STATUS(sql)}, created_at
-      FROM public.reward_codes ${statusWhere(sql, filter)}
-      ORDER BY created_at DESC
-    `;
-    const csv = toCsv(
-      [
-        "code",
-        "tier",
-        "duration_days",
-        "max_uses",
-        "current_uses",
-        "expires_at",
-        "is_active",
-        "status",
-        "created_at",
-      ],
-      codes.map((x) => [
-        x.code,
-        x.tier,
-        x.duration_days ?? "",
-        x.max_uses ?? "",
-        x.current_uses,
-        x.expires_at ?? "",
-        x.is_active,
-        x.status,
-        x.created_at,
-      ]),
+rewardCodes.get("/export", (c) =>
+  withSql(c, async (sql) => {
+    const codes = await repo.exportCodes(sql, statusFilter(c));
+    const lines = codes.map((code) =>
+      CSV_COLUMNS.map((column) => code[column] ?? ""),
     );
-    const date = new Date().toISOString().slice(0, 10);
-    return c.body(csv, 200, {
-      "Content-Type": "text/csv",
-      "Content-Disposition": `attachment; filename="reward-codes-${date}.csv"`,
+    const date = new Date().toISOString().slice(0, "YYYY-MM-DD".length);
+    return c.body(toCsv(CSV_COLUMNS, lines), {
+      headers: {
+        "Content-Type": "text/csv",
+        "Content-Disposition": `attachment; filename="reward-codes-${date}.csv"`,
+      },
     });
-  });
-});
+  }),
+);
+
+const claimedError = (codes) =>
+  `Some codes have claims and cannot be deleted: ${codes.join(", ")}. Disable them instead.`;
 
 rewardCodes.post(
   "/bulk",
   auditLog("reward_code_bulk", ["action"]),
   async (c) => {
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+    const { error, action, ids } = rules.parseBulkRequest(await readPayload(c));
+    if (error) {
+      return reject(c, error);
     }
-    const { action, ids } = payload ?? {};
-    if (!["enable", "disable", "delete"].includes(action)) {
-      return c.json(
-        { error: "action must be enable, disable, or delete" },
-        400,
-      );
-    }
-    if (!Array.isArray(ids) || ids.length === 0)
-      return c.json({ error: "ids must be a non-empty array" }, 400);
-    const validIds = ids
-      .map((id) => Number.parseInt(id, 10))
-      .filter((id) => Number.isInteger(id) && id > 0);
-    if (validIds.length !== ids.length)
-      return c.json({ error: "All ids must be positive integers" }, 400);
-    if (validIds.length > 500)
-      return c.json(
-        { error: "Cannot act on more than 500 codes at once" },
-        400,
-      );
-    setAudit(c, { extra: { count: validIds.length } });
-
+    setAudit(c, { extra: { count: ids.length } });
     return withSql(c, async (sql) => {
-      if (action === "enable") {
-        await sql`UPDATE public.reward_codes SET is_active = true WHERE id = ANY(${validIds})`;
-      } else if (action === "disable") {
-        await sql`UPDATE public.reward_codes SET is_active = false WHERE id = ANY(${validIds})`;
-      } else {
-        const claimed = await sql`
-        SELECT rc.code FROM public.reward_codes rc
-        WHERE rc.id = ANY(${validIds})
-          AND EXISTS (SELECT 1 FROM public.reward_code_claims rcc WHERE rcc.code_id = rc.id)
-      `;
-        if (claimed.length > 0) {
-          return c.json(
-            {
-              error: `Some codes have claims and cannot be deleted: ${claimed.map((x) => x.code).join(", ")}. Disable them instead.`,
-            },
-            409,
-          );
-        }
-        await sql`DELETE FROM public.reward_codes WHERE id = ANY(${validIds})`;
-      }
-      return c.json({ ok: true, count: validIds.length });
+      const claimed = await applyBulkAction(sql, { action, ids });
+      return claimed.length > 0
+        ? c.json({ error: claimedError(claimed) }, CONFLICT)
+        : c.json({ ok: true, count: ids.length });
     });
   },
 );
 
-rewardCodes.get("/:id/claims", async (c) => {
+// The routes on one code: its id must be a positive number.
+const withCodeId = (handle) => (c) => {
   const id = Number.parseInt(c.req.param("id"), 10);
-  if (!Number.isInteger(id) || id < 1)
-    return c.json({ error: "Invalid code id" }, 400);
-  return withSql(c, async (sql) => {
-    const [code] =
-      await sql`SELECT id FROM public.reward_codes WHERE id = ${id}`;
-    if (!code) return c.json({ error: "Code not found" }, 404);
-    const claims = await sql`
-      SELECT rcc.profile_id, p.username, rcc.claimed_at
-      FROM public.reward_code_claims rcc
-      JOIN public.profile p ON p.id = rcc.profile_id
-      WHERE rcc.code_id = ${id}
-      ORDER BY rcc.claimed_at DESC
-    `;
-    return c.json({ claims });
-  });
-});
+  return id >= 1 ? handle(c, id) : reject(c, "Invalid code id");
+};
+
+const onExistingCode = (c, id, work) =>
+  withSql(c, async (sql) =>
+    (await repo.codeExists(sql, id))
+      ? work(sql)
+      : c.json({ error: "Code not found" }, NOT_FOUND),
+  );
+
+rewardCodes.get(
+  "/:id/claims",
+  withCodeId((c, id) =>
+    onExistingCode(c, id, async (sql) =>
+      c.json({ claims: await repo.listClaims(sql, id) }),
+    ),
+  ),
+);
 
 rewardCodes.post(
   "/",
@@ -285,39 +148,22 @@ rewardCodes.post(
     "expiresAt",
   ]),
   async (c) => {
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+    const { code, ...limits } = await readPayload(c);
+    const normalized = rules.normalizeCode(code);
+    if (!normalized) {
+      return reject(c, "code must be 2–32 uppercase alphanumeric characters");
     }
-    const { code, tier, durationDays, maxUses, expiresAt } = payload ?? {};
-    if (
-      typeof code !== "string" ||
-      !/^[A-Z0-9]{2,32}$/.test(code.trim().toUpperCase())
-    ) {
-      return c.json(
-        { error: "code must be 2–32 uppercase alphanumeric characters" },
-        400,
-      );
+    const problem = rules.findCodeProblem(limits, newCodeRules());
+    if (problem) {
+      return reject(c, problem);
     }
-    if (!ALLOWED_TIERS.has(tier))
-      return c.json({ error: "tier must be premium, pro, or pro_plus" }, 400);
-    const optErr = validateOptions({ durationDays, maxUses, expiresAt });
-    if (optErr) return c.json({ error: optErr }, 400);
-
-    const normalized = code.trim().toUpperCase();
     return withSql(c, async (sql) => {
-      const [existing] =
-        await sql`SELECT id FROM public.reward_codes WHERE code = ${normalized}`;
-      if (existing)
-        return c.json({ error: "A code with that name already exists" }, 409);
-      const [row] = await sql`
-      INSERT INTO public.reward_codes (code, tier, duration_days, max_uses, expires_at)
-      VALUES (${normalized}, ${tier}, ${durationDays ?? null}, ${maxUses ?? null}, ${expiresAt ?? null})
-      RETURNING id, code, tier, duration_days, max_uses, expires_at, is_active, created_at
-    `;
-      return c.json({ ok: true, code: row }, 201);
+      if (await repo.isCodeTaken(sql, normalized)) {
+        const error = "A code with that name already exists";
+        return c.json({ error }, CONFLICT);
+      }
+      const row = await repo.insertCode(sql, { code: normalized, ...limits });
+      return c.json({ ok: true, code: row }, CREATED);
     });
   },
 );
@@ -325,26 +171,16 @@ rewardCodes.post(
 rewardCodes.patch(
   "/:id",
   auditLog("reward_code_toggled", ["isActive"]),
-  async (c) => {
-    const id = Number.parseInt(c.req.param("id"), 10);
-    if (!Number.isInteger(id) || id < 1)
-      return c.json({ error: "Invalid code id" }, 400);
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+  withCodeId(async (c, id) => {
+    const { isActive } = await readPayload(c);
+    if (typeof isActive !== "boolean") {
+      return reject(c, "isActive must be a boolean");
     }
-    if (typeof payload?.isActive !== "boolean")
-      return c.json({ error: "isActive must be a boolean" }, 400);
-    return withSql(c, async (sql) => {
-      const [code] =
-        await sql`SELECT id FROM public.reward_codes WHERE id = ${id}`;
-      if (!code) return c.json({ error: "Code not found" }, 404);
-      await sql`UPDATE public.reward_codes SET is_active = ${payload.isActive} WHERE id = ${id}`;
+    return onExistingCode(c, id, async (sql) => {
+      await repo.setActive(sql, id, isActive);
       return c.json({ ok: true });
     });
-  },
+  }),
 );
 
 rewardCodes.put(
@@ -356,61 +192,38 @@ rewardCodes.put(
     "expiresAt",
     "isActive",
   ]),
-  async (c) => {
-    const id = Number.parseInt(c.req.param("id"), 10);
-    if (!Number.isInteger(id) || id < 1)
-      return c.json({ error: "Invalid code id" }, 400);
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+  withCodeId(async (c, id) => {
+    const changes = await readPayload(c);
+    // An existing code may be given a past expiry, to end it.
+    const problem = rules.findCodeProblem(changes, {
+      now: new Date(),
+      allowPastExpiry: true,
+    });
+    if (problem) {
+      return reject(c, problem);
     }
-    const { tier, durationDays, maxUses, expiresAt, isActive } = payload ?? {};
-    if (!ALLOWED_TIERS.has(tier))
-      return c.json({ error: "tier must be premium, pro, or pro_plus" }, 400);
-    const optErr = validateOptions(
-      { durationDays, maxUses, expiresAt },
-      { allowPastExpiry: true },
-    );
-    if (optErr) return c.json({ error: optErr }, 400);
-    if (typeof isActive !== "boolean")
-      return c.json({ error: "isActive must be a boolean" }, 400);
-
-    return withSql(c, async (sql) => {
-      const [code] =
-        await sql`SELECT id FROM public.reward_codes WHERE id = ${id}`;
-      if (!code) return c.json({ error: "Code not found" }, 404);
-      await sql`
-      UPDATE public.reward_codes
-      SET tier = ${tier}, duration_days = ${durationDays ?? null}, max_uses = ${maxUses ?? null},
-          expires_at = ${expiresAt ?? null}, is_active = ${isActive}
-      WHERE id = ${id}
-    `;
+    if (typeof changes.isActive !== "boolean") {
+      return reject(c, "isActive must be a boolean");
+    }
+    return onExistingCode(c, id, async (sql) => {
+      await repo.updateCode(sql, id, changes);
       return c.json({ ok: true });
     });
-  },
+  }),
 );
 
-rewardCodes.delete("/:id", auditLog("reward_code_deleted"), async (c) => {
-  const id = Number.parseInt(c.req.param("id"), 10);
-  if (!Number.isInteger(id) || id < 1)
-    return c.json({ error: "Invalid code id" }, 400);
-  return withSql(c, async (sql) => {
-    const [code] =
-      await sql`SELECT id FROM public.reward_codes WHERE id = ${id}`;
-    if (!code) return c.json({ error: "Code not found" }, 404);
-    const [claimCount] =
-      await sql`SELECT COUNT(*)::int AS total FROM public.reward_code_claims WHERE code_id = ${id}`;
-    if (claimCount.total > 0) {
-      return c.json(
-        {
-          error: `This code has ${claimCount.total} claim(s) — disable it instead of deleting.`,
-        },
-        409,
-      );
-    }
-    await sql`DELETE FROM public.reward_codes WHERE id = ${id}`;
-    return c.json({ ok: true });
-  });
-});
+rewardCodes.delete(
+  "/:id",
+  auditLog("reward_code_deleted"),
+  withCodeId((c, id) =>
+    onExistingCode(c, id, async (sql) => {
+      const claims = await repo.countClaims(sql, id);
+      if (claims > 0) {
+        const error = `This code has ${claims} claim(s) — disable it instead of deleting.`;
+        return c.json({ error }, CONFLICT);
+      }
+      await repo.deleteCode(sql, id);
+      return c.json({ ok: true });
+    }),
+  ),
+);

@@ -178,14 +178,25 @@ describe("POST /bulk", () => {
   });
 
   it.each([
-    ["enable", "SET is_active = true"],
-    ["disable", "SET is_active = false"],
-    ["delete", "DELETE FROM public.reward_codes"],
-  ])("can %s", async (action, statement) => {
+    ["enable", true],
+    ["disable", false],
+  ])("can %s", async (action, isActive) => {
     const res = await post("/bulk", { action, ids: [1, 2] });
 
     expect(await res.json()).toEqual({ ok: true, count: 2 });
-    expect(statements().at(-1).text).toContain(statement);
+    expect(statements()).toHaveLength(1);
+    expect(statements()[0].text).toContain("UPDATE public.reward_codes");
+    expect(statements()[0].text).toContain("SET is_active = ?");
+    expect(statements()[0].values[0]).toBe(isActive);
+  });
+
+  it("can delete", async () => {
+    const res = await post("/bulk", { action: "delete", ids: [1, 2] });
+
+    expect(await res.json()).toEqual({ ok: true, count: 2 });
+    expect(statements().at(-1).text).toContain(
+      "DELETE FROM public.reward_codes",
+    );
   });
 
   it("does not delete claimed codes", async () => {
