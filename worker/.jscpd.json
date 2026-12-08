@@ -33,7 +33,14 @@
     "src/requestBody.js",
     "src/cron.js",
     "src/import",
-    "src/routes/import.js"
+    "src/routes/import.js",
+    "src/routes/admin/index.js",
+    "src/routes/admin/users.js",
+    "src/routes/admin/stats.js",
+    "src/routes/admin/rewardCodes.js",
+    "src/routes/admin/tierRewards.js",
+    "src/routes/admin/referrals.js",
+    "src/routes/admin/auditLog.js"
   ],
   "minLines": 3,
   "minTokens": 20,

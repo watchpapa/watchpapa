@@ -13,7 +13,10 @@ import { announcementsAdmin } from "./announcements.js";
 
 export const admin = new Hono();
 
-admin.use("*", rateLimit("RL_GLOBAL", (c) => c.req.header("cf-connecting-ip") ?? "0.0.0.0"));
+admin.use(
+  "*",
+  rateLimit("RL_GLOBAL", (c) => c.req.header("cf-connecting-ip") ?? "0.0.0.0"),
+);
 admin.use("*", requireAuth, requireAdmin);
 
 admin.route("/users", users);

@@ -24,8 +24,14 @@ stats.get("/early-adopters", async (c) =>
 );
 
 stats.get("/early-adopters/list", async (c) => {
-  const page = Math.max(1, Number.parseInt(c.req.query("page") ?? "1", 10) || 1);
-  const limit = Math.min(100, Math.max(1, Number.parseInt(c.req.query("limit") ?? "50", 10) || 50));
+  const page = Math.max(
+    1,
+    Number.parseInt(c.req.query("page") ?? "1", 10) || 1,
+  );
+  const limit = Math.min(
+    100,
+    Math.max(1, Number.parseInt(c.req.query("limit") ?? "50", 10) || 50),
+  );
   const offset = (page - 1) * limit;
   return withSql(c, async (sql) => {
     const [list, [count]] = await Promise.all([
@@ -68,7 +74,10 @@ stats.get("/tiers", async (c) =>
       ORDER BY count DESC
     `;
     const total = rows.reduce((s, r) => s + r.count, 0);
-    return c.json({ tiers: rows.map((r) => ({ tier: r.tier, count: r.count })), total });
+    return c.json({
+      tiers: rows.map((r) => ({ tier: r.tier, count: r.count })),
+      total,
+    });
   }),
 );
 

@@ -17,6 +17,13 @@ src/*.js
 src/routes/*
 !src/routes/admin
 src/routes/admin/*
+!src/routes/admin/auditLog.js
+!src/routes/admin/referrals.js
+!src/routes/admin/tierRewards.js
+!src/routes/admin/rewardCodes.js
+!src/routes/admin/stats.js
+!src/routes/admin/users.js
+!src/routes/admin/index.js
 !src/routes/admin/announcements.js
 !src/routes/announcements.js
 !src/routes/rewards.js
@@ -46,5 +53,4 @@ test/discover.test.js
 test/meta.test.js
 test/normalize.test.js
 test/pagesMiddleware.test.js
-test/tierRewards.test.js
 coverage
