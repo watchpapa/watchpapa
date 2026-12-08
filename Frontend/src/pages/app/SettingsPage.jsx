@@ -13,6 +13,7 @@ import PreferencesSection from "../../features/settings/sections/PreferencesSect
 import ContentRegionSection from "../../features/settings/sections/ContentRegionSection.jsx";
 import StreamingSection from "../../features/settings/sections/StreamingSection.jsx";
 import HomeRowsSection from "../../features/settings/sections/HomeRowsSection.jsx";
+import NotificationsSection from "../../features/settings/sections/NotificationsSection.jsx";
 import PrivacySection from "../../features/settings/sections/PrivacySection.jsx";
 import PlanSection from "../../features/settings/sections/PlanSection.jsx";
 import DataSection from "../../features/settings/sections/DataSection.jsx";
@@ -24,6 +25,7 @@ const SECTIONS = [
   { id: "content", label: "Content & region" },
   { id: "streaming", label: "Streaming" },
   { id: "home", label: "Home page" },
+  { id: "notifications", label: "Notifications" },
   { id: "privacy", label: "Privacy" },
   { id: "plan", label: "Plan & rewards" },
   { id: "data", label: "Your data" },
@@ -65,6 +67,7 @@ function SettingsPage({ session }) {
                 <ContentRegionSection prefs={prefs} updatePref={updatePref} prefsBusy={prefsBusy} />
                 <StreamingSection prefs={prefs} updatePref={updatePref} prefsBusy={prefsBusy} tier={me.tier} />
                 <HomeRowsSection prefs={prefs} updatePref={updatePref} prefsBusy={prefsBusy} />
+                <NotificationsSection uid={uid} />
                 <PrivacySection uid={uid} profile={profile} setProfile={setProfile} blocked={blocked} setBlocked={setBlocked} />
                 <PlanSection profile={profile} tier={me.tier} isEarlyAdopter={me.isEarlyAdopter} expiresAt={expiresAt} onClaimed={() => { reload(); me.refresh(); }} />
                 <DataSection session={session} />

@@ -443,9 +443,29 @@ function HelpPage({ session }) {
         </p>
         <h3>What notifications will I get?</h3>
         <p>
-          Someone started observing you, someone requested to observe you, or a request of yours was
-          accepted. They live behind the bell in your profile menu and can be cleared all at once.
-          watchpapa doesn’t send notification emails.
+          New episodes of shows you watch, follow or have on a watchlist; releases of movies you
+          follow or have listed, in cinemas and digitally in your country; titles you follow or have
+          listed arriving on your streaming services; and observe requests. They live under the bell
+          at the top of the page, can be filtered, and can be cleared all at once. watchpapa doesn’t
+          send notification emails or phone notifications.
+        </p>
+        <h3>When do they arrive?</h3>
+        <p>
+          Together, each morning at 8:00 in your time zone. Episodes are announced the morning after
+          they air, so you are not told before you can watch.
+        </p>
+        <h3>Why did I stop hearing about a show?</h3>
+        <p>
+          Once you are more than two episodes behind, only new seasons are announced. Log or mark
+          the episodes you have seen and you will hear about each one again. A show that is only on a
+          watchlist, which you have not started, is announced when a season starts.
+        </p>
+        <h3>Can I turn some of them off?</h3>
+        <p>
+          Yes. Choose <strong>Mute</strong> on the Notifications page to stop hearing about one
+          title, or switch a kind off under <strong>Settings → Notifications</strong>, where you can
+          also unmute. Arrivals on streaming services need services chosen under{" "}
+          <strong>Settings → Streaming</strong> (Pro and above).
         </p>
         <h3>How do I make my account private?</h3>
         <p>
@@ -858,7 +878,8 @@ function PrivacyPage({ session }) {
         <p>
           Your ratings and the history of changes to them, your rewatch diary (which titles you
           watched and on which dates), watchlists, followed titles, favourites, the people you observe
-          and who observes you, observe requests, blocks, in-app notifications, referral
+          and who observes you, observe requests, blocks, in-app notifications, your notification
+          switches and muted titles, a record of which notifications you have been sent, referral
           relationships and reward-code claims. Titles are stored as TMDB identifiers.
         </p>
         <h3>Audit and security logs</h3>
@@ -900,6 +921,12 @@ function PrivacyPage({ session }) {
           username, avatar, bio and favourites are visible to anyone; ratings and stats are visible to
           others unless your account is private; watchlists, your diary, rating history and followed
           titles are visible only to you.
+        </p>
+        <p>
+          To write your notifications, a daily job reads your follows, watchlists, diary, ratings,
+          chosen streaming services, countries and timezone, and matches them with release dates and
+          availability from TMDB. Nothing about you is sent to TMDB, and you can switch each kind off
+          under <strong>Settings → Notifications</strong>.
         </p>
         <p>
           Your current and longest watch streak is counted from the dates in your diary and shown on
@@ -1022,7 +1049,8 @@ function PrivacyPage({ session }) {
 
         <h2>Data retention</h2>
         <p>
-          Account data and activity are kept until you delete your account. The account is closed at
+          The record of which notifications you were sent is deleted after 60 days. Account data and
+          activity are kept until you delete your account. The account is closed at
           once, and 29 days later it is erased from our database, together with its entries in our
           audit log and in the authentication log. Copies in our encrypted nightly backups (kept for
           30 days, then deleted automatically) expire up to 30 days after that. If you joined through

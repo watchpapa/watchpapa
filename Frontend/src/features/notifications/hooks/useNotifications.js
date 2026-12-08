@@ -1,91 +1,73 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
-import { listKey, readList, writeList } from "../../../lib/listCache.js";
+import { invalidateList, listKey, readList, writeList } from "../../../lib/listCache.js";
+import { NOTIFICATION_FILTERS } from "../../../lib/notificationFeed.js";
 
 const PAGE_SIZE = 30;
 const TTL = 120_000; // "live" surface — restore on quick Back, else refetch
+const NOTHING = { key: null, items: [], page: 0, hasMore: false };
 
-// Loads the current user's notifications + unread count, and marks them read.
-export function useNotifications(session) {
+export async function fetchNotifications({ filter = "all", limit = PAGE_SIZE, page = 0 } = {}) {
+  const types = NOTIFICATION_FILTERS.find((entry) => entry.value === filter)?.types ?? null;
+  const { data } = await supabase.rpc("get_notifications", { p_limit: limit, p_offset: page * limit, p_types: types });
+  return data ?? [];
+}
+
+const asFeed = (rows, page) => ({ items: rows, page, hasMore: rows.length === PAGE_SIZE });
+
+// The current user's notifications of one filter, newest first.
+export function useNotifications(session, filter = "all") {
   const uid = session?.user?.id ?? null;
-  const key = uid ? listKey("notifications", { uid }) : null;
-  const seed = readList(key, TTL);
-
-  const [items, setItems] = useState(() => seed?.items ?? []);
-  const [unread, setUnread] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(seed?.hasMore ?? true);
-  const [page, setPage] = useState(seed?.page ?? 0);
-
-  const loadUnread = useCallback(async () => {
-    if (!uid) { setUnread(0); return; }
-    const { data } = await supabase.rpc("get_unread_notification_count");
-    setUnread(data ?? 0);
-  }, [uid]);
-
-  const fetchPage = useCallback(async (pageNum, append) => {
-    if (!uid) return;
-    setLoading(true);
-    const { data } = await supabase.rpc("get_notifications", {
-      p_limit: PAGE_SIZE,
-      p_offset: pageNum * PAGE_SIZE,
-    });
-    const rows = data ?? [];
-    setLoading(false);
-    setHasMore(rows.length === PAGE_SIZE);
-    setItems((prev) => (append ? [...prev, ...rows] : rows));
-  }, [uid]);
+  const key = uid ? listKey("notifications", { uid, filter }) : null;
+  const [feed, setFeed] = useState(() => ({ ...NOTHING, key, ...readList(key, TTL) }));
+  const [isBusy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!uid) {
-      setItems([]);
-      setPage(0);
-      setHasMore(true);
-      return;
-    }
-    loadUnread();
-    const warm = readList(key, TTL);
-    if (warm) {
-      setItems(warm.items);
-      setPage(warm.page);
-      setHasMore(warm.hasMore);
-      return;
-    }
-    setItems([]);
-    setPage(0);
-    setHasMore(true);
-    fetchPage(0, false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uid, fetchPage, loadUnread]);
+    if (!key) return undefined;
+    let cancelled = false;
+    const cached = readList(key, TTL);
+    Promise.resolve(cached ?? fetchNotifications({ filter }).then((rows) => asFeed(rows, 0))).then(
+      (found) => !cancelled && setFeed({ ...found, key }),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [key, filter]);
 
-  // Write-through (short TTL).
   useEffect(() => {
-    if (!key || loading || items.length === 0) return;
-    writeList(key, { items, page, hasMore });
-  }, [key, loading, items, page, hasMore]);
+    if (feed.key && feed.items.length > 0) writeList(feed.key, feed);
+  }, [feed]);
 
-  const loadMore = useCallback(() => {
-    const next = page + 1;
-    setPage(next);
-    fetchPage(next, true);
-  }, [page, fetchPage]);
+  const loadMore = useCallback(async () => {
+    setBusy(true);
+    const page = feed.page + 1;
+    const rows = await fetchNotifications({ filter, page });
+    setFeed((current) => ({ ...current, ...asFeed(rows, page), items: [...current.items, ...rows] }));
+    setBusy(false);
+  }, [filter, feed.page]);
 
   const markAllRead = useCallback(async () => {
-    if (!uid || unread === 0) return;
-    setUnread(0);
-    setItems((prev) => prev.map((n) => (n.read_at ? n : { ...n, read_at: new Date().toISOString() })));
+    const readAt = new Date().toISOString();
+    setFeed((current) => ({ ...current, items: current.items.map((item) => (item.read_at ? item : { ...item, read_at: readAt })) }));
     await supabase.rpc("mark_notifications_read", { p_ids: null });
-  }, [uid, unread]);
+  }, []);
 
   const clearAll = useCallback(async () => {
     if (!uid) return;
-    setLoading(true);
+    setBusy(true);
     await supabase.from("notification").delete().eq("recipient_id", uid);
-    setItems([]);
-    setUnread(0);
-    setLoading(false);
-    if (key) writeList(key, { items: [], page: 0, hasMore: false });
-  }, [uid, key]);
+    invalidateList("notifications");
+    setFeed((current) => ({ ...current, items: [], page: 0, hasMore: false }));
+    setBusy(false);
+  }, [uid]);
 
-  return { items, unread, loading, hasMore, loadMore, markAllRead, clearAll, reloadUnread: loadUnread };
+  const isLoaded = key !== null && feed.key === key;
+  return {
+    items: isLoaded ? feed.items : NOTHING.items,
+    hasMore: isLoaded && feed.hasMore,
+    loading: isBusy || (key !== null && !isLoaded),
+    loadMore,
+    markAllRead,
+    clearAll,
+  };
 }
