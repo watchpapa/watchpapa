@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useRating } from "../../features/rating/hooks/useRating.js";
 import { generateMediaShareCard } from "./generateMediaShareCard.js";
+import { downloadImage, shareImage } from "../../lib/shareImage.js";
 import Modal from "../ui/Modal.jsx";
 import Button from "../ui/Button.jsx";
 import { ShareIcon, DownloadIcon } from "../icons/index.jsx";
@@ -43,49 +44,29 @@ export function MediaShareModal({ mediaType, mediaData, session, onClose }) {
 
   useEffect(() => () => { setPreview((prev) => { if (prev) URL.revokeObjectURL(prev); return null; }); }, []);
 
-  async function getHiResBlob() {
-    return generateMediaShareCard(mergedData, 3, caption);
-  }
+  const getHiResBlob = () => generateMediaShareCard(mergedData, 3, caption);
 
-  async function handleDownload() {
+  // Both buttons: draw the full-size card, then hand it over.
+  async function handOver(deliver, failureMessage) {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const blob = await getHiResBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${mediaData.title.replace(/[^a-z0-9]/gi, "-").toLowerCase()}-watchpapa.png`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await deliver(await getHiResBlob());
     } catch {
-      setError("Download failed. Try again.");
+      setError(failureMessage);
     } finally {
       setBusy(false);
     }
   }
 
-  async function handleShare() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const blob = await getHiResBlob();
-      const file = new File([blob], "watchpapa-share.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `Check out this ${mediaType} on watchpapa` });
-      } else {
-        await handleDownload();
-      }
-    } catch (err) {
-      if (err?.name !== "AbortError") setError("Share failed. Try downloading instead.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const canWebShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const fileName = `${mediaData.title.replace(/[^a-z0-9]/gi, "-").toLowerCase()}-watchpapa.png`;
+  const handleDownload = () => handOver((blob) => downloadImage(blob, fileName), "Download failed. Try again.");
+  const handleShare = () =>
+    handOver(
+      (blob) => shareImage(blob, fileName, `Check out this ${mediaType} on watchpapa`, "watchpapa-share.png"),
+      "Share failed. Try downloading instead.",
+    );
 
   return (
     <Modal
@@ -131,7 +112,7 @@ export function MediaShareModal({ mediaType, mediaData, session, onClose }) {
             <Button variant="primary" full icon={DownloadIcon} loading={busy} onClick={handleDownload}>
               Download
             </Button>
-            {canWebShare && (
+            {typeof navigator.share === "function" && (
               <Button variant="secondary" full icon={ShareIcon} loading={busy} onClick={handleShare}>
                 Share
               </Button>
