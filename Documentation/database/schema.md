@@ -26,8 +26,22 @@
 | `user_followed_movies` / `user_followed_shows` | Follows that feed the calendar | `profile_id`, `tmdb_id` |
 | `user_observe` | Observe (follow) relationships between users; `status` is `pending` or `accepted` | `observer_id`, `observed_id`, `accepted_at` |
 | `user_block` | Blocks | `blocker_id`, `blocked_id` |
-| `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at` |
+| `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at`; from migration 052: `media_type`, `tmdb_id`, `detail` (jsonb), `deliver_at` |
 | `user_banner_dismissals` | Banners a user has dismissed | `profile_id`, `banner_key`, `dismissed_at` |
+
+## Migration 052 (`title_notifications`, **not applied yet**)
+
+| Object | What it is |
+|---|---|
+| `notification` | Types `episodes`, `movie_release`, `streaming`; new columns above. Select, update and delete only once `deliver_at` has passed |
+| `get_notifications(p_limit, p_offset, p_types)` | Replaces the two-argument version; `authenticated` only |
+| `get_unread_notification_count()`, `mark_notifications_read(p_ids)` | Count and mark only what is due |
+| `profile.setting_notify_episodes` / `_movies` / `_streaming` | Switches, default on |
+| `notification_mute` | Muted titles. Own rows: select, insert, delete |
+| `notification_sent` | What each profile was told (`key`), kept 60 days. No client access |
+| `title_check` | Day each tracked title was last checked, and the countries recorded. No client access |
+| `title_offer` | Provider ids that offered a title per country, forgotten after 30 days unseen. No client access |
+| `audit_notification_mute()`, `audit_notification_settings()` | Audit triggers; no `EXECUTE` for users |
 
 ## Migration 050 (`purge_deleted_accounts`, applied 2026-12-08)
 

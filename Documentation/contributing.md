@@ -106,7 +106,7 @@ The end-to-end tests drive a real browser. Install the browser once with `cd Fro
 | TMDB API key | `worker/.dev.vars` locally. `wrangler secret put TMDB_API_KEY_SECRET` in production. | A secret. Never commit it. |
 | Database connection | Shell variable `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` locally. `HYPERDRIVE` binding in production. | Use the Supabase session pooler URL. |
 | Worker settings | `vars` in [worker/wrangler.jsonc](../worker/wrangler.jsonc) | `ALLOWED_ORIGINS`, `SUPABASE_URL`, `BATCH_MAX`, `BATCH_SUBREQ_BUDGET`, `IMPORT_CHUNK_MAX`, `RELEASES_MAX_SHOWS`, `SITEMAP_PAGES`, `RECOMMENDATIONS_MAX_SEEDS`, `RECOMMENDATIONS_PROVIDER_CHECK_MAX`, `SHOW_STATUS_BACKFILL_MAX` |
-| Rate limits and cron | `worker/wrangler.jsonc` | The `RL_GLOBAL` and `RL_MUTATION` bindings, and a cron trigger that runs every minute |
+| Rate limits and cron | `worker/wrangler.jsonc` | The `RL_GLOBAL` and `RL_MUTATION` bindings, and two cron triggers (imports every minute, notifications every two) |
 | Frontend settings | `Frontend/.env` locally. Pages environment variables in production. | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL` |
 | Test settings | Root `.env` | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. The smoke tests also read `VITE_SUPABASE_PUBLISHABLE_KEY` from `Frontend/.env`. |
 | Backup and deploy secrets | GitHub Actions secrets | `SUPABASE_DB_POOLER_URL`, `AGE_PUBLIC_KEY`, `R2_*`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` |

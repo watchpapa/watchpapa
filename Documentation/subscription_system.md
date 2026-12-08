@@ -198,3 +198,7 @@ SECURITY DEFINER function. Inserts `(auth.uid(), p_banner_key)` into `user_banne
 8. `010_protect_sensitive_columns.sql` — REVOKE + guard trigger (always last)
 9. `011_username_change_limit.sql` — username change cooldown
 10. `012_ea_banner_dismissed.sql` — `user_banner_dismissals` table + `dismiss_banner()` function
+
+## Notifications
+
+Episode and movie release notifications are on every plan; follow limits apply as usual. Arrivals on streaming services need chosen services, which is Pro, Pro+ and god (migration 034). The job asks `get_effective_tier()`, so a lapsed plan stops them even while the choice is still saved.

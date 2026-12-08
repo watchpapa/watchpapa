@@ -100,6 +100,33 @@ LOCATION / TRANSFERS: Ireland (Supabase)
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+3a. TITLE NOTIFICATIONS
+
+PROCESSING ACTIVITY: A daily job matches release dates and streaming availability with what each user tracks, and writes in-app notifications
+
+PURPOSE: Tell users about new episodes, releases and arrivals on their services
+
+LAWFUL BASIS: Art. 6(1)(b) — Part of the follow, watchlist and diary features; each kind can be switched off
+
+DATA CATEGORIES: Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent
+
+DATA SOURCE: The user's own activity and settings; release dates and availability from TMDB
+
+RECIPIENTS / PROCESSORS: Supabase Database and Cloudflare Workers (existing processors). No user data is sent to TMDB
+
+RETENTION PERIOD: Record of what was sent: 60 days. Notifications and mutes: until the user clears or removes them, or the account purge
+
+SECURITY MEASURES:
+• RLS: users reach only their own notifications and mutes
+• The job's own tables have no client access
+• Audit logging of mutes and switches
+
+DATA SUBJECT RIGHTS: Access, Erasure (clear all, unmute), Objection (switches per kind, mute per title)
+
+LOCATION / TRANSFERS: Ireland (Supabase); Cloudflare's network
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
 4. FOLLOW GRAPH (Following Users)
 
 PROCESSING ACTIVITY: Tracking which users follow other users, displaying follower relationships
@@ -395,6 +422,7 @@ Review Frequency: Annually (or immediately if new processing activity added, dat
 
 VERSION | DATE | CHANGES
 1.0 | 2026-06-03 | Initial RoPA created for GDPR compliance
+1.1 | 2026-12-08 | Added 3a, title notifications
 — | — | —
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -8,7 +8,7 @@
 |---|---|
 | Frontend | React 19, Vite 8 (Rolldown), React Router 7, Tailwind CSS 4 (+ `tailwind-merge`), `react-helmet-async`, TipTap (the `/updates` editor), `react-easy-crop`. Hosted on **Cloudflare Pages**, Root directory `Frontend/`. |
 | Edge | `Frontend/functions/_middleware.js` — Pages Function: real HTTP 404s, link-preview/JSON-LD injection via `HTMLRewriter` |
-| API | **Cloudflare Worker** `watchpapa-api` (`worker/`), Hono 4, plain JavaScript (ESM). Route `api.watchpapa.tv/*`. Cron Trigger every minute drives background CSV imports. |
+| API | **Cloudflare Worker** `watchpapa-api` (`worker/`), Hono 4, plain JavaScript (ESM). Route `api.watchpapa.tv/*`. Cron Triggers: every minute drives background CSV imports, every second minute the notification job (`src/notify/`). The Worker also bundles `Frontend/src/lib/watchProgress.js`, so both agree on what counts as watched. |
 | Content | **TMDB API v3, read live** by the Worker and edge-cached; nothing stored. "Where to watch" data is JustWatch via TMDB (attribution required). |
 | Database | Supabase PostgreSQL (eu-west-1, **Free plan**). Worker access: `postgres.js` over **Cloudflare Hyperdrive** (caching off). Frontend access: `supabase-js` under RLS. |
 | Auth | Supabase Auth (email OTP + Google/GitHub). The Worker verifies JWTs locally via JWKS (`jose`, ES256). |

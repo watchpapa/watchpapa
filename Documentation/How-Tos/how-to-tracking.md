@@ -23,6 +23,7 @@ This page is part of the [how-to guides](../how-to.md).
 - [Marking where you are up to in a show](#marking-where-you-are-up-to-in-a-show)
 - [Seeing how far through a show you are](#seeing-how-far-through-a-show-you-are)
 - [Looking back at your activity](#looking-back-at-your-activity)
+- [Getting notified](#getting-notified)
 - [Creating and using watchlists](#creating-and-using-watchlists)
 
 ---
@@ -234,6 +235,32 @@ Congratulations. You rated a title, logged your first watch and added a rewatch.
 <p align="right">(<a href="#how-to-guides-for-tracking-what-you-watch">back to top</a>)</p>
 
 ---
+
+## Getting notified
+
+watchpapa tells you under the bell when something you care about comes out.
+
+### Before you begin
+
+- Sign in.
+- For arrivals on streaming services, choose your services and countries under **Settings → Streaming** (Pro and above).
+
+### What you hear about
+
+| You | You are told about |
+|---|---|
+| are up to date with a show, or up to two episodes behind | every new episode |
+| are further behind | new seasons only, with where you are up to |
+| follow a show you have not started | every new episode |
+| only have a show on a watchlist | new seasons |
+| follow a movie or have it on a watchlist | its cinema and digital release in your country, and its arrival on your services |
+
+Nothing is said about what you have already watched. Notifications arrive together at 8:00 your time; episodes the morning after they air.
+
+### Muting and switching off
+
+1. To stop hearing about one title, open **Notifications** and choose **Mute** beside it.
+2. To switch a kind off or unmute a title, go to **Settings → Notifications**.
 
 ## Creating and using watchlists
 

@@ -68,6 +68,23 @@ This document records all processing activities that watchpapa undertakes with p
 
 ---
 
+## 3a. Title Notifications
+
+| Attribute | Details |
+|---|---|
+| **Processing Activity** | A daily job matches release dates and streaming availability with what each user tracks, and writes in-app notifications |
+| **Purpose** | Tell users about new episodes, releases and arrivals on their services |
+| **Lawful Basis** | Art. 6(1)(b) — Part of the follow, watchlist and diary features; each kind can be switched off |
+| **Data Categories** | Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent |
+| **Data Source** | The user's own activity and settings; release dates and availability from TMDB |
+| **Recipients / Processors** | **Supabase Database** and **Cloudflare Workers** (existing processors). No user data is sent to TMDB |
+| **Retention Period** | Record of what was sent: 60 days. Notifications and mutes: until the user clears or removes them, or the account purge |
+| **Security Measures** | — RLS: users reach only their own notifications and mutes <br/> — The job's own tables have no client access <br/> — Audit logging of mutes and switches |
+| **Data Subject Rights** | Access, Erasure (clear all, unmute), Objection (switches per kind, mute per title) |
+| **Location / Transfers** | **Ireland** (Supabase); Cloudflare's network |
+
+---
+
 ## 4. Follow Graph (Following Users)
 
 | Attribute | Details |
@@ -298,6 +315,7 @@ watchpapa ensures the following GDPR rights are implemented:
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-06-03 | Initial RoPA created for GDPR compliance |
+| 1.1 | 2026-12-08 | Added 3a, title notifications |
 | — | — | — |
 
 ---

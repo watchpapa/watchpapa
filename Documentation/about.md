@@ -34,6 +34,8 @@ Adult content is off by default. It needs your date of birth before you can turn
   <em>Figure 1. The releases calendar with followed titles on their air dates.</em>
 </p>
 
+Under the bell, signed-in users hear about new episodes, movie releases and, on Pro and above, titles arriving on their streaming services, worded to where they are in each show.
+
 ## How it is built
 
 The website and its application programming interface (API) both run on Cloudflare. The API is a Worker, which is a small program that runs on Cloudflare's servers. The Worker reads movie data from TMDB when you ask for it. Supabase stores user data in a PostgreSQL database.

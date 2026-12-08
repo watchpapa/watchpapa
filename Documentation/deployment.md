@@ -14,6 +14,7 @@
 | DB access from the Worker | Cloudflare Hyperdrive binding `HYPERDRIVE` → Supabase session pooler, caching disabled |
 | Content | TMDB API v3, read live by the Worker and edge-cached (nothing stored) |
 | Background import | Worker Cron Trigger, every minute (`worker/wrangler.jsonc` `triggers.crons`) |
+| Notifications | A second Cron Trigger, every two minutes (`worker/src/notify/tick.js`): checks four tracked titles a run, each once a day |
 | Alerts | Discord (or Slack) webhook. Worker monitors every 10 min (`worker/src/monitors.js`): traffic spike per user agent, estimated daily request quota (50k/80k of the Free 100k), API 5xx rate, new registrations. Plus GitHub Actions `uptime.yml` (hourly) and a failure step in `db-backup.yml` |
 | Backups | GitHub Actions `db-backup.yml` → `age`-encrypted dump → private Cloudflare R2 bucket `watchpapa-db-backups` (30-day lifecycle) |
 
@@ -25,6 +26,8 @@
 | Worker | Cloudflare Workers Builds: root `worker/`, `npx wrangler deploy` | push to `production` |
 | Worker (fallback) | `.github/workflows/deploy-worker.yml` (`npm ci && npm test && wrangler deploy`) | manual `workflow_dispatch` only |
 | Database schema | Apply the next-numbered file from `Backend/src/db/migrations/` with the Supabase MCP `apply_migration` (or the SQL editor). Migrations are one-way — never edit an applied file. The daily job of 050 permanently erases accounts closed more than 29 days ago | manual |
+
+Apply a migration **before** pushing code that needs it (052: the new bell calls `get_notifications` with a filter the old function does not take). The Worker imports `Frontend/src/lib/watchProgress.js`: if build watch paths are ever set for Workers Builds, include it.
 
 Do **not** add a `wrangler.toml` to `Frontend/`. With `pages_build_output_dir` set, Pages treats it as the authoritative project config and stops injecting the dashboard's Production environment variables into the build (this broke production on 2026-10-13). `Frontend/functions/_middleware.js` is picked up automatically without one.
 
@@ -86,6 +89,7 @@ age -d -i key.txt watchpapa-YYYY-MM-DD.sql.gz.age | gunzip | psql "<url>" -v ON_
 | Supabase client errors in the browser (auth or queries fail) | `VITE_SUPABASE_*` missing from the Pages Production env — and check there is no `Frontend/wrangler.toml` |
 | Worker 500s on user-data routes | `npx wrangler tail`; Hyperdrive binding id in `wrangler.jsonc`; remember `fetch_types:false` breaks array bind params (see CONTEXT.md) |
 | Background import stuck | Cron Trigger running? (`wrangler tail` shows `[IMPORT]` lines each minute); a step that throws is retried on the next tick |
+| No title notifications | `wrangler tail` shows `[NOTIFY]` lines for failed titles; `title_check` holds the day each title was last checked |
 | Unknown URLs return 200 instead of 404 | `Frontend/functions/_middleware.js` not deployed — Pages Root directory must be `Frontend/` |
 | Discord "watchpapa is down" but the site works | `uptime.yml` probes the `workers.dev` / `pages.dev` origins on purpose: Cloudflare Bot Fight Mode managed-challenges GitHub's datacenter IPs on the custom domains (a 403). Check the run log for which URL failed |
 | Traffic or quota alert in Discord | Cloudflare → watchpapa.tv → Security → Analytics, group by user agent. Block a bad crawler with a custom rule `(http.user_agent contains "Name")` → Block, and add it to `Frontend/public/robots.txt` (past cases: ShapBot, ExaSearchBot) |

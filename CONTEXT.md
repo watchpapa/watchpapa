@@ -276,7 +276,7 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/users` | Protected | `UserSearchPage` | Find People |
 | `/feed` | Protected | `ActivityFeedPage` | Activity feed of people you observe |
 | `/observe-requests` | Protected | `ObserveRequestsPage` | Pending observe requests |
-| `/notifications` | Protected | `NotificationsPage` | |
+| `/notifications` | Protected | `NotificationsPage` | Grouped by day, filtered (All, Episodes, Movies, Streaming, People), mute per title |
 | `/watchlists` | Protected | `WatchlistsPage` | Tabbed page: all lists as tabs, items + All/Watched/Unwatched filter shown inline |
 | `/follows` | Protected | `FollowsPage` | All followed shows + movies with unfollow buttons; tabs Shows/Movies; overage banner |
 | `/u/:username` | Protected | `ProfilePage` | Public profile: bio, tier badge, 5 favourites, stats (owner-tier-gated), ratings grid |
@@ -450,6 +450,7 @@ Each resolved chunk **commits its own `ratings`/`watchlistItems` immediately** v
 | 049 | `profile_timezone` | **Applied to the live database on 2026-12-04** (rollback: `049_profile_timezone_down.sql`, tested against the throwaway Postgres: 049, rollback, 049 again). `profile.timezone text NOT NULL DEFAULT 'Europe/Berlin'` (existing rows get the default), `BEFORE INSERT OR UPDATE OF timezone` trigger `profile_check_timezone()` rejects names not in `pg_timezone_names` (`INVALID_TIMEZONE`; the client can write this column). `local_date(instant, timezone)` = the calendar date of an instant in a zone. `watch_log.watched_at` loses its column default (a `BEFORE INSERT` trigger cannot tell an omitted date from an explicit one while a default fills it in first — proved with a probe), and `BEFORE INSERT` trigger `watch_log_set_local_date()` (`SECURITY DEFINER`, fixed `search_path`) fills a missing date with today in the profile's timezone and rejects a later date (`WATCHED_AT_IN_FUTURE`). It is `BEFORE` and the audit trigger of 044 is `AFTER`, so the audit row records the final date. 25 tests against a throwaway Postgres (`worker/test/db/`). **Before applying:** check migration 010's column grants for `timezone` (can a client write it?), check `audit_profile_change()` (should a timezone change be audited?), and apply with the Supabase MCP like the others. The frontend has no timezone setting yet; until one exists everybody has the default. |
 | 050 | `purge_deleted_accounts` | Applied to the live database 2026-12-08 (rollback: `050_purge_deleted_accounts_down.sql`). `purge_deleted_accounts()` (`SECURITY DEFINER`, only the `pg_cron` job `purge-deleted-accounts`, daily 02:30 UTC) deletes the `auth.users` row of accounts closed more than 29 days ago, so everything cascades, plus their rows in `audit_events` and `auth.audit_log_entries`. `referrals.referred_id` becomes nullable (`ON DELETE SET NULL`): rewarded invites stay without a name. `announcements.author_id` / `archived_by` become `ON DELETE SET NULL`. Adds the `avatars_select_own` storage policy. Tests: `worker/test/db/accountPurge.test.js`. The browser removes a user's photos before `delete_account()` (`Frontend/src/lib/accountDeletion.js`). |
 | 051 | `watch_log_ranges` | **Applied 2026-12-08** (rollback: `051_watch_log_ranges_down.sql`, which deletes season, episode and unfinished watches). `watch_log` takes seasons and episodes (`tmdb_show_id`, `season_number`, `episode_number`) and a `started_at` for shows and seasons; `watched_at` may be empty while still watching; `is_undated` is a watch with no day at all. Date trigger also on update; changes of days audited as `watch_updated`. Tests: `worker/test/db/watchLogRange.test.js`. |
+| 052 | `title_notifications` | **Not applied yet.** `notification` gains title columns, `detail` and `deliver_at` (hidden until due); `get_notifications` takes `p_types`; three `setting_notify_*` switches; tables `notification_mute`, `notification_sent`, `title_check`, `title_offer`. Apply before pushing the code. |
 
 To add the next migration: create `Backend/src/db/migrations/052_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
 
@@ -827,6 +828,23 @@ where they mention a colour or effect, `design.md` wins.
 ---
 
 ## Recent Fixes & Features
+
+### Title notifications (2026-12-08)
+
+- **Job:** `worker/src/notify/`, on its own cron trigger (`NOTIFY_CRON`, every two minutes, four titles
+  a run) so it does not share the import job's 50-request limit. `tick.js` takes the titles due today
+  (followed, listed, or a show with something watched or rated); `check.js` reads each from TMDB once
+  and writes every viewer's notices with the morning they should appear (`morning.js`, 08:00 local),
+  so no episode list or release date is stored. `episodes.js`, `movies.js` and `offers.js` hold the
+  rules; `repo.js` the SQL.
+- **Rules:** more than two episodes behind, or a listed show not started: season starts only. A
+  followed show not started: every episode. Arrivals only when it gets better on the viewer's own
+  services (nothing, then rent or buy, then no extra cost); a country looked at for the first time is
+  recorded silently. Nothing about what was watched; a release and an arrival become one notice.
+- **Shared with the frontend:** the Worker imports `Frontend/src/lib/watchProgress.js`.
+- **Bell:** `components/notifications/NotificationList.jsx` (bell and page), words in
+  `Frontend/src/lib/notificationFeed.js`; titles and service names are looked up when shown
+  (`useNotificationWords`). Settings → Notifications has the switches and muted titles.
 
 ### Clean-up of older Worker code, second batch (2026-12-08)
 

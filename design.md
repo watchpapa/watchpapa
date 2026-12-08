@@ -71,7 +71,9 @@ spaced capital labels. Headings are extrabold or black; text is regular.
   column.
 - **Admin:** the sections as a grouped text list (tabs on phones), figures and tables ruled, no cards.
 - **People and notifications:** ruled rows at reading width, people two beside each other
-  (`UserList`). An unread notification is bold and marked "New".
+  (`UserList`). Notifications are grouped under the day they arrived, filtered by text tabs, with the
+  poster, a headline and one line about where you stand. An unread one is bold and marked "New". The
+  bell shows the same list, compact.
 - **Steps** (import): one thing at a time under the title: ruled choices, then ruled sections.
 - **404:** the search on the title rule, then places to go as ruled rows. It requests no content,
   because crawlers hit it with every wrong address.

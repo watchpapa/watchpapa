@@ -20,6 +20,12 @@ These need a signed-in browser. The public endpoints were already checked.
 - [ ] After the push: open both lists on the live site, mark and unmark a title, and download a share card.
 - [ ] Add screenshots to the "Working through the Top 100" guide.
 
+## Notifications
+
+- [ ] Apply migration 052, then push. Afterwards run `npm run test:rls` (it creates and removes two test accounts).
+- [ ] The morning after: check that notifications arrived and that `[NOTIFY]` errors are not in `wrangler tail`.
+- [ ] Phone and browser push, and an email summary: decided against for now. Push would need notice to users 30 days ahead.
+
 ## Redesign (branch `redesign/hallmark`)
 
 The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, both share cards, the activity feed, admin and footer pages, notifications, observe lists and requests, Find people, import, adult and 404 are done.
