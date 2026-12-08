@@ -21,6 +21,9 @@ import { importRoutes } from "./routes/import.js";
 import { admin } from "./routes/admin/index.js";
 import { runImportTick } from "./cron.js";
 import { runMonitors, shouldRunMonitors } from "./monitors.js";
+import { BAD_GATEWAY, INTERNAL_SERVER_ERROR, NOT_FOUND } from "./httpStatus.js";
+
+const PREFLIGHT_CACHE_SECONDS = 86_400;
 
 const app = new Hono();
 
@@ -34,7 +37,7 @@ app.use("*", (c, next) => {
     allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Disposition"],
-    maxAge: 86400,
+    maxAge: PREFLIGHT_CACHE_SECONDS,
   })(c, next);
 });
 
@@ -72,14 +75,15 @@ app.route("/api/announcements", announcements);
 app.route("/api/import", importRoutes);
 app.route("/api/admin", admin);
 
-app.notFound((c) => c.json({ error: "Not found" }, 404));
+app.notFound((c) => c.json({ error: "Not found" }, NOT_FOUND));
 
 app.onError((err, c) => {
   if (err instanceof TmdbError) {
-    return c.json({ error: err.message }, err.status === 404 ? 404 : 502);
+    const status = err.status === NOT_FOUND ? NOT_FOUND : BAD_GATEWAY;
+    return c.json({ error: err.message }, status);
   }
   console.error("[ERROR]", err?.stack ?? err?.message ?? err);
-  return c.json({ error: "Internal server error" }, 500);
+  return c.json({ error: "Internal server error" }, INTERNAL_SERVER_ERROR);
 });
 
 export default {
@@ -89,7 +93,8 @@ export default {
   scheduled: (event, env, ctx) => {
     ctx.waitUntil(runImportTick(env));
     // Discord alert monitors, every 10th minute (src/monitors.js).
-    if (shouldRunMonitors(event.scheduledTime))
+    if (shouldRunMonitors(event.scheduledTime)) {
       ctx.waitUntil(runMonitors(env, event.scheduledTime));
+    }
   },
 };
