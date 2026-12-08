@@ -7,14 +7,7 @@ import { useCalendarData } from "../../features/calendar/hooks/useCalendarData.j
 import { useSubscription } from "../../features/subscription/hooks/useSubscription.js";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { CalendarIcon, ListIcon } from "../../components/icons/index.jsx";
-
-const TIER_LIMITS = {
-  free:     { type: "separate", shows: 3, movies: 1 },
-  premium:  { type: "combined", total: 10 },
-  pro:      { type: "separate", shows: 100, movies: 100 },
-  pro_plus: { type: "separate", shows: 100, movies: 100 },
-  god:      { type: "unlimited" },
-};
+import { FOLLOW_LIMITS } from "../../lib/followLimits.js";
 
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
@@ -350,7 +343,7 @@ function SidebarSection({ label, items, renderItem }) {
 }
 
 function FollowCounter({ showCount, movieCount, tier }) {
-  const limits = TIER_LIMITS[tier] ?? TIER_LIMITS.free;
+  const limits = FOLLOW_LIMITS[tier] ?? FOLLOW_LIMITS.free;
   if (limits.type === "unlimited") return null;
 
   if (limits.type === "combined") {
@@ -534,7 +527,7 @@ function ReleasesCalendarPage({ session }) {
   const { visibleShows, visibleMovies, calendarEntries, isLoading, unfollowShow, unfollowMovie } = useCalendarData(session, year, month);
   const { tier } = useSubscription(session);
   // Compute overage live from the reactive follow arrays — instant, no extra RPC.
-  const tierLimits = TIER_LIMITS[tier] ?? TIER_LIMITS.free;
+  const tierLimits = FOLLOW_LIMITS[tier] ?? FOLLOW_LIMITS.free;
   const isOverFollowLimit = (() => {
     if (!session || !tierLimits || tierLimits.type === "unlimited") return false;
     if (tierLimits.type === "combined") return visibleShows.length + visibleMovies.length > tierLimits.total;

@@ -15,14 +15,7 @@ import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { movieLifecycleLabel, showStatusInfo } from "../../lib/followGate.js";
 import { FilmIcon, HeartIcon, XIcon } from "../../components/icons/index.jsx";
-
-const TIER_LIMITS = {
-  free: { type: "separate", shows: 3, movies: 1 },
-  premium: { type: "combined", total: 10 },
-  pro: { type: "separate", shows: 100, movies: 100 },
-  pro_plus: { type: "separate", shows: 100, movies: 100 },
-  god: { type: "unlimited" },
-};
+import { FOLLOW_LIMITS } from "../../lib/followLimits.js";
 
 function FollowCard({ title, poster, year, to, onUnfollow, unfollowing, chip }) {
   return (
@@ -60,7 +53,7 @@ function FollowsPage({ session }) {
   const handleUnfollowShow = wrap(unfollowShow);
   const handleUnfollowMovie = wrap(unfollowMovie);
 
-  const limits = TIER_LIMITS[tier] ?? TIER_LIMITS.free;
+  const limits = FOLLOW_LIMITS[tier] ?? FOLLOW_LIMITS.free;
   const isCombined = limits.type === "combined";
   const totalFollows = shows.length + movies.length;
   const showsOver = limits.type === "separate" && shows.length > limits.shows;
