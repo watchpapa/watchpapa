@@ -1,3 +1,5 @@
+import { Hono } from "hono";
+
 // Sends a request to a Hono app the way the Worker runtime would, and waits for
 // the work the app left running (waitUntil), such as the audit row.
 export async function send(app, path, { method = "GET", body, env = {} } = {}) {
@@ -30,3 +32,7 @@ export async function signIn(c, next) {
   c.set("user", SIGNED_IN_USER);
   await next();
 }
+
+// For routers whose sign-in check sits one level up (the admin routes).
+export const signedIn = (routes) =>
+  new Hono().use("*", signIn).route("/", routes);

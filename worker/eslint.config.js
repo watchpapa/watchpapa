@@ -103,6 +103,7 @@ export default [
       "test/importRoutes.test.js",
       "test/rewardsRoute.test.js",
       "test/announcementsRoute.test.js",
+      "test/admin*.test.js",
       "src/routes/rewards.js",
       "src/routes/announcements.js",
       "src/routes/admin/announcements.js",
