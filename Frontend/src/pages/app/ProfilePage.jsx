@@ -19,7 +19,7 @@ import { ProfileStats } from "../../components/profile/ProfileStats.jsx";
 import { ACTIVITY_GRID } from "../../components/profile/ProfileActivityRow.jsx";
 import { ProfileActivity } from "../../components/profile/ProfileActivity.jsx";
 import ProfileShareModal from "../../components/profile/ProfileShareModal.jsx";
-import { TIER_BADGE_VARIANTS, tierLabel } from "../../lib/tierMeta.js";
+import { tierLabel } from "../../lib/tierMeta.js";
 import ProfileBanner from "../../components/profile/ProfileBanner.jsx";
 import { StreakStat } from "../../components/profile/StreakStat.jsx";
 import { CheckIcon, EditIcon, LockIcon, SettingsIcon, ShareIcon, UserIcon } from "../../components/icons/index.jsx";
@@ -142,7 +142,7 @@ function ProfilePage({ session }) {
               <div className="min-w-0 pb-1">
                 <h1 className="truncate text-3xl font-black tracking-tight text-white sm:text-5xl">{profile.username}</h1>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <Badge variant={TIER_BADGE_VARIANTS[tier] ?? "neutral"} size="sm">{tierLabel(tier)}</Badge>
+                  <Badge size="sm">{tierLabel(tier)}</Badge>
                   {profile.is_private && <Badge size="sm"><LockIcon size={11} /> Private</Badge>}
                   <span className="text-xs text-text-muted">Member since {memberSince}</span>
                 </div>

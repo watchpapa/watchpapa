@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { cn } from "../../lib/cn.js";
-import { TIER_TEXT_COLORS, tierLabel } from "../../lib/tierMeta.js";
+import { tierLabel } from "../../lib/tierMeta.js";
 import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
 import { useIsPhone } from "../../hooks/useMediaQuery.js";
 import Avatar from "../ui/Avatar.jsx";
@@ -62,8 +62,8 @@ export function AccountMenuContent({ onNavigate }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">{me.username || "—"}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            <span className={cn("text-xs font-semibold", TIER_TEXT_COLORS[me.tier] ?? "text-text-dim")}>{tierLabel(me.tier)}</span>
-            {me.isEarlyAdopter && <Badge variant="gold" size="xs">Early Adopter</Badge>}
+            <span className={"text-xs font-semibold text-text-dim"}>{tierLabel(me.tier)}</span>
+            {me.isEarlyAdopter && <Badge size="xs">Early Adopter</Badge>}
           </div>
           <p className="mt-0.5 text-[11px] text-text-faint">View profile</p>
         </div>

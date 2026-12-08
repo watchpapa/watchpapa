@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { cn } from "../../lib/cn.js";
-import { TIER_TEXT_COLORS, tierLabel } from "../../lib/tierMeta.js";
+import { tierLabel } from "../../lib/tierMeta.js";
 import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
 import watchpapaBanner from "../../assets/branding/watchpapa-banner.svg";
 import Avatar from "../ui/Avatar.jsx";
@@ -55,7 +55,7 @@ function MobileDrawer({ open, onClose, onAuthPrompt }) {
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-white">{me.username || "—"}</p>
-            <p className={cn("text-xs font-semibold", TIER_TEXT_COLORS[me.tier] ?? "text-text-dim")}>{tierLabel(me.tier)}</p>
+            <p className={"text-xs font-semibold text-text-dim"}>{tierLabel(me.tier)}</p>
           </div>
         </Link>
       ) : (

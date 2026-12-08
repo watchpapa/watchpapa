@@ -24,7 +24,7 @@ function PostRow({ post, onRestore, onDelete }) {
   };
 
   return (
-    <div className={`rounded-xl border p-4 ${post.archived ? "border-border/30 bg-surface/60 opacity-75" : "border-border/50 bg-surface"}`}>
+    <div className={`border-b border-border py-4 ${post.archived ? "opacity-70" : ""}`}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -64,15 +64,15 @@ function AnnouncementsPage() {
   return (
     <div>
       <PageHeader
-        size="sm"
+        ruled
         title="Announcements"
         subtitle="Restore archived posts or delete them for good. Editing happens on /updates."
         actions={<PillTabs size="sm" aria-label="Filter" tabs={[{ value: "live", label: "Live" }, { value: "archived", label: "Archived" }, { value: "all", label: "All" }]} value={filter} onChange={setFilter} />}
       />
-      {isLoading && <div className="space-y-3"><Skeleton className="h-28 rounded-xl" /><Skeleton className="h-28 rounded-xl" /></div>}
+      {isLoading && <div className="space-y-3"><Skeleton className="h-28" /><Skeleton className="h-28" /></div>}
       {error && <ErrorNote>{error}</ErrorNote>}
       {!isLoading && !error && filtered.length === 0 && <EmptyState compact title="No posts in this view." />}
-      <div className="space-y-3">
+      <div>
         {filtered.map((post) => <PostRow key={post.id} post={post} onRestore={handleRestore} onDelete={handleDelete} />)}
       </div>
     </div>

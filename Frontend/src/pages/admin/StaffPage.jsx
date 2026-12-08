@@ -9,7 +9,6 @@ import EmptyState from "../../components/ui/EmptyState.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 
 const ROLE_LABEL = { 3: "Moderator", 4: "Admin" };
-const ROLE_VARIANT = { 3: "info", 4: "brand" };
 
 function StaffRow({ member, currentUserId, onRoleChange }) {
   const [busy, setBusy] = useState(false);
@@ -27,12 +26,12 @@ function StaffRow({ member, currentUserId, onRoleChange }) {
   };
 
   return (
-    <div className="rounded-xl border border-border/50 bg-surface p-4">
+    <div className="border-b border-border py-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <p className="truncate text-sm font-semibold text-white">@{member.username ?? "—"}</p>
-            <Badge variant={ROLE_VARIANT[role] ?? "neutral"}>{ROLE_LABEL[role] ?? `Role ${role}`}</Badge>
+            <Badge>{ROLE_LABEL[role] ?? `Role ${role}`}</Badge>
             {isSelf && <Badge size="xs">you</Badge>}
           </div>
           <p className="mt-0.5 text-xs text-text-dim">{member.email}</p>
@@ -68,15 +67,15 @@ function StaffPage() {
 
   return (
     <div>
-      <PageHeader size="sm" title="Staff" subtitle="Accounts with elevated roles — admins (role 4) and moderators (role 3)." />
-      {isLoading && <div className="space-y-3"><Skeleton className="h-24 rounded-xl" /><Skeleton className="h-24 rounded-xl" /></div>}
+      <PageHeader ruled title="Staff" subtitle="Accounts with elevated roles: admins (role 4) and moderators (role 3)." />
+      {isLoading && <div className="space-y-3"><Skeleton className="h-24" /><Skeleton className="h-24" /></div>}
       {error && <ErrorNote>{error}</ErrorNote>}
       {!isLoading && !error && (
         <div className="space-y-6">
           {[["Admins", admins], ["Moderators", moderators]].map(([label, list]) => list.length > 0 && (
             <section key={label}>
-              <p className="mb-2 text-xs font-semibold first-letter:capitalize text-text-faint">{label} — {list.length}</p>
-              <div className="space-y-3">
+              <h2 className="border-b border-border-strong pb-2 text-lg font-extrabold text-white">{label} <span className="text-sm font-normal text-text-muted">{list.length}</span></h2>
+              <div>
                 {list.map((m) => <StaffRow key={m.id} member={m} currentUserId={userId} onRoleChange={handleRoleChange} />)}
               </div>
             </section>

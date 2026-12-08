@@ -9,7 +9,7 @@ import Badge from "../../components/ui/Badge.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
-import { TIER_BADGE_VARIANTS, tierLabel } from "../../lib/tierMeta.js";
+import { tierLabel } from "../../lib/tierMeta.js";
 import { SearchIcon, XIcon, GiftIcon } from "../../components/icons/index.jsx";
 
 const TIERS = ["premium", "pro", "pro_plus"];
@@ -98,7 +98,7 @@ function UserPicker({ selected, onAdd, onRemove, searchUsers }) {
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-white">{u.email}</span>
-                    <span className="block truncate text-text-faint">@{u.username ?? "—"} · {tierLabel(u.tier ?? "free")}</span>
+                    <span className="block truncate text-text-faint">@{u.username ?? "—"}, {tierLabel(u.tier ?? "free")}</span>
                   </span>
                   <span className="shrink-0 text-text-faint">{already ? "Added" : "Add"}</span>
                 </button>
@@ -111,7 +111,7 @@ function UserPicker({ selected, onAdd, onRemove, searchUsers }) {
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selected.map((u) => (
-            <span key={u.id} className="inline-flex items-center gap-1 rounded-full border border-border-strong bg-surface-3 px-2 py-0.5 text-[11px] text-white">
+            <span key={u.id} className="inline-flex items-center gap-1 rounded-sm border border-border-strong bg-surface-3 px-2 py-0.5 text-[11px] text-white">
               {u.username ? `@${u.username}` : u.email}
               <button type="button" onClick={() => onRemove(u.id)} aria-label={`Remove ${u.email}`} className="text-text-faint hover:text-white">
                 <XIcon size={12} />
@@ -195,7 +195,7 @@ function TierRewardsPage() {
   };
 
   const columns = [
-    { key: "tier", label: "Tier", primary: true, render: (b) => <Badge variant={TIER_BADGE_VARIANTS[b.tier] ?? "neutral"} size="xs">{tierLabel(b.tier)}</Badge> },
+    { key: "tier", label: "Tier", primary: true, render: (b) => <Badge size="xs">{tierLabel(b.tier)}</Badge> },
     { key: "duration", label: "Duration", render: (b) => durationLabel(b.duration_days) },
     { key: "recipients", label: "Recipients", render: (b) => b.recipients },
     { key: "acknowledged", label: "Seen", render: (b) => `${b.acknowledged}/${b.recipients}` },
@@ -206,9 +206,9 @@ function TierRewardsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader size="sm" title="Tier Rewards" subtitle="Grant a higher plan to everyone or a chosen set of users. Each recipient sees a one-time popup and a notification." />
+      <PageHeader ruled title="Tier rewards" subtitle="Grant a higher plan to everyone or a chosen set of users. Each recipient sees a one-time popup and a notification." />
 
-      <section className="rounded-2xl border border-border/50 bg-surface p-4 sm:p-5">
+      <section>
         <div className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3">
           <Field label="Tier">
             <Select size="sm" value={tier} onChange={setTier} options={TIERS.map((t) => ({ value: t, label: tierLabel(t) }))} full />
@@ -225,7 +225,7 @@ function TierRewardsPage() {
               onChange={(e) => setMessage(e.target.value.slice(0, MESSAGE_MAX + 20))}
               rows={2}
               placeholder="e.g. Thanks for helping test the beta."
-              className="w-full rounded-xl border border-border-strong bg-surface-3/80 px-3.5 py-2 text-sm font-medium text-white placeholder:text-text-faint shadow-sm outline-none transition focus:border-brand-light focus:ring-1 focus:ring-brand"
+              className="w-full rounded-sm border border-field bg-surface-2 px-3.5 py-2 text-sm font-medium text-white placeholder:text-text-faint"
             />
           </Field>
         </div>
@@ -248,12 +248,11 @@ function TierRewardsPage() {
         {formError && !confirmOpen && <ErrorNote className="mt-3">{formError}</ErrorNote>}
 
         {result && (
-          <div className="mt-4 rounded-xl border border-emerald-700/40 bg-emerald-900/20 px-3 py-2.5 text-sm text-emerald-200">
+          <div className="mt-4 rounded-sm border border-emerald-700/40 bg-emerald-900/20 px-3 py-2.5 text-sm text-emerald-200">
             Rewarded <strong>{result.granted}</strong> user{result.granted === 1 ? "" : "s"} with {tierLabel(tier)}
-            {result.skipped != null && result.skipped > 0 && (
-              <> · <span className="text-emerald-300/80">{result.skipped} skipped (already on an equal or higher plan)</span></>
-            )}
-            {result.granted === 0 && target === "all" && <> · <span className="text-emerald-300/80">everyone is already on {tierLabel(tier)} or higher</span></>}
+            {result.skipped > 0 && <>. {result.skipped} skipped (already on an equal or higher plan)</>}
+            {result.granted === 0 && target === "all" && <>. Everyone is already on {tierLabel(tier)} or higher</>}
+            .
           </div>
         )}
 
@@ -262,8 +261,8 @@ function TierRewardsPage() {
         </div>
       </section>
 
-      <section>
-        <h2 className="mb-3 text-sm font-semibold text-white">Recent rewards</h2>
+      <section className="border-t-2 border-ink pt-3">
+        <h2 className="mb-3 text-lg font-extrabold text-white">Recent rewards</h2>
         {error && <ErrorNote className="mb-3">{error}</ErrorNote>}
         <DataTable columns={columns} rows={batches} rowKey={(b) => b.batch_id} loading={loading} emptyTitle="No rewards issued yet." dense />
       </section>
@@ -293,7 +292,7 @@ function TierRewardsPage() {
             </p>
           )}
           {message.trim() && (
-            <p className="rounded-lg border border-border/50 bg-bg px-3 py-2 text-text-muted">“{message.trim()}”</p>
+            <p className="border-y border-border py-2 text-text-muted">“{message.trim()}”</p>
           )}
           {formError && <ErrorNote inline>{formError}</ErrorNote>}
         </div>

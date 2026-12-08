@@ -12,7 +12,7 @@ import ErrorNote from "../../components/ui/ErrorNote.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 
 const EMPTY = { action: "", email: "", user_id: "", path: "", source: "", from: "", to: "" };
-const AUTH_VARIANT = { login: "success", logout: "neutral", user_signedup: "brand", user_updated_password: "warning", user_recovery_requested: "warning", user_deleted: "danger", token_revoked: "danger" };
+const AUTH_VARIANT = { login: "success", logout: "neutral", user_updated_password: "warning", user_recovery_requested: "warning", user_deleted: "danger", token_revoked: "danger" };
 
 function Field({ label, value, mono }) {
   if (value == null || value === "") return null;
@@ -61,13 +61,13 @@ function AuditLogPage() {
 
   const ActionBadge = ({ action }) => {
     const meta = actionMeta.get(action);
-    const variant = kind === "auth" ? AUTH_VARIANT[action] ?? "info" : groupColor[meta?.group] ?? "neutral";
+    const variant = kind === "auth" ? AUTH_VARIANT[action] ?? "neutral" : groupColor[meta?.group] ?? "neutral";
     return <Badge variant={variant} size="xs" className="font-mono" title={meta?.label}>{action}</Badge>;
   };
 
   const actionOptions = kind === "auth"
     ? [{ value: "", label: "All auth events" }, ...(registry?.authActions ?? []).map((a) => ({ value: a, label: a }))]
-    : [{ value: "", label: "All actions" }, ...(registry?.groups ?? []).flatMap((g) => (registry?.actions ?? []).filter((a) => a.group === g.key).map((a) => ({ value: a.action, label: `${g.label} · ${a.label}` })))];
+    : [{ value: "", label: "All actions" }, ...(registry?.groups ?? []).flatMap((g) => (registry?.actions ?? []).filter((a) => a.group === g.key).map((a) => ({ value: a.action, label: `${g.label}: ${a.label}` })))];
 
   const columns = kind === "auth"
     ? [
@@ -91,9 +91,9 @@ function AuditLogPage() {
   return (
     <div>
       <PageHeader
-        size="sm"
-        title="Audit Log"
-        subtitle={applied.user_id ? `Events for user ${applied.user_id} · click a row for details` : "Every recorded user, admin and auth event · click a row for details"}
+        ruled
+        title="Audit log"
+        subtitle={applied.user_id ? `Events for user ${applied.user_id}. Select a row for details.` : "Every recorded user, admin and auth event. Select a row for details."}
         actions={<PillTabs size="sm" aria-label="Log" tabs={[{ value: "app", label: "App events" }, { value: "auth", label: "Auth events" }]} value={kind} onChange={switchKind} />}
       />
 
@@ -152,7 +152,7 @@ function AuditLogPage() {
               return bodyStr && bodyStr !== "{}" && bodyStr !== "null" ? (
                 <div>
                   <p className="mb-1 text-xs first-letter:capitalize text-text-faint">Body</p>
-                  <pre className="whitespace-pre-wrap break-all rounded-xl border border-border/50 bg-bg p-3 text-xs text-text">{bodyStr}</pre>
+                  <pre className="whitespace-pre-wrap break-all rounded-sm border border-border bg-bg p-3 text-xs text-text">{bodyStr}</pre>
                 </div>
               ) : null;
             })()}

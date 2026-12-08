@@ -7,7 +7,7 @@ function ErrorNote({ children = "Something went wrong.", onRetry, className, inl
     <div
       role="alert"
       className={cn(
-        "flex items-center gap-3 rounded-xl border border-red-900/50 bg-red-950/30 px-4 py-3 text-sm text-red-300",
+        "flex items-center gap-3 rounded-sm border border-red-900/50 bg-red-950/30 px-4 py-3 text-sm text-red-300",
         inline ? "" : "mx-auto max-w-lg",
         className,
       )}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { API_BASE } from "../../../lib/api.js";
-import { TIER_BADGE_VARIANTS, tierLabel } from "../../../lib/tierMeta.js";
+import { tierLabel } from "../../../lib/tierMeta.js";
 import SettingsSection from "../../../components/settings/SettingsSection.jsx";
 import SettingsRow from "../../../components/settings/SettingsRow.jsx";
 import Badge from "../../../components/ui/Badge.jsx";
@@ -54,8 +54,8 @@ function PlanSection({ profile, tier, isEarlyAdopter, expiresAt, onClaimed }) {
     <SettingsSection id="plan" title="Plan & rewards">
       <SettingsRow label="Current plan" hint={expiresAt ? `Active until ${new Date(expiresAt).toLocaleDateString()}.` : undefined}>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant={TIER_BADGE_VARIANTS[tier] ?? "neutral"} size="md">{tierLabel(tier)}</Badge>
-          {isEarlyAdopter && <Badge variant="gold" size="md">Early Adopter</Badge>}
+          <Badge size="md">{tierLabel(tier)}</Badge>
+          {isEarlyAdopter && <Badge size="md">Early Adopter</Badge>}
           <Button to="/subscription" variant="ghost" size="xs">Compare plans</Button>
         </div>
       </SettingsRow>

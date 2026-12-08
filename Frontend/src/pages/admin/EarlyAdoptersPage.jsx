@@ -5,7 +5,8 @@ import Button from "../../components/ui/Button.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
 import DataTable from "../../components/ui/DataTable.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
-import { StatCard } from "../../components/admin/StatCard.jsx";
+import { StatCard, StatGrid } from "../../components/admin/StatCard.jsx";
+import { cn } from "../../lib/cn.js";
 import { RefreshIcon } from "../../components/icons/index.jsx";
 
 function Pager({ page, totalPages, onPage, loading }) {
@@ -39,30 +40,25 @@ function EarlyAdoptersPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        size="sm"
-        title="Early Adopters"
+        ruled
+        title="Early adopters"
         subtitle={`First ${stats?.capacity?.toLocaleString() ?? "5,000"} registered users receive lifetime Premium`}
         actions={<Button variant="secondary" size="sm" icon={RefreshIcon} onClick={refresh} loading={loading}>Refresh</Button>}
       />
       {error && <ErrorNote onRetry={refresh}>{error}</ErrorNote>}
 
-      <div className="rounded-2xl border border-border/50 bg-surface p-4 sm:p-6">
+      <div>
         {loading && !stats ? (
           <Skeleton className="h-28" />
         ) : stats ? (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-end gap-2">
-              <span className="text-4xl font-bold tabular-nums text-white">{stats.count.toLocaleString()}</span>
-              <span className="mb-1 text-lg text-text-faint">/ {stats.capacity.toLocaleString()}</span>
-              <span className={`mb-1 ml-auto text-sm font-semibold ${isFull ? "text-rose-400" : "text-text-muted"}`}>{isFull ? "Pool full" : `${stats.remaining.toLocaleString()} remaining`}</span>
-            </div>
-            <div className="h-3 w-full overflow-hidden rounded-full bg-surface-3">
-              <div className={`h-full rounded-full transition duration-500 ${isFull ? "bg-rose-500" : "bg-brand"}`} style={{ width: `${pct}%` }} />
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              <StatCard label="Claimed" value={stats.count.toLocaleString()} />
-              <StatCard label="Capacity" value={stats.capacity.toLocaleString()} />
-              <StatCard label="Remaining" value={isFull ? "—" : stats.remaining.toLocaleString()} tone={isFull ? "text-text-faint" : undefined} />
+            <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
+              <StatCard label="Claimed" value={stats.count.toLocaleString()} accent />
+              <StatCard label="Capacity" value={stats.capacity.toLocaleString()} accent />
+              <StatCard label={isFull ? "Pool full" : "Remaining"} value={stats.remaining.toLocaleString()} tone={isFull ? "text-red-300" : undefined} accent />
+            </StatGrid>
+            <div className="h-3 w-full bg-surface-3">
+              <div className={cn("h-full", isFull ? "bg-red-400" : "bg-ink")} style={{ width: `${pct}%` }} />
             </div>
             {isFull && <ErrorNote inline>The early adopter pool is full. New registrations no longer receive the lifetime Premium grant.</ErrorNote>}
           </div>
@@ -70,7 +66,7 @@ function EarlyAdoptersPage() {
       </div>
 
       <section>
-        <p className="mb-3 text-xs font-semibold first-letter:capitalize text-text-faint">All early adopters — {listTotal.toLocaleString()}</p>
+        <h2 className="mb-3 text-lg font-extrabold text-white">All early adopters <span className="text-sm font-normal text-text-muted">{listTotal.toLocaleString()}</span></h2>
         {listError && <ErrorNote className="mb-3">{listError}</ErrorNote>}
         <DataTable columns={columns} rows={rows} rowKey={(u) => u.id} loading={listLoading} emptyTitle="No early adopters yet." dense />
         <Pager page={listPage} totalPages={totalPages} onPage={fetchList} loading={listLoading} />

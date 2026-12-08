@@ -22,24 +22,24 @@ function ReferralLeaderboardPage() {
       ),
     },
     { key: "total", label: "Total", align: "right", render: (r) => <span className="tabular-nums text-text-muted">{r.total}</span> },
-    { key: "rewarded", label: "Rewarded", align: "right", render: (r) => <span className="tabular-nums font-medium text-emerald-400">{r.rewarded}</span> },
-    { key: "pending", label: "Pending", align: "right", render: (r) => <span className="tabular-nums text-amber-400">{r.pending}</span> },
+    { key: "rewarded", label: "Rewarded", align: "right", render: (r) => <span className="tabular-nums font-bold text-white">{r.rewarded}</span> },
+    { key: "pending", label: "Pending", align: "right", render: (r) => <span className="tabular-nums text-text-muted">{r.pending}</span> },
     { key: "expired", label: "Expired", align: "right", hideBelow: "lg", render: (r) => <span className="tabular-nums text-text-faint">{r.expired}</span> },
   ];
 
   return (
     <div>
-      <PageHeader size="sm" title="Referral Leaderboard" subtitle="Top referrers by rewarded referrals" actions={<Button variant="secondary" size="sm" icon={RefreshIcon} onClick={refresh} loading={loading}>Refresh</Button>} />
+      <PageHeader ruled title="Referral leaderboard" subtitle="Top referrers by rewarded referrals" actions={<Button variant="secondary" size="sm" icon={RefreshIcon} onClick={refresh} loading={loading}>Refresh</Button>} />
       {error && <ErrorNote className="mb-4" onRetry={refresh}>{error}</ErrorNote>}
       {loading && !data ? (
-        <StatGrid>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</StatGrid>
+        <StatGrid>{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-20" />)}</StatGrid>
       ) : data ? (
-        <div className="space-y-4">
+        <div className="space-y-10">
           <StatGrid>
             <StatCard label="Total" value={data.summary.total.toLocaleString()} />
-            <StatCard label="Rewarded" value={data.summary.rewarded.toLocaleString()} tone="text-emerald-400" />
-            <StatCard label="Pending" value={data.summary.pending.toLocaleString()} tone="text-amber-400" />
-            <StatCard label="Expired" value={data.summary.expired.toLocaleString()} tone="text-text-faint" />
+            <StatCard label="Rewarded" value={data.summary.rewarded.toLocaleString()} />
+            <StatCard label="Pending" value={data.summary.pending.toLocaleString()} />
+            <StatCard label="Expired" value={data.summary.expired.toLocaleString()} />
           </StatGrid>
           <DataTable columns={columns} rows={data.leaderboard.map((r, i) => ({ ...r, _n: i + 1 }))} rowKey={(r) => r.referrer_id} emptyTitle="No referrals yet." dense />
         </div>

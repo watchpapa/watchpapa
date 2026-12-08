@@ -4,7 +4,7 @@ import EmptyState from "./EmptyState.jsx";
 
 const HIDE = { sm: "hidden sm:table-cell", md: "hidden md:table-cell", lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" };
 
-// Responsive data table: a real <table> from `md` up, stacked label/value cards
+// Responsive data table: a real <table> from `md` up, stacked label/value blocks
 // below it (no horizontal scrolling on phones).
 //
 // columns: [{ key, label, render?(row), align?: "left"|"right"|"center",
@@ -30,7 +30,7 @@ function DataTable({
   const keyOf = (row, i) => (rowKey ? rowKey(row) : row.id ?? i);
   const cell = (col, row) => (col.render ? col.render(row) : row[col.key]);
   const primary = columns.find((c) => c.primary) ?? columns[0];
-  const pad = dense ? "px-3 py-2" : "px-4 py-3";
+  const pad = dense ? "px-2 py-2 first:pl-0 last:pr-0" : "px-3 py-3 first:pl-0 last:pr-0";
 
   if (!loading && rows.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} compact />;
@@ -39,9 +39,9 @@ function DataTable({
   return (
     <div className={cn("w-full", className)}>
       {/* md+: table */}
-      <div className="hidden overflow-hidden rounded-2xl border border-border/50 bg-surface md:block">
+      <div className="hidden md:block">
         <table className="w-full table-auto border-collapse text-sm">
-          <thead className={cn("bg-surface-2 text-left text-[11px] font-semibold first-letter:capitalize text-text-faint", stickyHeader && "sticky top-14 z-10")}>
+          <thead className={cn("border-b border-border-strong text-left text-xs text-text-muted", stickyHeader && "sticky top-14 z-10 bg-bg")}>
             <tr>
               {columns.map((c) => (
                 <th
@@ -54,7 +54,7 @@ function DataTable({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/40">
+          <tbody className="divide-y divide-border border-b border-border">
             {loading
               ? Array.from({ length: skeletonRows }).map((_, i) => (
                   <tr key={`s${i}`}>
@@ -86,10 +86,10 @@ function DataTable({
       </div>
 
       {/* <md: cards */}
-      <ul className="space-y-2 md:hidden">
+      <ul className="border-t border-border-strong md:hidden">
         {loading
           ? Array.from({ length: Math.min(skeletonRows, 4) }).map((_, i) => (
-              <li key={`sc${i}`} className="rounded-2xl border border-border/50 bg-surface p-4">
+              <li key={`sc${i}`} className="border-b border-border py-4">
                 <Skeleton className="h-4 w-1/2" />
                 <Skeleton className="mt-3 h-3 w-full" />
                 <Skeleton className="mt-2 h-3 w-2/3" />
@@ -99,7 +99,7 @@ function DataTable({
               <li
                 key={keyOf(row, i)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn("rounded-2xl border border-border/50 bg-surface p-4", onRowClick && "cursor-pointer active:bg-surface-2")}
+                className={cn("border-b border-border py-4", onRowClick && "cursor-pointer active:bg-surface-2")}
               >
                 {primary && <div className="mb-2 text-sm font-semibold text-white">{cell(primary, row)}</div>}
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">

@@ -7,7 +7,7 @@ import Select from "../../components/ui/Select.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
-import { TIER_BADGE_VARIANTS, tierLabel } from "../../lib/tierMeta.js";
+import { tierLabel } from "../../lib/tierMeta.js";
 import { SearchIcon } from "../../components/icons/index.jsx";
 
 const TIERS = ["free", "premium", "pro", "pro_plus", "god"];
@@ -48,7 +48,7 @@ function UserCard({ user, onSet, grantState }) {
   const isExpired = user.expires_at && new Date(user.expires_at) < new Date();
 
   return (
-    <div className="rounded-xl border border-border/50 bg-surface p-4">
+    <div className="border-b border-border py-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-white">{user.email}</p>
@@ -56,10 +56,10 @@ function UserCard({ user, onSet, grantState }) {
           <p className="mt-0.5 break-all font-mono text-[10px] text-text-faint">{user.id}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant={TIER_BADGE_VARIANTS[effectiveTier] ?? "neutral"}>{tierLabel(effectiveTier)}</Badge>
-          {user.is_early_adopter && <Badge variant="gold">Early Adopter</Badge>}
+          <Badge>{tierLabel(effectiveTier)}</Badge>
+          {user.is_early_adopter && <Badge>Early Adopter</Badge>}
           {isExpired && <Badge>Expired</Badge>}
-          {user.role === 4 && <Badge variant="danger">Admin</Badge>}
+          {user.role === 4 && <Badge>Admin</Badge>}
         </div>
       </div>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-dim">
@@ -87,14 +87,14 @@ function UserLookupPage() {
 
   return (
     <div>
-      <PageHeader size="sm" title="User Lookup" subtitle="Search by email or username · grant tiers manually" />
+      <PageHeader ruled title="User lookup" subtitle="Search by email or username, and grant tiers by hand." />
       <form onSubmit={handleSubmit} className="mb-5 flex gap-2">
         <Input size="md" placeholder="Email or username…" value={query} onChange={(e) => setQuery(e.target.value)} className="min-w-0 flex-1" aria-label="Search users" />
         <Button type="submit" size="md" icon={SearchIcon} loading={loading} disabled={query.trim().length < 2}>Search</Button>
       </form>
       {error && <ErrorNote className="mb-4">{error}</ErrorNote>}
       {!loading && users.length === 0 && query && <EmptyState compact title="No users found." />}
-      <div className="space-y-3">
+      <div>
         {users.map((u) => <UserCard key={u.id} user={u} onSet={setTier} grantState={grantState} />)}
       </div>
     </div>

@@ -162,8 +162,8 @@ function RewardCodesPage() {
 
   const columns = [
     {
-      key: "select", label: <input ref={selectAllRef} type="checkbox" checked={codes.length > 0 && selected.size === codes.length} onChange={toggleSelectAll} className="h-4 w-4 cursor-pointer accent-brand" aria-label="Select all" />,
-      render: (c) => <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} onClick={(e) => e.stopPropagation()} className="h-4 w-4 cursor-pointer accent-brand" aria-label={`Select ${c.code}`} />,
+      key: "select", label: <input ref={selectAllRef} type="checkbox" checked={codes.length > 0 && selected.size === codes.length} onChange={toggleSelectAll} className="h-4 w-4 cursor-pointer accent-ink" aria-label="Select all" />,
+      render: (c) => <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} onClick={(e) => e.stopPropagation()} className="h-4 w-4 cursor-pointer accent-ink" aria-label={`Select ${c.code}`} />,
       className: "w-10", cardHidden: true,
     },
     { key: "code", label: "Code", primary: true, render: (c) => <span className="font-mono text-white">{c.code}</span> },
@@ -178,9 +178,9 @@ function RewardCodesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader size="sm" title="Reward Codes" subtitle="Generate promo codes, manage their status and see who claimed them." />
+      <PageHeader ruled title="Reward codes" subtitle="Generate promo codes, manage their status and see who claimed them." />
 
-      <section className="rounded-2xl border border-border/50 bg-surface p-4 sm:p-5">
+      <section>
         <PillTabs size="sm" aria-label="Create mode" className="mb-4 w-fit" tabs={[{ value: "random", label: "Generate random" }, { value: "custom", label: "Create custom" }]} value={genMode} onChange={(m) => { setGenMode(m); setGenError(null); setGenResult(null); }} />
         {genMode === "random" ? (
           <form onSubmit={handleGenerate} className="grid grid-cols-1 gap-3 xs:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6">
@@ -202,7 +202,7 @@ function RewardCodesPage() {
               <p className="text-xs font-semibold text-emerald-400">{genResult.length} code{genResult.length !== 1 ? "s" : ""} created</p>
               {genResult.length > 1 && <Button variant="ghost" size="xs" icon={DownloadIcon} onClick={downloadGenerated}>Download CSV</Button>}
             </div>
-            <div className="max-h-40 overflow-y-auto rounded-lg border border-border/50 bg-bg p-2 font-mono text-xs">
+            <div className="max-h-40 overflow-y-auto border-y border-border py-2 font-mono text-xs">
               {genResult.map((c) => (
                 <div key={c.code} className="flex gap-4 py-0.5"><span className="text-white">{c.code}</span><span className="text-text-muted">{TIER_LABELS[c.tier]}</span><span className="text-text-faint">{c.duration_days ? `${c.duration_days}d` : "lifetime"}</span></div>
               ))}
@@ -211,7 +211,7 @@ function RewardCodesPage() {
         )}
       </section>
 
-      <section>
+      <section className="border-t-2 border-ink pt-3">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <PillTabs size="sm" aria-label="Status" tabs={STATUS_TABS.map((s) => ({ value: s, label: s[0].toUpperCase() + s.slice(1) }))} value={statusFilter} onChange={changeFilter} className="w-fit max-w-full" />
           <Button variant="ghost" size="xs" icon={DownloadIcon} onClick={() => exportCsv(statusFilter)} className="self-start sm:self-auto">Export CSV</Button>
@@ -219,7 +219,7 @@ function RewardCodesPage() {
         {error && <ErrorNote className="mb-3">{error}</ErrorNote>}
 
         {selected.size > 0 && (
-          <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2">
+          <div className="mb-3 flex flex-wrap items-center gap-2 border-y border-border-strong py-2">
             <span className="text-xs font-semibold text-white">{selected.size} selected</span>
             <Button variant="ghost" size="xs" onClick={() => setSelected(new Set())}>Clear</Button>
             <span className="mx-1 h-4 w-px bg-border" />
@@ -233,7 +233,7 @@ function RewardCodesPage() {
 
         <DataTable columns={columns} rows={codes} rowKey={(c) => c.id} loading={isLoading} emptyTitle="No codes found." dense cardActions={(c) => (
           <>
-            <label className="mr-auto flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} className="h-4 w-4 accent-brand" /> Select</label>
+            <label className="mr-auto flex items-center gap-2 text-xs text-text-muted"><input type="checkbox" checked={selected.has(c.id)} onChange={() => toggleSelect(c.id)} className="h-4 w-4 accent-ink" /> Select</label>
             {actions(c)}
           </>
         )} />
@@ -257,7 +257,7 @@ function RewardCodesPage() {
         {editForm && (
           <form id="edit-code-form" onSubmit={handleSaveEdit} className="space-y-3">
             <div className="grid grid-cols-1 gap-3 xs:grid-cols-2"><FormFields form={editForm} onChange={setField(setEditForm)} /></div>
-            <label className="flex items-center gap-2 text-sm text-text"><input type="checkbox" checked={editForm.isActive} onChange={(e) => setEditForm((f) => ({ ...f, isActive: e.target.checked }))} className="h-4 w-4 accent-brand" /> Active</label>
+            <label className="flex items-center gap-2 text-sm text-text"><input type="checkbox" checked={editForm.isActive} onChange={(e) => setEditForm((f) => ({ ...f, isActive: e.target.checked }))} className="h-4 w-4 accent-ink" /> Active</label>
             {editError && <ErrorNote inline>{editError}</ErrorNote>}
           </form>
         )}

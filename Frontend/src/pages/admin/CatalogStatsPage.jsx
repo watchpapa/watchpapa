@@ -16,9 +16,9 @@ function CatalogStatsPage() {
 
   return (
     <div>
-      <PageHeader size="sm" title="Catalog Stats" subtitle="User activity row counts (content is served live from TMDB)" actions={<Button variant="secondary" size="sm" icon={RefreshIcon} onClick={refresh} loading={loading}>Refresh</Button>} />
+      <PageHeader ruled title="Catalog stats" subtitle="User activity row counts (content is served live from TMDB)" actions={<Button variant="secondary" size="sm" icon={RefreshIcon} onClick={refresh} loading={loading}>Refresh</Button>} />
       {error && <ErrorNote className="mb-4" onRetry={refresh}>{error}</ErrorNote>}
-      {loading && !stats && <StatGrid>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</StatGrid>}
+      {loading && !stats && <StatGrid>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)}</StatGrid>}
       {stats && a && (
         <div className="space-y-8">
           <StatGrid className="sm:grid-cols-3 lg:grid-cols-3">
@@ -27,7 +27,7 @@ function CatalogStatsPage() {
             <StatCard label="Total follows" value={n(a.followedMovies + a.followedShows)} accent />
           </StatGrid>
           <div>
-            <p className="mb-3 text-xs font-semibold first-letter:capitalize text-text-faint">User activity</p>
+            <h2 className="mb-4 text-lg font-extrabold text-white">User activity</h2>
             <StatGrid>
               <StatCard label="Ratings" value={n(a.ratings)} />
               <StatCard label="Watchlists" value={n(a.watchlists)} />
