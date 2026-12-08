@@ -10,6 +10,8 @@ Read the parts of these that cover what you are about to change. They are the so
 - `Documentation/clean-code-principles.md`: each principle with an example in the code
 - `CONTEXT.md`: routes, schema, key conventions, common workflow patterns
 
+To check signed-in pages, use the test account in `CLAUDE.local.md` (ignored by git, only on the owner's machine). Never copy its password into a tracked file.
+
 ## Clean code
 
 - `camelCase` names; `UPPER_SNAKE_CASE` only for fixed module-level values. Put the unit or role in the name, no uncommon abbreviations, booleans start with `is`.

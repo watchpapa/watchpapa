@@ -63,3 +63,6 @@ Frontend/.wrangler/
 
 # University module planning (private)
 uni-plan/
+
+# Local instructions and test credentials; never commit
+CLAUDE.local.md
