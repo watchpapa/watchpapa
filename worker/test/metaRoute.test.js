@@ -56,6 +56,8 @@ describe("GET /api/meta", () => {
     "/shows/5/seasons/1/episodes/0",
     "/people/0",
     "/collections/0",
+    "constructor",
+    "toString",
   ])("answers a 404 page for %s", async (path) => {
     fakeTmdb(library);
 

@@ -18,7 +18,7 @@ async function describePage(c, path) {
   if (path === "/") {
     return buildMeta("home", {});
   }
-  const copy = STATIC_PAGES[path];
+  const copy = Object.hasOwn(STATIC_PAGES, path) ? STATIC_PAGES[path] : null;
   if (copy) {
     return buildMeta("static", {
       path,
