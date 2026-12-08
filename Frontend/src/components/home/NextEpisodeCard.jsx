@@ -25,6 +25,9 @@ function Still({ card, className }) {
   );
 }
 
+// It sits close to the other buttons, so a stray tap must not give a show up.
+const stopQuestion = (name) => `Stop watching ${name}? It leaves your list and its notifications stop. Logging an episode of it brings it back.`;
+
 // The show, its next episode, the progress bar and, under it, `summary` beside the
 // way to give the show up.
 function Facts({ card, summary, isBusy, onStop }) {
@@ -42,7 +45,7 @@ function Facts({ card, summary, isBusy, onStop }) {
       <ProgressBar watched={watched} total={total} label={`Episodes of ${show.name} watched`} className="mt-2 h-1" />
       <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-text-faint">
         <span className="tabular-nums">{summary}</span>
-        <button type="button" onClick={() => onStop(card)} disabled={isBusy} className="min-h-8 underline hover:text-white">
+        <button type="button" onClick={() => window.confirm(stopQuestion(show.name)) && onStop(card)} disabled={isBusy} className="min-h-8 underline hover:text-white">
           Stopped watching
         </button>
       </p>
