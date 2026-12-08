@@ -22,7 +22,7 @@ function SectionNav({ sections, label }) {
 
   const linkClass = (id) =>
     cn(
-      "block whitespace-nowrap border-b-2 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-2 lg:border-b-0 lg:border-l-2 lg:pl-3",
+      "block whitespace-nowrap border-b-2 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-2 lg:whitespace-normal lg:border-b-0 lg:border-l-2 lg:pl-3",
       active === id ? "border-ink text-white" : "border-transparent text-text-muted hover:text-white",
     );
 

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import ContentPanel from "../../../components/detail/ContentPanel.jsx";
 import InfoPageShell from "../../../components/static/InfoPageShell.jsx";
 import { PageHead } from "../../../components/ui/PageHead.jsx";
 import { useCertifications } from "../../../features/content/hooks/useContent.js";
@@ -23,19 +22,19 @@ function AboutPage({ session }) {
     <>
       <PageHead
         title="About watchpapa"
-        description="watchpapa is a free tracker for the movies and shows you care about — upcoming releases, where to stream, what you've watched, and what to watch next. Powered by live TMDB data."
+        description="watchpapa is a free tracker for the movies and shows you care about: upcoming releases, where to stream, what you've watched, and what to watch next. Powered by live TMDB data."
         path="/about"
       />
       <InfoPageShell
         session={session}
         breadcrumbs={[{ label: "About" }]}
         title="About watchpapa"
-        lead="One place for the films and shows you care about — what’s coming, where it streams, what you’ve watched, and what to watch next."
+        lead="One place for the films and shows you care about: what’s coming, where it streams, what you’ve watched, and what to watch next."
       >
         <h2>Why it exists</h2>
         <p>
-          watchpapa started with a small, annoying problem. You’re watching a few shows — one
-          weekly, one between seasons — and waiting on a couple of films, and nothing tells you when
+          watchpapa started with a small, annoying problem. You’re watching a few shows (one
+          weekly, one between seasons) and waiting on a couple of films, and nothing tells you when
           the next thing actually drops. So: follow the titles you’re waiting for, and the{" "}
           <Link to="/calendar">Releases Radar</Link> lays every upcoming episode and premiere out
           on one calendar.
@@ -70,7 +69,7 @@ function AboutPage({ session }) {
           <li>
             <span>
               <strong>Get suggestions.</strong> A “Suggested for you” row built from what you’ve rated
-              and watched — optionally narrowed to your own streaming services.
+              and watched, optionally narrowed to your own streaming services.
             </span>
           </li>
           <li>
@@ -88,7 +87,7 @@ function AboutPage({ session }) {
           <li>
             <span>
               <strong>Watch together.</strong> Observe other people, see their ratings in an activity
-              feed and on title pages — or keep your account private.
+              feed and on title pages, or keep your account private.
             </span>
           </li>
           <li>
@@ -106,26 +105,26 @@ function AboutPage({ session }) {
         <p>
           watchpapa is free, and there is nothing to buy yet. Bigger plans are earned instead: the
           first 5,000 accounts get lifetime Premium, inviting friends earns temporary Pro, and reward
-          codes appear from time to time. See <Link to="/subscription">Plans &amp; Perks</Link> for
+          codes appear from time to time. See <Link to="/subscription">Plans &amp; perks</Link> for
           what each plan includes and <strong>Settings → Plan &amp; rewards</strong> for your
           referral code.
         </p>
         <p>
           There are no ads, no trackers and no analytics cookies. The only data stored is your
-          account and your own activity — see the <Link to="/privacy">Privacy Policy</Link>.
+          account and your own activity. See the <Link to="/privacy">Privacy Policy</Link>.
         </p>
 
         <h2>Data &amp; attribution</h2>
         <p>
           All film and television metadata, imagery and cast information comes from{" "}
           <Ext href="https://www.themoviedb.org/">The Movie Database (TMDB)</Ext>, read live rather
-          than copied — what you see is what TMDB has right now, cached for at most a day. Streaming
+          than copied: what you see is what TMDB has right now, cached for at most a day. Streaming
           availability is provided by <Ext href="https://www.justwatch.com">JustWatch</Ext> through
           TMDB. watchpapa is not endorsed, certified or otherwise approved by TMDB or JustWatch.
         </p>
         <p>
           If a title, cast list, release date or poster looks wrong, the fastest fix is to correct it
-          on <Ext href="https://www.themoviedb.org/">themoviedb.org</Ext> — it improves the data for
+          on <Ext href="https://www.themoviedb.org/">themoviedb.org</Ext>. It improves the data for
           everyone, and the change reaches watchpapa within hours.
         </p>
 
@@ -134,14 +133,14 @@ function AboutPage({ session }) {
           watchpapa is an independent project built and run by Krzysztof Durski in Poland. The site
           and its API run on Cloudflare’s edge network; your account and activity live in a Supabase
           PostgreSQL database hosted in the EU, with an encrypted nightly backup kept for 30 days.
-          Content is never stored on our side — every page asks TMDB for the latest data.
+          Content is never stored on our side: every page asks TMDB for the latest data.
         </p>
 
         <h2>What’s next</h2>
         <p>
           watchpapa is actively developed and every release is written up on the{" "}
           <Link to="/updates">Updates page</Link>. Ideas, bug reports and requests are genuinely
-          welcome — the <Link to="/contact">Contact page</Link> is the place for them.
+          welcome. The <Link to="/contact">Contact page</Link> is the place for them.
         </p>
       </InfoPageShell>
     </>
@@ -155,7 +154,7 @@ function HelpPage({ session }) {
     <>
       <PageHead
         title="Help & FAQ"
-        description="How to use watchpapa — following and the Releases Radar, ratings, the rewatch diary, watchlists, suggestions, where to watch, language settings, profiles, observing people, adult content, import/export, plans and your account."
+        description="How to use watchpapa: following and the Releases Radar, ratings, the rewatch diary, watchlists, suggestions, where to watch, language settings, profiles, observing people, adult content, import/export, plans and your account."
         path="/help"
       />
       <InfoPageShell
@@ -170,10 +169,10 @@ function HelpPage({ session }) {
           <strong>Popular</strong> (the home page), <strong>Movies</strong>, <strong>Shows</strong>,{" "}
           <strong>People</strong> and a <strong>More</strong> menu for{" "}
           <strong>Collections</strong>, <strong>My Services</strong> and, if you’ve turned it on,{" "}
-          <strong>Adult</strong>. Search sits in the header — always visible on desktop, behind the
+          <strong>Adult</strong>. Search sits in the header, always visible on desktop, behind the
           magnifying-glass icon on phones and tablets. When you’re signed in you also get the
-          Releases Radar and notification bell as icons, and your profile circle on the right —
-          click it (not hover) for your account menu: profile, edit profile, settings, your plan,
+          Releases Radar and notification bell as icons, and your profile circle on the right.
+          Click it (not hover) for your account menu: profile, edit profile, settings, your plan,
           watchlists, follows, activity, find people, observe requests and sign out.
         </p>
         <h3>What’s the bar at the bottom on my phone?</h3>
@@ -201,12 +200,12 @@ function HelpPage({ session }) {
         <h3>Why can’t I follow this title?</h3>
         <p>
           Following is for things that are still coming. A movie that has already been released, or
-          a show that has ended or been cancelled, can’t be newly followed — add it to a watchlist or
+          a show that has ended or been cancelled, can’t be newly followed. Add it to a watchlist or
           rate it instead. Titles you followed before they ended are not affected.
         </p>
         <h3>How many titles can I follow?</h3>
         <p>
-          It depends on your plan — see <Link to="/subscription">Plans &amp; Perks</Link>. If a
+          It depends on your plan. See <Link to="/subscription">Plans &amp; perks</Link>. If a
           temporary upgrade ends and you’re over your limit, the Releases Radar is paused until you
           unfollow enough titles on the Follows page.
         </p>
@@ -214,13 +213,13 @@ function HelpPage({ session }) {
         <p>
           Set your <strong>Country</strong> in <strong>Settings → Content &amp; region</strong>.
           Release dates then follow that country wherever TMDB has a regional date. If the date is
-          still wrong, it is most likely wrong on TMDB — see “Reporting a problem” below.
+          still wrong, it is most likely wrong on TMDB. See “Reporting a problem” below.
         </p>
 
         <h2>Search &amp; browsing</h2>
         <h3>How do I search?</h3>
         <p>
-          The search field is in the header — always visible on desktop, behind the magnifying-glass
+          The search field is in the header, always visible on desktop, behind the magnifying-glass
           icon on phones and tablets. Suggestions appear as you type; press Enter for the full{" "}
           <Link to="/search">results page</Link>, where you can filter by type (movies, shows,
           people, collections), sort movies and shows by relevance, popularity, rating, release date
@@ -228,7 +227,7 @@ function HelpPage({ session }) {
         </p>
         <h3>What are Collections?</h3>
         <p>
-          Franchises and film series as TMDB groups them — every movie in a collection, in order. A
+          Franchises and film series as TMDB groups them: every movie in a collection, in order. A
           movie page that belongs to a collection links to it, they turn up in search, and the{" "}
           <Link to="/collections">Collections</Link> page lets you search for one by name. There is
           no “browse all” list, because TMDB doesn’t offer one. Collections are movies only.
@@ -251,7 +250,7 @@ function HelpPage({ session }) {
         <h3>How do ratings work?</h3>
         <p>
           Movies, shows, seasons and episodes can all be rated on a 1–10 heart scale from the sidebar
-          of their page — hover to preview, click to set. Titles that haven’t been released yet can’t
+          of their page. Hover to preview, click to set. Titles that haven’t been released yet can’t
           be rated. Once at least 10 people have rated something, its page shows a community
           histogram; before that you’ll see TMDB’s average instead.
         </p>
@@ -288,7 +287,7 @@ function HelpPage({ session }) {
         <p>
           Every movie and show page has a <strong>Watched</strong> control. Click{" "}
           <strong>Mark watched</strong> once to log today. After that it becomes a{" "}
-          <strong>Watched</strong> chip (“Watched · 3×” once you’ve rewatched it) — tap it to open
+          <strong>Watched</strong> chip (“Watched · 3×” once you’ve rewatched it). Tap it to open
           your rewatch diary, log another watch on a date of your choice, and see the full history
           with a remove button per entry. Remove them all and the title goes back to unwatched.
         </p>
@@ -310,8 +309,8 @@ function HelpPage({ session }) {
         </p>
         <h3>How many lists can I have?</h3>
         <p>
-          Free accounts get 1, Premium 3, Pro and Pro+ 10 — see{" "}
-          <Link to="/subscription">Plans &amp; Perks</Link>.
+          Free accounts get 1, Premium 3, Pro and Pro+ 10. See{" "}
+          <Link to="/subscription">Plans &amp; perks</Link>.
         </p>
 
         <h2>Suggested for you</h2>
@@ -326,7 +325,7 @@ function HelpPage({ session }) {
         <h3>What is “Suggested on your services”?</h3>
         <p>
           The same list, narrowed to titles available on the streaming services you picked in
-          Settings. Picking services is a Pro feature — see “Where to watch” below.
+          Settings. Picking services is a Pro feature. See “Where to watch” below.
         </p>
 
         <h2>Language, country &amp; titles</h2>
@@ -335,8 +334,8 @@ function HelpPage({ session }) {
           Yes. In <strong>Settings → Content &amp; region</strong> choose a{" "}
           <strong>Content language</strong>: titles and overviews switch to it wherever TMDB has a
           translation, and fall back to English where it doesn’t. The <strong>Titles</strong> setting
-          offers a second mode — original titles for films and shows from your language, English for
-          everything else — for people who know “Ida” but not its translated title.
+          offers a second mode: original titles for films and shows from your language, English for
+          everything else, for people who know “Ida” but not its translated title.
         </p>
         <h3>What does Country change?</h3>
         <p>
@@ -360,7 +359,7 @@ function HelpPage({ session }) {
           <strong>Available on your services</strong> row on Movies and Shows,{" "}
           <strong>Popular on your services</strong> and{" "}
           <strong>Suggested on your services</strong> on the home page, and the{" "}
-          <Link to="/my-services">My Services</Link> page — Popular, Top rated and Suggested
+          <Link to="/my-services">My Services</Link> page: Popular, Top rated and Suggested
           across your services, plus a “Popular on…” row for each one. Picking services requires Pro
           or higher; watch regions alone work on every plan.
         </p>
@@ -421,7 +420,7 @@ function HelpPage({ session }) {
         </p>
         <h3>Can I block someone?</h3>
         <p>
-          Yes — from their profile. Blocking removes any observe relationship in both directions and
+          Yes, from their profile. Blocking removes any observe relationship in both directions and
           hides your activity from them. Manage your blocked list under{" "}
           <strong>Settings → Privacy → Blocked users</strong>.
         </p>
@@ -431,8 +430,8 @@ function HelpPage({ session }) {
         <p>
           Not unless you turn it on. <strong>Show adult content</strong> in{" "}
           <strong>Settings → Preferences</strong> is only offered to accounts whose date of birth
-          shows they are 18 or older. watchpapa’s filter goes beyond TMDB’s own adult flag — it also
-          catches erotica and similar titles by keyword — so a small number of borderline titles may
+          shows they are 18 or older. watchpapa’s filter goes beyond TMDB’s own adult flag: it also
+          catches erotica and similar titles by keyword, so a small number of borderline titles may
           be hidden or shown by mistake; let us know if you spot one.
         </p>
         <h3>What are “Blur NSFW posters” and the Adult tab?</h3>
@@ -440,12 +439,12 @@ function HelpPage({ session }) {
           With adult content on, <strong>Blur NSFW posters</strong> (on by default) hides adult
           posters behind a tap-to-reveal overlay wherever they appear. <strong>Adult tab in
           navigation</strong> is a separate opt-in that adds an Adult section to the More menu (and
-          the drawer on phones) — a filterable, sortable grid of adult titles with a warning shown
+          the drawer on phones): a filterable, sortable grid of adult titles with a warning shown
           before anything loads.
         </p>
         <h3>The adult content switch is greyed out.</h3>
         <p>
-          Your account has no date of birth on file — this affects some early Google and GitHub
+          Your account has no date of birth on file. This affects some early Google and GitHub
           sign-ups. Set it once under <strong>Settings → Profile → Date of birth</strong>; the
           switch unlocks immediately if you’re 18+.
         </p>
@@ -468,8 +467,8 @@ function HelpPage({ session }) {
         <h2>Plans, referrals &amp; reward codes</h2>
         <p>
           watchpapa is free and there is nothing to buy yet. Bigger plans come from being an early
-          adopter, inviting friends, or redeeming a reward code — all of it is explained on{" "}
-          <Link to="/subscription">Plans &amp; Perks</Link>. Your referral code and the reward-code
+          adopter, inviting friends, or redeeming a reward code. All of it is explained on{" "}
+          <Link to="/subscription">Plans &amp; perks</Link>. Your referral code and the reward-code
           box are under <strong>Settings → Plan &amp; rewards</strong>.
         </p>
 
@@ -484,7 +483,7 @@ function HelpPage({ session }) {
           When you set a password, watchpapa checks it against the{" "}
           <Ext href="https://haveibeenpwned.com/Passwords">Have I Been Pwned</Ext> list of passwords
           exposed in known breaches. If yours is on it, criminals already have it in their guessing
-          lists, so please choose a different one — a long phrase works well. The check is private:
+          lists, so please choose a different one. A long phrase works well. The check is private:
           only the first five characters of a one-way hash leave your browser, never the password,
           and if the service can’t be reached you can carry on without it.
         </p>
@@ -494,7 +493,7 @@ function HelpPage({ session }) {
         </p>
         <h3>Can I change my date of birth?</h3>
         <p>
-          It can be set once if it’s missing, but not edited afterwards — it’s used for the 16+
+          It can be set once if it’s missing, but not edited afterwards. It’s used for the 16+
           requirement and the adult-content gate. If it was entered wrongly,{" "}
           <Link to="/contact">contact us</Link>.
         </p>
@@ -515,13 +514,13 @@ function HelpPage({ session }) {
         <h3>The data for a title is wrong.</h3>
         <p>
           Titles, cast, dates and posters come live from TMDB, so the right fix is on{" "}
-          <Ext href="https://www.themoviedb.org/">themoviedb.org</Ext> — anyone can edit. watchpapa
+          <Ext href="https://www.themoviedb.org/">themoviedb.org</Ext>. Anyone can edit. watchpapa
           caches each title for up to a day, so allow a little time for the correction to show up.
         </p>
         <h3>Something in the app is broken.</h3>
         <p>
           Use the <Link to="/contact">Contact page</Link>. Include the address of the page, what you
-          did, what you expected, and what happened instead — a screenshot helps enormously.
+          did, what you expected, and what happened instead. A screenshot helps enormously.
         </p>
       </InfoPageShell>
     </>
@@ -535,7 +534,7 @@ function TermsPage({ session }) {
     <>
       <PageHead
         title="Terms of Use"
-        description="The terms of use for watchpapa — eligibility, acceptable use, your content, adult content, plans and referrals, and liability."
+        description="The terms of use for watchpapa: eligibility, acceptable use, your content, adult content, plans and referrals, and liability."
         path="/terms"
       />
       <InfoPageShell
@@ -710,39 +709,31 @@ function ContactPage({ session }) {
     <>
       <PageHead
         title="Contact watchpapa"
-        description="Get in touch with the watchpapa team — bug reports, feature ideas, privacy requests. Email support@watchpapa.tv or find us on LinkedIn."
+        description="Get in touch with the watchpapa team: bug reports, feature ideas, privacy requests. Email support@watchpapa.tv or find us on LinkedIn."
         path="/contact"
       />
       <InfoPageShell
         session={session}
         breadcrumbs={[{ label: "Contact" }]}
         title="Get in touch"
-        lead="Bug report, feature idea, privacy request, or just want to say hello — we read everything."
+        lead="Bug report, feature idea, privacy request, or just want to say hello. We read everything."
       >
-        <ContentPanel label="Email us">
-          <p className="text-sm text-text-dim">The fastest way to reach the team is by email.</p>
-          <a
-            href="mailto:support@watchpapa.tv"
-            className="mt-3 inline-block break-all text-xl font-semibold tracking-tight text-white !no-underline underline-offset-[5px] transition hover:text-white hover:!underline sm:text-2xl"
-          >
+        <h2>Email us</h2>
+        <p>The fastest way to reach the team is by email.</p>
+        <p>
+          <a href="mailto:support@watchpapa.tv" className="break-all text-2xl font-extrabold tracking-tight sm:text-3xl">
             support@watchpapa.tv
           </a>
-        </ContentPanel>
+        </p>
 
-        <div className="flex gap-4 rounded-2xl border border-border/50 bg-surface p-5 sm:gap-5 sm:p-6">
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold first-letter:capitalize text-text-dim">
-              Before you write
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-text-dim">
-              Titles, cast, release dates and posters come live from{" "}
-              <Ext href="https://www.themoviedb.org/">TMDB</Ext>, and streaming availability from
-              JustWatch via TMDB. If something looks wrong, correcting it on themoviedb.org fixes it
-              for everyone — watchpapa caches each title for up to a day, so allow a little time for
-              the change to appear. We can’t edit that data ourselves.
-            </p>
-          </div>
-        </div>
+        <h2>Before you write</h2>
+        <p>
+          Titles, cast, release dates and posters come live from{" "}
+          <Ext href="https://www.themoviedb.org/">TMDB</Ext>, and streaming availability from
+          JustWatch via TMDB. If something looks wrong, correcting it on themoviedb.org fixes it
+          for everyone. watchpapa caches each title for up to a day, so allow a little time for
+          the change to appear. We can’t edit that data ourselves.
+        </p>
 
         <h2>Reporting a bug</h2>
         <p>The more of this you include, the faster it gets fixed:</p>
@@ -764,7 +755,7 @@ function ContactPage({ session }) {
         <h2>Feature ideas</h2>
         <p>
           watchpapa is built in the direction people actually use it, and most of what shipped this
-          year started as someone’s email. Tell us what’s missing or what gets in your way — a
+          year started as someone’s email. Tell us what’s missing or what gets in your way. A
           sentence is enough.
         </p>
 
@@ -773,7 +764,7 @@ function ContactPage({ session }) {
           To access, correct or delete your personal data, or to exercise any other right under the
           GDPR, email <a href="mailto:support@watchpapa.tv">support@watchpapa.tv</a> from the
           address on your account. You can also export your data or delete your account yourself
-          from Settings at any time — see the <Link to="/privacy">Privacy Policy</Link>.
+          from Settings at any time. See the <Link to="/privacy">Privacy Policy</Link>.
         </p>
 
         <h2>Other channels</h2>
@@ -794,7 +785,7 @@ function PrivacyPage({ session }) {
     <>
       <PageHead
         title="Privacy Policy"
-        description="How watchpapa handles your data — what we store, why, who processes it, how long we keep it, and your rights under the GDPR. We collect only what's necessary and never sell it."
+        description="How watchpapa handles your data: what we store, why, who processes it, how long we keep it, and your rights under the GDPR. We collect only what's necessary and never sell it."
         path="/privacy"
       />
       <InfoPageShell
@@ -821,8 +812,8 @@ function PrivacyPage({ session }) {
         </p>
         <h3>Profile and preferences</h3>
         <p>
-          Your bio (up to 200 characters), your avatar choice — a poster you picked, or a photo you
-          uploaded — and your settings: content language, title mode, country, watch regions,
+          Your bio (up to 200 characters), your avatar choice (a poster you picked, or a photo you
+          uploaded) and your settings: content language, title mode, country, watch regions,
           streaming services, home-page layout, adult-content preferences, your timezone (Europe/Berlin by default), and
           whether your account is private or allows profile sharing.
         </p>
@@ -836,15 +827,15 @@ function PrivacyPage({ session }) {
         <h3>Audit and security logs</h3>
         <p>
           For security, abuse prevention and support, we keep a record of actions taken on your
-          account — rating and watch-history changes, watchlist and favourite changes, follows and
+          account: rating and watch-history changes, watchlist and favourite changes, follows and
           observe requests, blocks, changes to your profile and settings, referral and reward-code
           activity, and, where relevant to a support request, any action our team takes on an
           account. Each entry has a timestamp; entries made through our API also record your IP
-          address, method and path. This log is not visible to you or to other users — only to us,
+          address, method and path. This log is not visible to you or to other users, only to us,
           for security and support purposes.
         </p>
         <p>
-          Separately, Supabase (our authentication provider — see “Data processors” below)
+          Separately, Supabase (our authentication provider, see “Data processors” below)
           maintains its own log of authentication events such as sign-in, sign-out and password
           changes, under its own retention policy, which we do not independently control.
         </p>
@@ -854,14 +845,14 @@ function PrivacyPage({ session }) {
         <p>
           Your email and password let you sign in across devices. Your date of birth confirms you
           meet the age requirement and unlocks adult content only if you choose to enable it. Your
-          preferences are used to ask TMDB for content in your language and for your country — those
+          preferences are used to ask TMDB for content in your language and for your country. Those
           requests carry your language and country, never your identity.
         </p>
         <p>
           When you choose a password (at sign-up or when resetting it), your browser checks it against
           the Have I Been Pwned database of passwords exposed in data breaches, so we can ask you to
           pick a different one. Only the first five characters of a one-way hash of the password are
-          sent, never the password itself, your email address or your username — see “Data processors
+          sent, never the password itself, your email address or your username. See “Data processors
           and third-party services” below.
         </p>
         <p>
@@ -902,28 +893,28 @@ function PrivacyPage({ session }) {
         <ul>
           <li>
             <span>
-              <strong>Supabase</strong> (authentication, database and file storage; EU) — stores your
+              <strong>Supabase</strong> (authentication, database and file storage; EU): stores your
               account, activity and any avatar photo you upload.
             </span>
           </li>
           <li>
             <span>
               <strong>Cloudflare</strong> (hosting, API and network security; USA-based, global edge
-              network) — serves the site and the API, and sees your IP address and requests in the
-              course of doing so. It also stores our encrypted database backups (R2 storage) — see
+              network): serves the site and the API, and sees your IP address and requests in the
+              course of doing so. It also stores our encrypted database backups (R2 storage). See
               “Data retention” below.
             </span>
           </li>
           <li>
             <span>
-              <strong>GitHub</strong> (automation; USA) — runs the scheduled job that makes our
+              <strong>GitHub</strong> (automation; USA): runs the scheduled job that makes our
               nightly database backup. Your data passes through the job’s memory in transit and is
               encrypted before it is stored; GitHub does not keep a copy.
             </span>
           </li>
           <li>
             <span>
-              <strong>Have I Been Pwned</strong> (breached-password check) — when you set a password,
+              <strong>Have I Been Pwned</strong> (breached-password check): when you set a password,
               your browser contacts its Pwned Passwords service directly and sends the first five
               characters of a one-way hash of the password, which on its own cannot reveal the
               password. Like any web service it also sees your IP address and browser details. It
@@ -932,19 +923,19 @@ function PrivacyPage({ session }) {
           </li>
           <li>
             <span>
-              <strong>Resend</strong> (transactional email; USA) — sends sign-up codes, password
+              <strong>Resend</strong> (transactional email; USA): sends sign-up codes, password
               resets and, if you opted in, product updates.
             </span>
           </li>
           <li>
             <span>
-              <strong>Google</strong> and <strong>GitHub</strong> (optional sign-in; USA) — process
+              <strong>Google</strong> and <strong>GitHub</strong> (optional sign-in; USA): process
               your email and basic profile information only if you choose that sign-in method.
             </span>
           </li>
           <li>
             <span>
-              <strong>TMDB</strong> (content metadata and images; USA) — our servers request film and
+              <strong>TMDB</strong> (content metadata and images; USA): our servers request film and
               TV data from TMDB using your language and country settings but not your identity.
               Posters and backdrops load in your browser directly from TMDB’s image servers, so TMDB
               receives your IP address and browser details for those image requests, as any image
@@ -953,7 +944,7 @@ function PrivacyPage({ session }) {
           </li>
           <li>
             <span>
-              <strong>JustWatch</strong> — streaming availability reaches us through TMDB; your
+              <strong>JustWatch</strong>: streaming availability reaches us through TMDB; your
               browser never contacts JustWatch.
             </span>
           </li>
@@ -1044,28 +1035,22 @@ function PrivacyPage({ session }) {
 
 function CertificationTable({ rows }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-border/50 text-xs font-semibold first-letter:capitalize text-text-dim">
-            <th className="py-2 pr-4">Certification</th>
-            <th className="py-2">Meaning</th>
+    <table className="w-full border-collapse text-left text-sm">
+      <thead>
+        <tr className="border-b border-border-strong text-xs text-text-muted">
+          <th className="py-2 pr-6 font-semibold">Certification</th>
+          <th className="py-2 font-semibold">Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r) => (
+          <tr key={r.certification} className="border-b border-border">
+            <td className="whitespace-nowrap py-2.5 pr-6 align-top font-extrabold text-white">{r.certification}</td>
+            <td className="py-2.5 align-top text-text">{r.meaning}</td>
           </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.certification} className="border-b border-border/20 last:border-0">
-              <td className="py-2 pr-4 align-top">
-                <span className="rounded-full border border-border-strong bg-surface-3 px-2.5 py-0.5 text-xs font-bold first-letter:capitalize text-white">
-                  {r.certification}
-                </span>
-              </td>
-              <td className="py-2 align-top text-text">{r.meaning}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
@@ -1092,53 +1077,54 @@ function CertificationsInfoPage({ session }) {
   return (
     <>
       <PageHead
-        title="Content Certifications"
-        description="What movie and TV certifications (age/content ratings) mean, by country — sourced from TMDB."
+        title="Content certifications"
+        description="What movie and TV certifications (age/content ratings) mean, by country, sourced from TMDB."
         path="/certifications"
       />
       <InfoPageShell
         session={session}
         breadcrumbs={[{ label: "Certifications" }]}
-        title="Content Certifications"
+        title="Content certifications"
         lead="The rating badge shown on movie and show pages (e.g. PG-13, TV-MA), explained by country."
       >
         <h2>What is a certification?</h2>
         <p>
           A certification is the official age/content rating a movie or TV show has been given by a
-          country&apos;s classification board — for example the MPA in the United States (G, PG,
+          country&apos;s classification board, for example the MPA in the United States (G, PG,
           PG-13, R, NC-17) or the BBFC in the United Kingdom (U, PG, 12, 15, 18). Watchpapa shows the
           certification for your selected watch region on each movie or show&apos;s page, sourced live
-          from TMDB. Not every title has a certification for every country — TMDB only has data where a
+          from TMDB. Not every title has a certification for every country. TMDB only has data where a
           classification board has actually rated that specific release.
         </p>
 
         <h2>Look up a country&apos;s ratings</h2>
         {regionCodes.length > 0 && (
-          <div className="mb-4">
-            <select
-              value={region ?? ""}
-              onChange={(e) => setRegion(e.target.value)}
-              className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-border-hover"
-            >
-              {regionCodes.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
-          </div>
+          <select
+            aria-label="Country"
+            value={region ?? ""}
+            onChange={(e) => setRegion(e.target.value)}
+            className="rounded-sm border border-field bg-surface-2 px-3 py-2 text-sm font-semibold text-white"
+          >
+            {regionCodes.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
         )}
 
         {movieCerts.length > 0 && (
-          <ContentPanel label="Movies">
+          <>
+            <h3>Movies</h3>
             <CertificationTable rows={movieCerts} />
-          </ContentPanel>
+          </>
         )}
 
         {tvCerts.length > 0 && (
-          <ContentPanel label="TV Shows">
+          <>
+            <h3>TV shows</h3>
             <CertificationTable rows={tvCerts} />
-          </ContentPanel>
+          </>
         )}
 
         {region && movieCerts.length === 0 && tvCerts.length === 0 && (

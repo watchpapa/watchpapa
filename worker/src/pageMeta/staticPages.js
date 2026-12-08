@@ -29,7 +29,7 @@ export const STATIC_PAGES = {
       "Latest news, features, and announcements from the watchpapa team.",
   },
   "/subscription": {
-    title: "Plans & Perks",
+    title: "Plans & perks",
     description:
       "watchpapa is free. See what Free, Premium, Pro and Pro+ include, how the first 5,000 accounts get lifetime Premium, and how referrals and reward codes earn upgrades.",
   },
