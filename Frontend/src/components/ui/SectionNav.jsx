@@ -3,7 +3,7 @@ import { cn } from "../../lib/cn.js";
 
 // Section jump-links: a sticky vertical list at lg+, a horizontally
 // scrollable strip of tabs below. Highlights the section currently in view.
-function SettingsNav({ sections }) {
+function SectionNav({ sections, label }) {
   const [active, setActive] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -27,7 +27,7 @@ function SettingsNav({ sections }) {
     );
 
   return (
-    <nav aria-label="Settings sections" className="lg:sticky lg:top-20">
+    <nav aria-label={label} className="lg:sticky lg:top-20">
       <ul className="scrollbar-none -mx-3 flex gap-5 overflow-x-auto border-b border-border px-3 sm:-mx-5 sm:px-5 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:px-0">
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
@@ -41,4 +41,4 @@ function SettingsNav({ sections }) {
   );
 }
 
-export default SettingsNav;
+export default SectionNav;

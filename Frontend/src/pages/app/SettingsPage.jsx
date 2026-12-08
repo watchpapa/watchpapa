@@ -3,7 +3,7 @@ import AppLayout from "../../layouts/AppLayout.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import PageContainer from "../../components/ui/PageContainer.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
-import SettingsNav from "../../components/settings/SettingsNav.jsx";
+import SectionNav from "../../components/ui/SectionNav.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
 import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
@@ -50,7 +50,7 @@ function SettingsPage({ session }) {
         <PageHeader title="Settings" subtitle="Your profile, content preferences, privacy and plan." size="lg" ruled />
         <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
           <div className="lg:w-48 lg:shrink-0">
-            <SettingsNav sections={SECTIONS} />
+            <SectionNav label="Settings sections" sections={SECTIONS} />
           </div>
           {/* The title already sits on a rule, so the first section needs none. */}
           <div className="min-w-0 flex-1 space-y-10 [&>section:first-child]:border-t-0 [&>section:first-child]:pt-0">
