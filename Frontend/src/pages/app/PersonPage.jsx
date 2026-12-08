@@ -15,6 +15,7 @@ import PillTabs from "../../components/ui/PillTabs.jsx";
 import Select from "../../components/ui/Select.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
+import PosterThumb from "../../components/home/PosterThumb.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { personJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 import { ageFromDate } from "../../lib/validate.js";
@@ -57,7 +58,6 @@ function ProfilePicture({ name, profilePath }) {
 }
 
 function FilmographyRow({ credit }) {
-  const imgSrc = tmdbImg(credit.posterPath, "w185");
   const to = credit.type === "movie" ? `/movies/${credit.mediaId}` : `/shows/${credit.mediaId}`;
   const roleText = credit.roles.length > 0 ? `as ${[...new Set(credit.roles)].join(" / ")}` : null;
   const jobText = credit.jobs.length > 0 ? [...new Set(credit.jobs.map((j) => j.job))].join(", ") : null;
@@ -67,9 +67,7 @@ function FilmographyRow({ credit }) {
     <li className="border-b border-border">
       <Link to={to} className="group flex items-center gap-3 py-2 transition-colors hover:bg-surface-2">
         <span className="w-11 shrink-0 text-sm font-extrabold tabular-nums text-white">{credit.year ?? "—"}</span>
-        <span className="flex h-16 w-11 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface-3 text-text-faint">
-          {imgSrc ? <img src={imgSrc} alt="" className="h-full w-full object-cover" loading="lazy" /> : <FilmIcon size={14} />}
-        </span>
+        <PosterThumb posterPath={credit.posterPath} nsfw={credit.nsfw} className="h-16 w-11" fallback={<FilmIcon size={14} />} />
         <span className="min-w-0 flex-1">
           <span className="line-clamp-1 font-bold leading-tight text-white underline-offset-4 group-hover:underline">{credit.title}</span>
           {part && <span className="line-clamp-1 text-sm text-text-muted">{part}</span>}

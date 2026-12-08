@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
+import PosterThumb from "./PosterThumb.jsx";
 import QuickFollow from "./QuickFollow.jsx";
 import ScrollBox from "../ui/ScrollBox.jsx";
-import { tmdbImg } from "../../lib/tmdbImage.js";
 
 // A date-only string is a calendar day, so it is read as local midnight.
 const asDay = (date) => new Date(`${date}T00:00:00`);
@@ -31,9 +31,7 @@ function ComingSoonList({ title, items, isAuthenticated }) {
                   )}
                 </time>
                 <Link to={to} className="group flex min-w-0 flex-1 items-center gap-3">
-                  <span className="h-14 w-[37px] shrink-0 overflow-hidden rounded-sm bg-surface-3">
-                    {item.posterPath && <img src={tmdbImg(item.posterPath, "w185")} alt="" className="h-full w-full object-cover" loading="lazy" />}
-                  </span>
+                  <PosterThumb posterPath={item.posterPath} nsfw={item.nsfw} className="h-14 w-[37px]" />
                   <span className="line-clamp-2 text-sm font-semibold leading-tight text-white underline-offset-4 group-hover:underline">{item.title}</span>
                 </Link>
                 <QuickFollow
