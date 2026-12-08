@@ -3,19 +3,35 @@ import { supabase } from "../../../lib/supabase.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
 import { apiFetch } from "../../../lib/api.js";
 import { localDay } from "../../../lib/watchActivity.js";
-import { seasonsToDate, showProgress, watchRow } from "../../../lib/watchProgress.js";
+import { newEpisodes, seasonsToDate, showProgress, watchRow } from "../../../lib/watchProgress.js";
 import { episodeAfter, episodesAhead, isNewEpisode, nextPlaces, startedShows } from "../../../lib/continueWatching.js";
 import { announceWatch, leaveWatchlistsIfShowCompleted } from "../../watchlist/lib/watchLog.js";
 
-const CARDS_SHOWN = 10;
-// Each show looked at costs a show page and a season list, and a recent one can have
-// nothing left to watch: they are looked at ten at a time, at most this many.
-const SHOWS_TO_CHECK = 20;
+// Each show looked at costs a show page and a season list, so they go ten at a time.
+const SHOWS_AT_ONCE = 10;
+
+// Home: the ten last watched with something left. A recent show can be finished, so
+// up to twenty are looked at.
+export const RECENT = {
+  name: "recent",
+  wants: () => true,
+  isEnough: (cards, checked) => cards.length >= 10 || checked >= 20,
+  most: 10,
+};
+
+// Every show with new episodes. The stop keeps one visit within the API's rate limit.
+export const WITH_NEW = {
+  name: "new",
+  wants: (card) => card.newCount > 0,
+  isEnough: (_, checked) => checked >= 150,
+  most: Infinity,
+};
 const COLUMNS = "media_type, tmdb_id, tmdb_show_id, season_number, episode_number, created_at";
 const OF_SHOWS = ["show", "season", "episode"];
 
-// What was shown last, so coming back to Home does not start empty.
-let lastShown = { key: null, cards: [] };
+// What each list showed last, so coming back to it does not start empty.
+const lastShown = new Map();
+const NOTHING = { key: null, cards: [] };
 
 async function readAll(query) {
   const { rows, error } = await fetchAll(query);
@@ -32,7 +48,7 @@ async function readShows(profileId) {
     diaryRows("user_rating", COLUMNS, profileId),
     readAll(() => supabase.from("stopped_show").select("tmdb_id").eq("profile_id", profileId).order("tmdb_id")),
   ]);
-  return startedShows(watches, ratings, new Set(stopped.map((row) => row.tmdb_id))).slice(0, SHOWS_TO_CHECK);
+  return startedShows(watches, ratings, new Set(stopped.map((row) => row.tmdb_id)));
 }
 
 // The card of one show, or null when there is nothing left of it to watch.
@@ -54,47 +70,50 @@ async function cardFor({ showId, watches, ratings }, today) {
     if (!episode) continue;
     const { watched, total } = showProgress(diary);
     const left = episodesAhead(diary, place, episodes);
-    return { showId, show, episode, seasonNumber: place.seasonNumber, watched, total, left, isNew: isNewEpisode(episode, today), watches, ratings };
+    return { showId, show, episode, seasonNumber: place.seasonNumber, watched, total, left, newCount: newEpisodes(diary), isNew: isNewEpisode(episode, today), watches, ratings };
   }
   return null;
 }
 
-async function loadCards(profileId, today) {
+async function loadCards(profileId, today, { wants, isEnough, most }) {
   const shows = await readShows(profileId);
   const cards = [];
-  for (let start = 0; start < shows.length && cards.length < CARDS_SHOWN; start += CARDS_SHOWN) {
-    // One show that cannot be read must not empty the row.
-    const batch = await Promise.all(shows.slice(start, start + CARDS_SHOWN).map((show) => cardFor(show, today).catch(() => null)));
-    cards.push(...batch.filter(Boolean));
+  for (let start = 0; start < shows.length && !isEnough(cards, start); start += SHOWS_AT_ONCE) {
+    // One show that cannot be read must not empty the list.
+    const batch = await Promise.all(shows.slice(start, start + SHOWS_AT_ONCE).map((show) => cardFor(show, today).catch(() => null)));
+    cards.push(...batch.filter((card) => card && wants(card)));
   }
-  return cards.slice(0, CARDS_SHOWN);
+  return cards.slice(0, most);
 }
 
 // The next episode of each show you are part way through, and the two things you can
 // say about it: watched, or not watching this any more. `undo` takes back the last one.
-export function useContinueWatching(session, { showAdult, localeKey, isShown }) {
+// `view` is which of the two lists above.
+export function useContinueWatching(session, { showAdult, localeKey, isShown = true, view = RECENT }) {
   const profileId = session?.user?.id ?? null;
   const key = profileId && isShown ? `${profileId}|${localeKey}` : null;
-  const [state, setState] = useState(lastShown);
+  const [state, setState] = useState(() => lastShown.get(view.name) ?? NOTHING);
+  const [failedKey, setFailedKey] = useState(null);
   const [busyShowId, setBusyShowId] = useState(null);
   const [lastAction, setLastAction] = useState(null);
   const [today] = useState(() => localDay(Date.now()));
 
+  const keep = useCallback((next) => {
+    lastShown.set(view.name, next);
+    return next;
+  }, [view]);
+
   useEffect(() => {
     if (!key) return undefined;
     let cancelled = false;
-    loadCards(profileId, today).then(
-      (cards) => {
-        if (cancelled) return;
-        lastShown = { key, cards };
-        setState(lastShown);
-      },
-      () => {},
+    loadCards(profileId, today, view).then(
+      (cards) => !cancelled && setState(keep({ key, cards })),
+      () => !cancelled && setFailedKey(key),
     );
     return () => {
       cancelled = true;
     };
-  }, [key, profileId, today]);
+  }, [key, profileId, today, view, keep]);
 
   // Puts a show's card where it was, replaces it, or takes it away (`card` null).
   const place = useCallback((showId, card, index) => {
@@ -103,10 +122,9 @@ export function useContinueWatching(session, { showAdult, localeKey, isShown }) 
       const at = current.cards.findIndex((each) => each.showId === showId);
       const slot = at < 0 ? index : at;
       const cards = card ? [...others.slice(0, slot), card, ...others.slice(slot)] : others;
-      lastShown = { ...current, cards };
-      return lastShown;
+      return keep({ ...current, cards });
     });
-  }, []);
+  }, [keep]);
 
   const act = useCallback(
     async (card, request) => {
@@ -164,5 +182,7 @@ export function useContinueWatching(session, { showAdult, localeKey, isShown }) 
   }, [lastAction, profileId, place]);
 
   const cards = key && state.key === key ? state.cards.filter((card) => showAdult || !card.show.adult) : [];
-  return { cards, busyShowId, lastAction, markWatched, stopWatching, undo };
+  const isLoaded = state.key === key;
+  const hasFailed = !isLoaded && failedKey === key;
+  return { cards, isLoading: !isLoaded && !hasFailed, hasFailed, busyShowId, lastAction, markWatched, stopWatching, undo };
 }
