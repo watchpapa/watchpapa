@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "../../lib/cn.js";
+import { hasContentBelow } from "../../lib/scrollOverflow.js";
 
 // A list that scrolls inside a limited height instead of making the page longer.
 // `className` sets that height; the child is the list itself.
@@ -7,11 +8,7 @@ function ScrollBox({ className, scrollClassName, children }) {
   const boxRef = useRef(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
 
-  const measure = useCallback(() => {
-    const box = boxRef.current;
-    // One pixel of slack: zoomed screens report fractional scroll positions.
-    setHasMoreBelow(box.scrollHeight - box.scrollTop - box.clientHeight > 1);
-  }, []);
+  const measure = useCallback(() => setHasMoreBelow(hasContentBelow(boxRef.current)), []);
 
   useEffect(() => {
     const observer = new ResizeObserver(measure);
