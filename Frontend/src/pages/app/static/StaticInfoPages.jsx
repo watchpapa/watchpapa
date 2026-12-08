@@ -287,7 +287,7 @@ function HelpPage({ session }) {
         <p>
           Every movie and show page has a <strong>Watched</strong> control. Click{" "}
           <strong>Mark watched</strong> once to log today. After that it becomes a{" "}
-          <strong>Watched</strong> chip (“Watched · 3×” once you’ve rewatched it). Tap it to open
+          <strong>Watched</strong> chip (“Watched 3×” once you’ve rewatched it). Tap it to open
           your rewatch diary, log another watch on a date of your choice, and see the full history
           with a remove button per entry. Remove them all and the title goes back to unwatched.
         </p>

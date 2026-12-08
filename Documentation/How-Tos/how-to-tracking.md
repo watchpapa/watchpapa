@@ -156,7 +156,7 @@ Once you rate a title, the hearts lock so that a stray tap cannot replace your s
 
 1. On the title page, select **Watched** to open the **Rewatch diary**.
 2. Under **Log another watch**, choose the date. It cannot be in the future.
-3. Select **Log**. The button now reads **Watched** followed by the number of watches, for example **Watched · 2×**.
+3. Select **Log**. The button now reads **Watched** followed by the number of watches, for example **Watched 2×**.
 
    <p align="center">
      <img src="../images/howto-rate-4-diary.webp" alt="The Rewatch diary panel with two logged watches and the Watched · 2× button below it" width="501"><br>

@@ -15,7 +15,7 @@ function fmtDate(isoDate) {
 const today = () => new Date().toISOString().slice(0, 10);
 
 // Rewatch diary control (MediaActionPanel). Unwatched → one tap logs today.
-// Watched → a green chip ("Watched · 2×") opening a popover (desktop) or
+// Watched → a green chip ("Watched 2×") opening a popover (desktop) or
 // bottom sheet (phone) with "Log another watch" (dated) and the history with
 // per-entry remove. `impliedWatched` is only a same-tick placeholder while the
 // watch_log fetch is still `loading`; afterwards `count` is the truth.
@@ -90,7 +90,7 @@ function WatchedPanel({ entries, count, loading, impliedWatched, busy, onLogWatc
         ref={chipRef}
         icon={CheckIcon}
         tone="success"
-        label={count > 1 ? `Watched · ${count}×` : "Watched"}
+        label={count > 1 ? `Watched ${count}×` : "Watched"}
         sublabel="tap for diary"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="dialog"

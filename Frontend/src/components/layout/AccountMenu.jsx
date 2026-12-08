@@ -75,7 +75,7 @@ export function AccountMenuContent({ onNavigate }) {
         <button type="button" onClick={copyReferral} className="min-w-0 flex-1 text-left" disabled={!me.referralUrl}>
           <span className="block text-xs font-semibold text-white">Invite friends</span>
           <span className="block truncate text-[11px] text-text-faint">
-            {me.referralUrl ? (copied ? "Link copied!" : "You both get rewarded · tap to copy") : "Loading your link…"}
+            {me.referralUrl ? (copied ? "Link copied!" : "Tap to copy. You both get rewarded.") : "Loading your link…"}
           </span>
         </button>
         <IconButton label={copied ? "Copied" : "Copy invite link"} size="sm" onClick={copyReferral} disabled={!me.referralUrl}>

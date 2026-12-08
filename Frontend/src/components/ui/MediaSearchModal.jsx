@@ -50,7 +50,7 @@ function MediaSearchModal({ onSelect, onClose, title = "Search movies or showsâ€
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm text-white">{item.title}</p>
-              <p className="text-xs text-text-dim">{item.mediaType === "movie" ? "Movie" : "Show"}{item.year ? ` Â· ${item.year}` : ""}</p>
+              <p className="text-xs text-text-dim">{item.mediaType === "movie" ? "Movie" : "Show"}{item.year ? `, ${item.year}` : ""}</p>
             </div>
           </button>
         ))}
