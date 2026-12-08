@@ -9,6 +9,15 @@ const SLOT_CLASS = "w-60 shrink-0 snap-start sm:w-68 lg:w-75";
 // Middle of the 16:9 still at the lg width above, below the strip's top padding.
 const ARROW_TOP_CLASS = "top-[calc(0.5rem+84px)]";
 
+const LINK = "text-sm font-semibold text-text-muted underline-offset-4 hover:text-white hover:underline";
+
+const ListLinks = () => (
+  <div className="flex gap-4">
+    <Link to="/continue-watching" className={LINK}>All shows</Link>
+    <Link to="/new-episodes" className={LINK}>New episodes</Link>
+  </div>
+);
+
 // The shows you are part way through, each with its next episode.
 function ContinueWatching({ title, cards, busyShowId, lastAction, markWatched, stopWatching, undo }) {
   const scrollRef = useRef(null);
@@ -17,7 +26,7 @@ function ContinueWatching({ title, cards, busyShowId, lastAction, markWatched, s
 
   return (
     <section className="group/row">
-      <SectionTitle size="lg" action={<Link to="/new-episodes" className="text-sm font-semibold text-text-muted underline-offset-4 hover:text-white hover:underline">All new episodes</Link>}>
+      <SectionTitle size="lg" action={<ListLinks />}>
         {title}
       </SectionTitle>
       <ScrollStrip scrollRef={scrollRef} itemCount={cards.length} arrowTopClass={ARROW_TOP_CLASS}>

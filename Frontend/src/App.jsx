@@ -66,6 +66,7 @@ const ActivityFeedPage = lazy(() => import("./pages/app/ActivityFeedPage.jsx"));
 const ObserveRequestsPage = lazy(() => import("./pages/app/ObserveRequestsPage.jsx"));
 const NotificationsPage = lazy(() => import("./pages/app/NotificationsPage.jsx"));
 const NewEpisodesPage = lazy(() => import("./pages/app/NewEpisodesPage.jsx"));
+const ContinueWatchingPage = lazy(() => import("./pages/app/ContinueWatchingPage.jsx"));
 const ObserveListPage = lazy(() => import("./pages/app/ObserveListPage.jsx"));
 const NotFoundPage = lazy(() => import("./pages/app/NotFoundPage.jsx"));
 const AboutPage = lazy(() => import("./pages/app/static/StaticInfoPages.jsx").then((m) => ({ default: m.AboutPage })));
@@ -554,6 +555,14 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
         element={
           <ProtectedRoute session={session} needsUsernameSetup={needsUsernameSetup}>
             <WatchlistsPage session={session} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/continue-watching"
+        element={
+          <ProtectedRoute session={session} needsUsernameSetup={needsUsernameSetup}>
+            <ContinueWatchingPage session={session} showAdult={showAdult} />
           </ProtectedRoute>
         }
       />

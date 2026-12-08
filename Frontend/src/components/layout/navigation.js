@@ -46,6 +46,7 @@ export const ADULT_LINK = { label: "Adult", to: "/adult", icon: EyeIcon, adult: 
 export const LIBRARY_LINKS = [
   { label: "Watchlists", to: "/watchlists", icon: BookmarkIcon },
   { label: "Follows", to: "/follows", icon: HeartIcon },
+  { label: "Continue watching", to: "/continue-watching", icon: PlayIcon },
   { label: "New episodes", to: "/new-episodes", icon: TvIcon },
   { label: "Releases Radar", to: "/calendar", icon: CalendarIcon },
   { label: "Import", to: "/import", icon: ImportIcon },

@@ -19,13 +19,10 @@ export const RECENT = {
   most: 10,
 };
 
-// Every show with new episodes. The stop keeps one visit within the API's rate limit.
-export const WITH_NEW = {
-  name: "new",
-  wants: (card) => card.newCount > 0,
-  isEnough: (_, checked) => checked >= 150,
-  most: Infinity,
-};
+// The two list pages show all they find. The stop keeps one visit within the API's rate limit.
+const WHOLE_DIARY = { isEnough: (_, checked) => checked >= 150, most: Infinity };
+export const ALL_WATCHING = { ...WHOLE_DIARY, name: "all", wants: () => true };
+export const WITH_NEW = { ...WHOLE_DIARY, name: "new", wants: (card) => card.newCount > 0 };
 const COLUMNS = "media_type, tmdb_id, tmdb_show_id, season_number, episode_number, created_at";
 const OF_SHOWS = ["show", "season", "episode"];
 
@@ -68,9 +65,10 @@ async function cardFor({ showId, watches, ratings }, today) {
     const episodes = (await seasonList(place.seasonNumber)).episodes ?? [];
     const episode = episodeAfter(episodes, place.after, today);
     if (!episode) continue;
-    const { watched, total } = showProgress(diary);
+    const progress = { ...showProgress(diary), episodeDays: diary.episodeDays, watches, ratings, today };
+    const { watched, total } = progress;
     const left = episodesAhead(diary, place, episodes);
-    return { showId, show, episode, seasonNumber: place.seasonNumber, watched, total, left, newCount: newEpisodes(diary), isNew: isNewEpisode(episode, today), watches, ratings };
+    return { showId, show, episode, seasonNumber: place.seasonNumber, watched, total, left, newCount: newEpisodes(diary), isNew: isNewEpisode(episode, today), watches, ratings, progress };
   }
   return null;
 }
@@ -88,7 +86,8 @@ async function loadCards(profileId, today, { wants, isEnough, most }) {
 
 // The next episode of each show you are part way through, and the two things you can
 // say about it: watched, or not watching this any more. `undo` takes back the last one.
-// `view` is which of the two lists above.
+// `view` is which of the lists above. `reread` reads one show again after a change
+// made elsewhere; `index` is where its card was.
 export function useContinueWatching(session, { showAdult, localeKey, isShown = true, view = RECENT }) {
   const profileId = session?.user?.id ?? null;
   const key = profileId && isShown ? `${profileId}|${localeKey}` : null;
@@ -181,8 +180,20 @@ export function useContinueWatching(session, { showAdult, localeKey, isShown = t
     setLastAction(null);
   }, [lastAction, profileId, place]);
 
+  const reread = useCallback(
+    async (showId, index) => {
+      try {
+        const show = (await readShows(profileId)).find((each) => each.showId === showId);
+        place(showId, show ? await cardFor(show, today) : null, index);
+      } catch {
+        setLastAction({ failed: true });
+      }
+    },
+    [profileId, today, place],
+  );
+
   const cards = key && state.key === key ? state.cards.filter((card) => showAdult || !card.show.adult) : [];
   const isLoaded = state.key === key;
   const hasFailed = !isLoaded && failedKey === key;
-  return { cards, isLoading: !isLoaded && !hasFailed, hasFailed, busyShowId, lastAction, markWatched, stopWatching, undo };
+  return { cards, isLoading: !isLoaded && !hasFailed, hasFailed, busyShowId, lastAction, markWatched, stopWatching, undo, reread };
 }
