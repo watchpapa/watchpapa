@@ -256,6 +256,7 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
 
         {/* Monthly activity: Pro and up */}
         <StatPanel title="Ratings by month" locked={!canSeePro} requiredTier="pro" isOwn={isOwn} username={username}>
+          <p className="mb-2 text-xs text-text-muted">The last 12 months</p>
           <MonthBars months={months} noun={["rating", "ratings"]} />
         </StatPanel>
       </div>

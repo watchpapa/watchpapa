@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { useContentBatch } from "../../content/hooks/useContentBatch.js";
 import { cardKey } from "../../content/lib/keys.js";
+import { countByMonth, localDay } from "../../../lib/watchActivity.js";
 
 const PRO_TIERS = new Set(["pro", "pro_plus", "god"]);
 const PREMIUM_TIERS = new Set(["premium", "pro", "pro_plus", "god"]);
@@ -11,6 +12,8 @@ const PREMIUM_TIERS = new Set(["premium", "pro", "pro_plus", "god"]);
 export function useProfileStats(profileId, ownerTier) {
   const [rows, setRows] = useState([]); // [{ value, created_at, media_type, tmdb_id }]
   const [loading, setLoading] = useState(false);
+  // The day the page was opened: the month chart ends with its month.
+  const [today] = useState(() => localDay(Date.now()));
 
   const wantsContent = PREMIUM_TIERS.has(ownerTier); // genre needs premium+, decade needs pro+
 
@@ -98,16 +101,8 @@ export function useProfileStats(profileId, ownerTier) {
 
   const monthlyStats = useMemo(() => {
     if (!PRO_TIERS.has(ownerTier)) return null;
-    const map = {};
-    for (const r of rows) {
-      const m = r.created_at.slice(0, 7);
-      map[m] = (map[m] ?? 0) + 1;
-    }
-    return Object.entries(map)
-      .map(([month, count]) => ({ month, count }))
-      .sort((a, b) => a.month.localeCompare(b.month))
-      .slice(-24);
-  }, [rows, ownerTier]);
+    return countByMonth(rows.map((r) => localDay(r.created_at)), today);
+  }, [rows, ownerTier, today]);
 
   return { basic, genreStats, decadeStats, monthlyStats, loading };
 }

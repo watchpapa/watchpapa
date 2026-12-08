@@ -1,7 +1,7 @@
 // node --test (npm test). Pure rules of the profile's recent activity and watch figures.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { activityLabel, mergeActivity, watchStats } from "../src/lib/watchActivity.js";
+import { activityLabel, countByMonth, mergeActivity, watchStats } from "../src/lib/watchActivity.js";
 
 // A moment given on the viewer's own clock, so the tests hold in every time zone.
 const localInstant = (year, month, day, hour = 12) => new Date(year, month - 1, day, hour).toISOString();
@@ -106,5 +106,25 @@ describe("watchStats", () => {
 
   it("refuses a date it cannot read", () => {
     assert.throws(() => watchStats([], "8.12.2026"), RangeError);
+  });
+});
+
+// Contract: countByMonth(days, today) counts "YYYY-MM-DD" days in each of the twelve
+// calendar months ending with today's. Older days are left out, empty months stay.
+describe("countByMonth", () => {
+  it("drops a day from before the twelve months", () => {
+    const months = countByMonth(["2025-12-31", "2026-01-01"], "2026-12-08");
+
+    assert.equal(months.reduce((sum, m) => sum + m.count, 0), 1);
+  });
+
+  it("keeps the months with nothing in them", () => {
+    const months = countByMonth(["2026-12-01", "2026-12-02"], "2026-12-08");
+
+    assert.deepEqual(months.map((m) => m.count), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
+  });
+
+  it("refuses a date it cannot read", () => {
+    assert.throws(() => countByMonth([], "today"), RangeError);
   });
 });

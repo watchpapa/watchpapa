@@ -37,18 +37,25 @@ export function activityLabel({ value, watchCount }) {
   return value == null ? watched : `${watched} and rated`;
 }
 
-function monthsEndingWith(year, month) {
+function readToday(today) {
+  const match = ISO_DAY.exec(today);
+  if (!match) throw new RangeError(`today must be YYYY-MM-DD, got ${today}`);
+  const [, year, month] = match;
+  return { year, month };
+}
+
+// How many of `days` fall in each of the twelve calendar months ending with today's.
+export function countByMonth(days, today) {
+  const { year, month } = readToday(today);
   return Array.from({ length: MONTHS_SHOWN }, (_, i) => {
-    const first = new Date(year, month - MONTHS_SHOWN + i, 1);
-    return localDay(first).slice(0, 7);
+    const prefix = localDay(new Date(Number(year), Number(month) - MONTHS_SHOWN + i, 1)).slice(0, 7);
+    return { month: prefix, count: days.filter((day) => day.startsWith(prefix)).length };
   });
 }
 
 // `today` is "YYYY-MM-DD" on the viewer's calendar.
 export function watchStats(watches, today) {
-  const match = ISO_DAY.exec(today);
-  if (!match) throw new RangeError(`today must be YYYY-MM-DD, got ${today}`);
-  const [, year, month] = match;
+  const { year, month } = readToday(today);
 
   const titles = new Set(watches.map((row) => `${row.media_type}:${row.tmdb_id}`));
   const countOf = (mediaType) => [...titles].filter((title) => title.startsWith(`${mediaType}:`)).length;
@@ -61,6 +68,6 @@ export function watchStats(watches, today) {
     rewatchCount: watches.length - titles.size,
     thisMonth: countIn(`${year}-${month}`),
     thisYear: countIn(`${year}-`),
-    byMonth: monthsEndingWith(Number(year), Number(month)).map((m) => ({ month: m, count: countIn(m) })),
+    byMonth: countByMonth(watches.map((row) => row.watched_at), today),
   };
 }
