@@ -112,7 +112,7 @@ watchpapa Team
 
 1. **Verify request:** Confirm from the registered email address (the user can also self-serve in Settings)
 2. **Delete:** If the user has not already, have them use Settings → Account → Delete account. For an account that cannot sign in, an admin runs the same steps manually, including removing the photos from the `avatars` bucket in the dashboard.
-3. **Wait for the purge:** it runs daily and erases the account 29 days after it was closed. Until migration 050 is applied, delete the rows by hand: the user's `audit_events`, then the `auth.users` row (everything else cascades).
+3. **Wait for the purge:** it runs daily and erases the account 29 days after it was closed.
 4. **Backups:** the user's data remains in the encrypted nightly backups (Cloudflare R2) until they expire after 30 days. Backups are never restored selectively; if one is ever restored, re-apply all erasures received since.
 5. **Confirm:** Email "Your data has been permanently removed" only after the account is gone
 6. **Record:** Log deletion date

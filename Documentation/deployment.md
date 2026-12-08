@@ -24,7 +24,7 @@
 | Frontend | Cloudflare Pages git build: Root directory `Frontend/`, build `npm run build`, output `dist` | push to `production` |
 | Worker | Cloudflare Workers Builds: root `worker/`, `npx wrangler deploy` | push to `production` |
 | Worker (fallback) | `.github/workflows/deploy-worker.yml` (`npm ci && npm test && wrangler deploy`) | manual `workflow_dispatch` only |
-| Database schema | Apply the next-numbered file from `Backend/src/db/migrations/` with the Supabase MCP `apply_migration` (or the SQL editor). Migrations are one-way — never edit an applied file. **Apply 050 before deploying the pages that describe it**; its daily job permanently erases accounts closed more than 29 days ago | manual |
+| Database schema | Apply the next-numbered file from `Backend/src/db/migrations/` with the Supabase MCP `apply_migration` (or the SQL editor). Migrations are one-way — never edit an applied file. The daily job of 050 permanently erases accounts closed more than 29 days ago | manual |
 
 Do **not** add a `wrangler.toml` to `Frontend/`. With `pages_build_output_dir` set, Pages treats it as the authoritative project config and stops injecting the dashboard's Production environment variables into the build (this broke production on 2026-10-13). `Frontend/functions/_middleware.js` is picked up automatically without one.
 

@@ -32,10 +32,10 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] Dates on title, season, episode and person pages can show one day early west of UTC: a date-only value is read as UTC midnight.
 - [ ] Stop admins from granting an upgrade to their own account.
 - [ ] "Where to watch" starts on the first country in the list (Andorra) for visitors with no region set. Pick a better default.
-- [ ] Apply migration 050 to the live database (before pushing the new privacy text). Its first run erases the accounts already closed. A few days later, check `cron.job_run_details`.
-- [ ] After 050: remove the photos nobody uses from the `avatars` bucket (Supabase dashboard, Storage).
+- [ ] After 2026-12-09 02:30 UTC, check that the first account purge ran (`cron.job_run_details`), then mark it fixed in security.md.
+- [ ] Remove the photos nobody uses from the `avatars` bucket (Supabase dashboard, Storage).
 - [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
-- [ ] After the push: publish the v2.1 post from [releases.md](releases.md) on /updates. It announces the privacy policy change.
+- [ ] After the push: publish the v3.0 post from [releases.md](releases.md) on /updates. It announces the privacy policy change.
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
 - [ ] With a country set, "Coming soon" movies include old films that return to cinemas and shows their first release date (for example 1977). Show the coming date or leave them out. Found 2026-12-08, also on the live site.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.

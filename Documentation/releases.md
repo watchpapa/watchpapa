@@ -209,7 +209,7 @@ New passwords are checked against known breaches (Have I Been Pwned, k-anonymity
 
 ---
 
-## v2.1
+## v3.0
 
 ### A new look, watch streaks and your activity (December 2026)
 

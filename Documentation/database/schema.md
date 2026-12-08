@@ -2,8 +2,6 @@
 
 > Generated from the live database (`pg_class`, `pg_policies`, `pg_proc`) on 2026-10-13 and cross-checked against `Backend/src/db/migrations/` (001–048). It replaces the earlier `supabase_public_model.md`, `database_info.md`, `available_public_indexes.md` and the Express-era query audit, which described the TMDB content mirror that no longer exists.
 >
-> **Pending: migration 049 is written and tested but NOT applied to the live database yet.** This document describes the live database, so 049 is listed in its own section below instead of being merged into the tables; merge it when it is applied.
->
 > Narrative context, conventions and the per-migration history are in [../../CONTEXT.md](../../CONTEXT.md) ("Database Schema Summary", "Migration History"). To refresh this file, re-run the queries listed at the bottom.
 
 ## Principles
@@ -31,9 +29,9 @@
 | `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at` |
 | `user_banner_dismissals` | Banners a user has dismissed | `profile_id`, `banner_key`, `dismissed_at` |
 
-## Pending: migration 050 (`purge_deleted_accounts`, not applied yet)
+## Migration 050 (`purge_deleted_accounts`, applied 2026-12-08)
 
-| Object | What changes |
+| Object | What it is |
 |---|---|
 | `purge_deleted_accounts() → integer` | Erases accounts closed more than 29 days ago and their log entries. `SECURITY DEFINER`; `EXECUTE` revoked from `PUBLIC`, `anon`, `authenticated`, `service_role` |
 | Job `purge-deleted-accounts` | Daily 02:30 UTC, calls the function |
@@ -117,8 +115,8 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 ## Other database objects
 
 - **Extensions:** `pg_trgm`, `unaccent` (installed in `public`, included in backups), `pg_cron`.
-- **Scheduled job:** `audit-events-90d-cleanup` — daily 02:00 UTC, deletes `audit_events` older than 90 days. It is the only `pg_cron` job.
-- **Storage:** public `avatars` bucket (5 MB, jpeg/png/webp); insert/update restricted to the owner's `${uid}/` folder and Pro+ via `get_effective_tier`.
+- **Scheduled jobs (`pg_cron`):** `audit-events-90d-cleanup` (daily 02:00 UTC, deletes `audit_events` older than 90 days) and `purge-deleted-accounts` (daily 02:30 UTC, see migration 050).
+- **Storage:** public `avatars` bucket (5 MB, jpeg/png/webp); insert/update restricted to the owner's `${uid}/` folder and Pro+ via `get_effective_tier`; read and delete restricted to the owner's folder.
 - **Not in the migrations folder:** `profile` and `handle_new_user` were first created in the dashboard; `Backend/src/db/migrations/reference/delete_account.sql` is a reference copy of `delete_account()`.
 
 ## Refreshing this document
