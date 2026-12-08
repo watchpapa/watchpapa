@@ -67,6 +67,13 @@ export const AUDIT_ACTIONS = [
   fromDb("user_blocked", "social", "User blocked"),
   fromDb("user_unblocked", "social", "User unblocked"),
   fromDb("notifications_cleared", "social", "Notifications cleared"),
+  fromDb("title_muted", "social", "Title muted in notifications"),
+  fromDb("title_unmuted", "social", "Title unmuted in notifications"),
+  fromDb(
+    "notification_settings_changed",
+    "social",
+    "Notification settings changed",
+  ),
   fromDb("ea_banner_dismissed", "social", "Early-adopter banner dismissed"),
   // Ratings & watch log
   fromDb("rating_set", "ratings", "Rating set"),

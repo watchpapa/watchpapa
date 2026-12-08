@@ -20,6 +20,7 @@ import { announcements } from "./routes/announcements.js";
 import { importRoutes } from "./routes/import.js";
 import { admin } from "./routes/admin/index.js";
 import { runImportTick } from "./cron.js";
+import { NOTIFY_CRON, runNotifyTick } from "./notify/tick.js";
 import { runMonitors, shouldRunMonitors } from "./monitors.js";
 import { BAD_GATEWAY, INTERNAL_SERVER_ERROR, NOT_FOUND } from "./httpStatus.js";
 
@@ -89,8 +90,12 @@ app.onError((err, c) => {
 export default {
   fetch: app.fetch,
   // Advances background import jobs (worker/src/cron.js), several chunks per
-  // job per tick.
+  // job per tick. The notification job has a trigger of its own (notify/tick.js).
   scheduled: (event, env, ctx) => {
+    if (event.cron === NOTIFY_CRON) {
+      ctx.waitUntil(runNotifyTick(env, event.scheduledTime));
+      return;
+    }
     ctx.waitUntil(runImportTick(env));
     // Discord alert monitors, every 10th minute (src/monitors.js).
     if (shouldRunMonitors(event.scheduledTime)) {

@@ -26,7 +26,7 @@
 	// Advances background import jobs (worker/src/cron.js), several chunks per
 	// job per tick. 1 minute is the minimum interval on the Free plan.
 	"triggers": {
-		"crons": ["* * * * *"]
+		"crons": ["* * * * *", "*/2 * * * *"]
 	},
 	// `wrangler hyperdrive create watchpapa-supabase --caching-disabled \
 	//    --connection-string="<supabase session pooler URL>?sslmode=require"`
