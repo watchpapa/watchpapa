@@ -21,7 +21,7 @@ The site is for anyone who follows several shows or films at once and wants one 
 - **A releases calendar** with the upcoming episodes and premieres of the titles that you follow.
 - **Notifications** under the bell about new episodes, movie releases and, on Pro and above, titles arriving on your streaming services, worded to where you are in each show.
 - **A page for every title**, where you rate it, log a watch, save it to a watchlist and see where to stream it.
-- **Progress through a show**, counted from the episodes and seasons that you log, and **Continue watching** on the home page with the next episode of each show you started. A **New episodes** page lists the shows you had finished that have more out.
+- **Progress through a show**, counted from the episodes and seasons that you log, and **Continue watching** on the home page with the next episode of each show you started. A **Continue watching** page lists all of them with your progress and logs a whole binge at once, and a **New episodes** page lists the shows you had finished that have more out.
 - **Discovery** through search, daily trending titles, personal recommendations, the 100 best rated movies and shows, collections and filmographies.
 - **A library and a profile** with several named watchlists, five favorites and a public profile.
 - **Observing other people** to see their ratings, and privacy controls over your own.

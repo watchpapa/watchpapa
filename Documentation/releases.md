@@ -292,4 +292,6 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - **Watched** logs that episode and moves on to the next, without opening the show.
 - Given up on one? **Stopped watching** takes it off the list and stops its notifications, until you log an episode of it again.
 - Seen everything and then more came out? The button of the show now reads **Watched** with the number of new episodes, and the **New episodes** page lists every such show.
+- The **Continue watching** page lists every show you are part way through with your progress.
+- Watched a pile in one go? **Watched up to…** logs everything up to that episode on the day you watched it.
 

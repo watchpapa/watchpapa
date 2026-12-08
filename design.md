@@ -50,7 +50,9 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Nothing to show yet:** offer something to open (popular titles, well-known franchises) rather
   than a lone icon in an empty page.
 - **Continue watching:** a sideways strip like the poster rows, but of episode stills: under each the
-  show and episode, a thin progress bar, and the one button that logs it.
+  show and episode, a thin progress bar, and the one button that logs it. Its list pages are one column
+  of ruled rows: the still, the same facts with the progress spelt out, then **Watched** and **Watched up to…**.
+  **Stopped watching** always asks before it does anything.
 - **Adult posters:** every view that shows a poster follows the blur setting (`MediaCard`,
   `PosterThumb`).
 - **Browse page** (Movies, Shows): title and genre index over a 2px rule, then the home lead for

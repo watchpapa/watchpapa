@@ -323,14 +323,21 @@ function HelpPage({ session }) {
         <h3>I’m already seasons into a show. Do I log every episode?</h3>
         <p>
           No. On the show page choose <strong>Mark where you are up to</strong> and pick the last
-          episode you watched. Everything up to and including it is marked, without dates, so it
-          doesn’t touch your streak. <strong>Undo</strong> takes it back while the window is open.
+          episode you watched. Everything up to and including it is marked, without dates unless you
+          choose a day, so it doesn’t touch your streak. <strong>Undo</strong> takes it back while
+          the window is open.
+        </p>
+        <h3>How do I log a binge?</h3>
+        <p>
+          Open <strong>Continue watching</strong> from the menu, choose{" "}
+          <strong>Watched up to…</strong> on the show and pick the last episode you watched.
+          Everything up to it is logged on today or the day you choose.
         </p>
         <h3>What is “Continue watching”?</h3>
         <p>
           On the home page, up to ten shows you have started, each with the next episode.{" "}
           <strong>Watched</strong> logs it and moves on to the following one.{" "}
-          <strong>Stopped watching</strong> takes a show off the list and silences its
+          <strong>Stopped watching</strong> asks first, then takes a show off the list and silences its
           notifications until you log an episode of it again.
         </p>
         <h3>Do I have to mark things manually?</h3>

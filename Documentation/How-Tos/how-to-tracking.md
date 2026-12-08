@@ -22,6 +22,9 @@ This page is part of the [how-to guides](../how-to.md).
 - [Removing a watch](#removing-a-watch)
 - [Marking where you are up to in a show](#marking-where-you-are-up-to-in-a-show)
 - [Seeing how far through a show you are](#seeing-how-far-through-a-show-you-are)
+- [Continuing a show](#continuing-a-show)
+- [Logging a binge](#logging-a-binge)
+- [Finding shows with new episodes](#finding-shows-with-new-episodes)
 - [Looking back at your activity](#looking-back-at-your-activity)
 - [Getting notified](#getting-notified)
 - [Creating and using watchlists](#creating-and-using-watchlists)
@@ -199,7 +202,8 @@ Use this for a show that you are already well into, so that you do not log each 
 
 1. On the show page, select **Mark where you are up to**.
 2. Choose the **Season** and the **Last episode watched**.
-3. Select **Mark as watched**. The earlier seasons are logged whole and the episodes up to the one you chose are logged one by one, all without dates.
+3. Leave **I don't remember when** selected, or clear it and choose the day under **Watched on**.
+4. Select **Mark as watched**. The earlier seasons are logged whole and the episodes up to the one you chose are logged one by one.
 
 > [!NOTE]
 > <sub>Select **Undo** before you close the window to take it back. Later, remove single entries from the season or episode page. What you had already logged is left as it was.</sub>
@@ -216,14 +220,24 @@ Use this for a show that you are already well into, so that you do not log each 
 
 1. Sign in and open the home page. **Continue watching** shows up to 10 shows you have started that have more episodes out, the one you watched most recently first. Swipe the row, or use the arrows on a computer.
 2. Choose **Watched** when you have seen the episode shown. The card moves on to the next one. **Undo** takes it back.
-3. To give up on a show, choose **Stopped watching**. It leaves the list and its notifications stop. Logging any episode of it brings it back.
+3. To give up on a show, choose **Stopped watching** and confirm. It leaves the list and its notifications stop. Logging any episode of it brings it back.
 
 > [!NOTE]
 > <sub>The next episode is the one after the furthest you have seen, so episodes you skipped are not offered. The row looks at your 20 most recent shows. To move or hide it, go to **Settings** and then **Home page**.</sub>
 
+### Logging a binge
+
+1. Open the menu and select **Continue watching**, or select **All shows** above that row on the home page. The page lists every show you are part way through, with how many of its episodes you have watched.
+2. On the show, select **Watched up to…**.
+3. Choose the **Season** and the **Last episode watched**. **Watched on** starts at today.
+4. Select **Mark as watched**.
+
+> [!NOTE]
+> <sub>Everything up to that episode that you had not logged is marked with that day, so it counts towards your activity and streak. Select **Undo** before you close the window to take it back. The **New episodes** page has the same button.</sub>
+
 ### Finding shows with new episodes
 
-1. Open the menu and select **New episodes**, or select **All new episodes** above **Continue watching** on the home page.
+1. Open the menu and select **New episodes**, or select **New episodes** above **Continue watching** on the home page.
 2. Each show lists how many episodes are new, with the next one. **Watched** and **Stopped watching** work as on the home page.
 
 > [!NOTE]
