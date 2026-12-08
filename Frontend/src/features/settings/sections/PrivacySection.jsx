@@ -48,9 +48,9 @@ function PrivacySection({ uid, profile, setProfile, blocked, setBlocked }) {
         {blocked.length === 0 ? (
           <span className="text-sm text-text-faint">No blocked users</span>
         ) : (
-          <ul className="w-full divide-y divide-border/40 rounded-xl border border-border/50">
+          <ul className="w-full divide-y divide-border border-t border-border">
             {blocked.map((b) => (
-              <li key={b.blocked_id} className="flex items-center justify-between gap-3 px-3 py-2">
+              <li key={b.blocked_id} className="flex items-center justify-between gap-3 py-2">
                 <span className="text-sm text-text">{b.blocked?.username ?? "Unknown"}</span>
                 <Button variant="outline" size="xs" onClick={() => handleUnblock(b.blocked_id)}>Unblock</Button>
               </li>

@@ -30,8 +30,8 @@ const SECTIONS = [
   { id: "account", label: "Account", danger: true },
 ];
 
-// Settings: a sticky section nav (chips on phones, side rail on desktop) and
-// one card per section. Each section owns its own state and writes.
+// Settings: a section nav (tabs on phones, a sticky side list on desktop) and
+// the sections, each on its own rule. Each section owns its own state and writes.
 function SettingsPage({ session }) {
   const { uid, profile, setProfile, blocked, setBlocked, expiresAt, loading, reload } = useSettingsData(session);
   const me = useCurrentUser();
@@ -43,21 +43,20 @@ function SettingsPage({ session }) {
     setPrefsBusy(false);
   };
 
-  const breadcrumbs = [{ label: "Settings", to: "/settings" }];
-
   return (
-    <AppLayout session={session} breadcrumbs={breadcrumbs}>
+    <AppLayout session={session}>
       <PageHead title="Settings" path="/settings" noindex />
       <PageContainer width="standard">
-        <PageHeader title="Settings" subtitle="Your profile, content preferences, privacy and plan." />
-        <div className="flex flex-col gap-5 lg:flex-row lg:gap-8">
+        <PageHeader title="Settings" subtitle="Your profile, content preferences, privacy and plan." size="lg" ruled />
+        <div className="flex flex-col gap-6 lg:flex-row lg:gap-10">
           <div className="lg:w-48 lg:shrink-0">
             <SettingsNav sections={SECTIONS} />
           </div>
-          <div className="min-w-0 flex-1 space-y-5">
+          {/* The title already sits on a rule, so the first section needs none. */}
+          <div className="min-w-0 flex-1 space-y-10 [&>section:first-child]:border-t-0 [&>section:first-child]:pt-0">
             {loading ? (
               <>
-                {[40, 56, 40, 48, 56, 40, 64, 32, 40].map((h, i) => <Skeleton key={i} className="rounded-2xl" style={{ height: `${h * 4}px` }} />)}
+                {[40, 56, 40, 48, 56, 40, 64, 32, 40].map((h, i) => <Skeleton key={i} style={{ height: `${h * 4}px` }} />)}
               </>
             ) : (
               <>

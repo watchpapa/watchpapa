@@ -60,7 +60,7 @@ function PlanSection({ profile, tier, isEarlyAdopter, expiresAt, onClaimed }) {
         </div>
       </SettingsRow>
 
-      <SettingsRow label="Invite friends" hint="Share your code or link — you both get rewarded." stack>
+      <SettingsRow label="Invite friends" hint="Share your code or link and you both get rewarded." stack>
         {profile?.referral_code ? (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex h-10 items-center rounded-xl border border-border-strong bg-surface-3 px-3 font-mono text-sm font-semibold tracking-wider text-white">{profile.referral_code}</div>

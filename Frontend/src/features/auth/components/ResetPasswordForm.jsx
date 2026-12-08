@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Button from "../../../components/ui/Button.jsx";
 import ErrorNote from "../../../components/ui/ErrorNote.jsx";
-import { LockIcon } from "../../../components/icons/index.jsx";
 import { supabase } from "../../../lib/supabase.js";
 import { validatePassword } from "../../../lib/validate.js";
 import { useAuth } from "../hooks/useAuth.js";
@@ -55,13 +54,10 @@ function ResetPasswordForm() {
   if (hasRecoverySession === false) {
     return (
       <AuthCard title="Reset link needed" subtitle="Open this page from the password-reset email, or request a new code.">
-        <div className="flex flex-col items-center py-2 text-center">
-          <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-border/60 bg-surface-2 text-text-dim">
-            <LockIcon size={22} />
-          </span>
-          <Button to="/forgot-password" size="lg" full>Request a new reset code</Button>
-          <Link to="/login" className="mt-4 text-sm font-semibold text-text-link underline underline-offset-2 hover:text-white">Back to sign in</Link>
-        </div>
+        <Button to="/forgot-password" size="lg" full>Request a new reset code</Button>
+        <p className="mt-4">
+          <Link to="/login" className="text-sm font-semibold text-text-link underline underline-offset-2 hover:text-white">Back to sign in</Link>
+        </p>
       </AuthCard>
     );
   }

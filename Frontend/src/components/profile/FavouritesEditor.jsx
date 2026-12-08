@@ -1,6 +1,33 @@
 import { useState } from "react";
-import { tmdbImg } from "../../lib/tmdbImage.js";
 import MediaSearchModal from "../ui/MediaSearchModal.jsx";
+import PosterThumb from "../home/PosterThumb.jsx";
+import { PlusIcon, XIcon } from "../icons/index.jsx";
+
+function Slot({ fav, onPick, onRemove }) {
+  const item = fav?.movie ?? fav?.show;
+  const title = fav?.movie ? fav.movie.title : fav?.show?.name;
+
+  if (!fav) {
+    return (
+      <button type="button" onClick={onPick} aria-label="Add a favourite" className="flex aspect-[2/3] w-full flex-col items-center justify-center gap-1 rounded-sm border border-border text-text-muted transition-colors hover:border-border-hover hover:text-white">
+        <PlusIcon size={18} />
+        <span className="hidden px-2 text-xs font-semibold sm:block">Add a favourite</span>
+      </button>
+    );
+  }
+
+  return (
+    <div className="relative min-w-0">
+      <button type="button" onClick={onPick} aria-label={`Change ${title}`} title={`Change ${title}`} className="group block w-full text-left">
+        <PosterThumb posterPath={item?.poster_path} nsfw={item?.nsfw} size="w342" className="aspect-[2/3] w-full" fallback={<span className="p-2 text-center text-xs">{title}</span>} />
+        <span className="mt-1.5 hidden truncate text-sm font-semibold text-white underline-offset-4 group-hover:underline sm:block">{title}</span>
+      </button>
+      <button type="button" onClick={onRemove} aria-label={`Remove ${title}`} title="Remove" className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-sm bg-bg/90 text-text-muted transition-colors hover:text-white sm:h-8 sm:w-8">
+        <XIcon size={14} />
+      </button>
+    </div>
+  );
+}
 
 // 5-slot favourites editor used on /profile/edit.
 // favourites + setFavourite come from useEditProfile.
@@ -12,62 +39,15 @@ export function FavouritesEditor({ favourites, setFavourite }) {
     setPickingSlot(null);
   };
 
-  const slots = [1, 2, 3, 4, 5].map((pos) =>
-    favourites.find((f) => f.position === pos) ?? null
-  );
-
   return (
     <>
       {pickingSlot !== null && (
         <MediaSearchModal onSelect={handleSelect} onClose={() => setPickingSlot(null)} />
       )}
-      <div>
-        <p className="mb-1 text-xs font-semibold first-letter:capitalize text-text-muted">5 Favourites</p>
-        <p className="mb-3 text-xs text-text-faint">Mixed movies and shows. Click a slot to change it.</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {slots.map((fav, i) => {
-            const pos = i + 1;
-            const item = fav?.movie ?? fav?.show;
-            const title = fav?.movie ? fav.movie.title : fav?.show?.name;
-            const poster = item?.poster_path;
-
-            return (
-              <div key={pos} className="relative">
-                <button
-                  onClick={() => setPickingSlot(pos)}
-                  className="group relative block aspect-[2/3] w-full overflow-hidden rounded-xl border border-dashed border-border bg-bg transition hover:border-border-hover"
-                >
-                  {poster ? (
-                    <img src={tmdbImg(poster, "w185")} alt={title} className="h-full w-full object-cover" loading="lazy" />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center">
-                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-border-hover)" strokeWidth="1.5">
-                        <path d="M12 5v14M5 12h14" />
-                      </svg>
-                    </div>
-                  )}
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition group-hover:opacity-100">
-                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.5">
-                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                    </svg>
-                  </div>
-                </button>
-                {fav && (
-                  <button
-                    onClick={() => setFavourite(pos, null)}
-                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-surface-4 text-text-muted transition hover:bg-surface-4 hover:text-white"
-                    title="Remove"
-                  >
-                    <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M18 6L6 18M6 6l12 12" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
+      <div className="grid grid-cols-5 gap-2 sm:gap-4">
+        {[1, 2, 3, 4, 5].map((pos) => (
+          <Slot key={pos} fav={favourites.find((f) => f.position === pos) ?? null} onPick={() => setPickingSlot(pos)} onRemove={() => setFavourite(pos, null)} />
+        ))}
       </div>
     </>
   );

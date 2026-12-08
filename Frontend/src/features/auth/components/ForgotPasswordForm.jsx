@@ -86,10 +86,10 @@ function ForgotPasswordForm() {
 
   return (
     <AuthCard onSubmit={onVerify} title="Check your inbox" subtitle="If an account exists for that email, a reset code and link are on their way." footer={footer}>
-      <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-surface-2/60 px-3.5 py-3">
-        <MailIcon size={18} className="shrink-0 text-accent" />
+      <div className="flex items-center gap-3 border-b border-border pb-4">
+        <MailIcon size={18} className="shrink-0 text-text-muted" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold first-letter:capitalize text-text-faint">Sent to</p>
+          <p className="text-xs text-text-faint">Sent to</p>
           <p className="truncate text-sm font-semibold text-white">{email.trim()}</p>
         </div>
         <Button type="button" variant="ghost" size="xs" onClick={() => { setSent(false); setCode(""); setSubmitError(null); }}>Change</Button>

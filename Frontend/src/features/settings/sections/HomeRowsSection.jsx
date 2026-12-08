@@ -25,12 +25,12 @@ function HomeRowsEditor({ order, hidden, onChange, disabled }) {
   }
 
   return (
-    <ul className="flex w-full flex-col gap-1.5">
+    <ol className="w-full divide-y divide-border border-t border-border">
       {list.map((key, i) => {
         const isHidden = hidden.includes(key);
         return (
-          <li key={key} className={cn("flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 transition", isHidden ? "border-border/30 opacity-60" : "border-border/50")}>
-            <span className="min-w-0 truncate text-sm text-text">{HOME_ROW_LABELS[key]}</span>
+          <li key={key} className="flex items-center justify-between gap-2 py-1.5">
+            <span className={cn("min-w-0 truncate text-sm font-semibold", isHidden ? "text-text-faint" : "text-white")}>{HOME_ROW_LABELS[key]}</span>
             <div className="flex shrink-0 items-center gap-0.5">
               <IconButton label={`Move ${HOME_ROW_LABELS[key]} up`} size="sm" onClick={() => move(i, -1)} disabled={disabled || i === 0}>
                 <ChevronUpIcon size={16} />
@@ -38,14 +38,14 @@ function HomeRowsEditor({ order, hidden, onChange, disabled }) {
               <IconButton label={`Move ${HOME_ROW_LABELS[key]} down`} size="sm" onClick={() => move(i, 1)} disabled={disabled || i === list.length - 1}>
                 <ChevronDownIcon size={16} />
               </IconButton>
-              <Button variant={isHidden ? "outline" : "success"} size="xs" icon={isHidden ? EyeOffIcon : EyeIcon} onClick={() => toggleHidden(key)} disabled={disabled} className="ml-1 w-[5.25rem]">
+              <Button variant={isHidden ? "ghost" : "outline"} size="xs" icon={isHidden ? EyeOffIcon : EyeIcon} onClick={() => toggleHidden(key)} disabled={disabled} className="ml-1 w-[5.25rem]">
                 {isHidden ? "Hidden" : "Shown"}
               </Button>
             </div>
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }
 

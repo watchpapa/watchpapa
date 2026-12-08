@@ -143,7 +143,7 @@ function RegisterForm() {
 
   if (step === 1) {
     return (
-      <AuthCard onSubmit={goNext} width="md" title="Create your account" subtitle="Track releases, rate what you watch, share your taste." footer={footer}>
+      <AuthCard onSubmit={goNext} title="Create your account" subtitle="Track releases, rate what you watch, share your taste." footer={footer}>
         <StepIndicator steps={STEPS} current={1} />
         <div className="space-y-4">
           <FormField label="Email" htmlFor="reg-email" error={errors.email} required>
@@ -189,7 +189,7 @@ function RegisterForm() {
   }
 
   return (
-    <AuthCard onSubmit={onSubmit} width="md" title="About you" subtitle="Pick a username and tell us your date of birth." footer={footer}>
+    <AuthCard onSubmit={onSubmit} title="About you" subtitle="Pick a username and tell us your date of birth." footer={footer}>
       <StepIndicator steps={STEPS} current={2} />
       <ProfileDetailsFields values={values} errors={errors} onChange={set} disabled={isSubmitting} idPrefix="reg" />
 

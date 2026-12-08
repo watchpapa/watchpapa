@@ -16,19 +16,19 @@ import { cn } from "../../../lib/cn.js";
 function RegionChips({ regions, catalog, onChange, disabled }) {
   const available = catalog.filter((r) => !regions.includes(r.code));
   return (
-    <div className="flex w-full flex-col gap-2 sm:items-end">
-      <div className="flex flex-wrap gap-1.5 sm:justify-end">
+    <div className="flex w-full flex-col items-start gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {regions.length === 0 && <span className="text-xs text-text-faint">None selected</span>}
         {regions.map((code) => {
           const r = catalog.find((c) => c.code === code);
           return (
-            <span key={code} className="flex h-9 items-center gap-1 rounded-full border border-border-strong bg-surface-3 pl-3 pr-1 text-xs text-text">
+            <span key={code} className="flex h-9 items-center gap-1 rounded-md border border-border-strong pl-3 pr-1 text-xs font-semibold text-white">
               {r?.name ?? code}
               <button
                 type="button"
                 onClick={() => onChange(regions.filter((c) => c !== code))}
                 disabled={disabled}
-                className="flex h-7 w-7 items-center justify-center rounded-full text-text-dim transition hover:bg-surface-2 hover:text-white"
+                className="flex h-7 w-7 items-center justify-center rounded-sm text-text-dim transition hover:bg-surface-2 hover:text-white"
                 aria-label={`Remove ${r?.name ?? code}`}
               >
                 <XIcon size={13} />
@@ -71,7 +71,7 @@ function ProviderGrid({ providers, selectedIds, onToggle, disabled }) {
               aria-pressed={selected}
               className={cn(
                 "flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-xl border p-2 transition disabled:opacity-50",
-                selected ? "border-brand bg-surface-3 ring-2 ring-brand/60" : "border-border/50 bg-surface hover:border-border-strong",
+                selected ? "border-ink bg-surface-3 ring-1 ring-ink" : "border-border hover:border-border-strong",
               )}
             >
               <div className="h-10 w-10 overflow-hidden rounded-lg">
@@ -87,9 +87,12 @@ function ProviderGrid({ providers, selectedIds, onToggle, disabled }) {
         })}
         {visible.length === 0 && <p className="col-span-full py-4 text-center text-xs text-text-faint">No matching services.</p>}
       </div>
-      <p className="mt-2 text-[11px] text-text-faint">
-        {selectedIds.length} selected · Streaming availability data by{" "}
-        <a href={JUSTWATCH_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">JustWatch</a>
+      <p className="mt-2 flex flex-wrap justify-between gap-x-4 text-xs text-text-faint">
+        <span>{selectedIds.length} selected</span>
+        <span>
+          Streaming availability data by{" "}
+          <a href={JUSTWATCH_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">JustWatch</a>
+        </span>
       </p>
     </div>
   );

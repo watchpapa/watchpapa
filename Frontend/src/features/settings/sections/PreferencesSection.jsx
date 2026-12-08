@@ -46,7 +46,7 @@ function PreferencesSection({ uid, profile, setProfile, prefs, updatePref, prefs
         <Switch id="pref-marketing" checked={profile?.email_marketing_opt_in ?? false} onChange={handleMarketingOptIn} disabled={marketingBusy} label="Product updates & announcements" />
       </SettingsRow>
       {isProTier(tier) && (
-        <SettingsRow label="Phone bottom bar — middle button" hint="Which shortcut sits between Browse and Radar on your phone's bottom bar." htmlFor="pref-bottom-tab">
+        <SettingsRow label="Middle button on the phone bar" hint="Which shortcut sits between Browse and Radar on your phone's bottom bar." htmlFor="pref-bottom-tab">
           <Select
             id="pref-bottom-tab"
             value={prefs.bottomTabMiddle}

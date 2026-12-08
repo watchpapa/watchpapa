@@ -102,8 +102,8 @@ function ProfileSection({ session, uid, profile, setProfile }) {
         hint={
           profile?.date_of_birth
             ? profile.is_adult
-              ? "Verified 18+ — unlocks \"Show adult content\" below."
-              : "On file, but under 18 — adult content stays unavailable."
+              ? "Verified 18+. This unlocks \"Show adult content\" below."
+              : "On file, but under 18, so adult content stays unavailable."
             : "Not on file yet (older Google/GitHub sign-ins skipped it). Required to unlock \"Show adult content\"; can't be changed once saved."
         }
       >

@@ -204,7 +204,7 @@ You can change the order of the rows on your home page and hide rows that you do
 > <sub>**Show adult content** appears only if your date of birth shows that you are 18 or older. When you turn it on, two more switches appear: **Adult tab in navigation** and **Blur NSFW posters**.</sub>
 
 > [!NOTE]
-> <sub>With a Pro plan, a **Phone bottom bar — middle button** list appears. Choose **My Services** or **Search** for the button between **Browse** and **Radar** on your phone.</sub>
+> <sub>With a Pro plan, a **Middle button on the phone bar** list appears. Choose **My Services** or **Search** for the button between **Browse** and **Radar** on your phone.</sub>
 
 ### Summary
 

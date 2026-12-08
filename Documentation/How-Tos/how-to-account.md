@@ -216,7 +216,7 @@ Each task is independent. Avatar, favorites, banner and bio start on the **Edit 
 ### Opening the Edit profile page
 
 1. Select your avatar at the top right. On a phone, select the **You** tab.
-2. Select **Edit profile**. The page opens with four sections: **Avatar**, **Profile banner**, **Bio** and **Favourites**.
+2. Select **Edit profile**. The page has four sections: **Profile banner**, **Avatar**, **Bio** and **Favourites**.
 
 ### Choosing an avatar
 

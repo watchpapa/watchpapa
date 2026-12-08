@@ -1,26 +1,20 @@
 import { cn } from "../../../../lib/cn.js";
 
-// "1 Account — 2 About you" progress header for multi-step auth flows.
+// "1 Account  2 About you": the steps of a multi-step auth flow, as text on a rule.
 function StepIndicator({ steps, current }) {
   return (
-    <ol className="mb-5 flex items-center gap-2" aria-label="Progress">
+    <ol className="mb-5 flex gap-6 border-b border-border" aria-label="Progress">
       {steps.map((label, i) => {
         const n = i + 1;
-        const state = n < current ? "done" : n === current ? "current" : "todo";
+        const isCurrent = n === current;
         return (
-          <li key={label} className="flex min-w-0 flex-1 items-center gap-2" aria-current={state === "current" ? "step" : undefined}>
-            <span
-              className={cn(
-                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                state === "current" && "bg-ink text-on-ink",
-                state === "done" && "bg-emerald-600/80 text-white",
-                state === "todo" && "border border-border-strong text-text-faint",
-              )}
-            >
-              {state === "done" ? "✓" : n}
-            </span>
-            <span className={cn("truncate text-xs font-semibold", state === "current" ? "text-white" : "text-text-faint")}>{label}</span>
-            {i < steps.length - 1 && <span className="h-px min-w-4 flex-1 bg-border/60" aria-hidden />}
+          <li
+            key={label}
+            aria-current={isCurrent ? "step" : undefined}
+            className={cn("-mb-px border-b-2 pb-2 text-sm font-semibold", isCurrent ? "border-ink text-white" : "border-transparent text-text-faint")}
+          >
+            <span className="mr-1.5 tabular-nums">{n < current ? "✓" : n}</span>
+            {label}
           </li>
         );
       })}

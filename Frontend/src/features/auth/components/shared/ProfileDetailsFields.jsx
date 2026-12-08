@@ -47,7 +47,7 @@ function ProfileDetailsFields({ values, errors = {}, onChange, disabled = false,
       </FormField>
 
       {showAdultSwitch && adult && (
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-border/60 bg-surface-2/60 px-3.5 py-2.5">
+        <div className="flex items-center justify-between gap-4 border-y border-border py-2.5">
           <div>
             <p className="text-sm font-semibold text-text">Show adult content</p>
             <p className="text-xs text-text-faint">You can change this later in Settings.</p>

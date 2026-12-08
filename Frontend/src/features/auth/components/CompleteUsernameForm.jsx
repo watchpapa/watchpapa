@@ -82,7 +82,7 @@ function CompleteUsernameForm({ userId, initialUsername = "", onCompleted }) {
   };
 
   return (
-    <AuthCard onSubmit={onSubmit} width="md" title="Almost there" subtitle="Pick a username and tell us your date of birth to finish setting up.">
+    <AuthCard onSubmit={onSubmit} title="Almost there" subtitle="Pick a username and tell us your date of birth to finish setting up.">
       <ProfileDetailsFields
         values={values}
         errors={errors}

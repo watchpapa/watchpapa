@@ -43,24 +43,24 @@ function CropModal({ imageSrc, onCancel, onConfirm, saving }) {
   );
 }
 
-function OptionCard({ active, icon: Icon, title, hint, onClick, disabled, locked = false, to }) {
-  const cls = cn(
-    "flex min-h-[4.5rem] w-full items-center gap-3 rounded-xl border p-3 text-left transition disabled:opacity-50 sm:flex-col sm:items-center sm:justify-center sm:text-center",
-    active ? "border-brand bg-surface-3 ring-2 ring-brand/50" : "border-border/50 bg-surface hover:border-border-strong",
-    locked && "opacity-70",
-  );
-  const inner = (
-    <>
-      <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", active ? "bg-brand/25 text-brand-light" : "bg-surface-3 text-text-dim")}>
-        <Icon size={18} />
-      </span>
+// One way of picking an avatar, as a row: the chosen one is outlined.
+function Option({ active, icon: Icon, title, hint, onClick, disabled, to }) {
+  return (
+    <Button
+      variant="ghost"
+      to={to}
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={to ? undefined : active}
+      className={cn("h-auto w-full justify-start gap-3 whitespace-normal border px-3 py-2.5 text-left font-normal", active ? "border-ink text-white" : "border-border")}
+    >
+      <Icon size={18} />
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-white">{title}</span>
-        <span className="block text-[11px] text-text-faint">{hint}</span>
+        <span className="block text-xs text-text-faint">{hint}</span>
       </span>
-    </>
+    </Button>
   );
-  return <Button variant="ghost" size="md" to={to} onClick={onClick} disabled={disabled} className={cn(cls, "h-auto justify-start whitespace-normal p-3 font-normal sm:justify-center")} aria-pressed={active}>{inner}</Button>;
 }
 
 // Avatar section for /profile/edit. avatar/avatarSaving/setAvatarPoster/
@@ -98,13 +98,13 @@ function AvatarPicker({ username, tier, avatar, avatarSaving, setAvatarPoster, u
       <Avatar username={username} avatarType={avatar.type} avatarPosterPath={avatar.posterPath} avatarUploadPath={avatar.uploadPath} size="2xl" className="mx-auto sm:mx-0" />
 
       <div className="min-w-0 flex-1 space-y-3">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <OptionCard active={avatar.type === "default"} icon={UserIcon} title="Initials" hint="Your first letter" onClick={setAvatarDefault} disabled={avatarSaving} />
-          <OptionCard active={avatar.type === "poster"} icon={FilmIcon} title="Poster" hint="Any movie or show" onClick={() => setPickingPoster(true)} disabled={avatarSaving} />
+        <div className="space-y-2">
+          <Option active={avatar.type === "default"} icon={UserIcon} title="Initials" hint="Your first letter" onClick={setAvatarDefault} disabled={avatarSaving} />
+          <Option active={avatar.type === "poster"} icon={FilmIcon} title="Poster" hint="Any movie or show" onClick={() => setPickingPoster(true)} disabled={avatarSaving} />
           {canUpload ? (
-            <OptionCard active={avatar.type === "upload"} icon={UploadIcon} title="Photo" hint="JPEG, PNG or WebP" onClick={() => fileInputRef.current?.click()} disabled={avatarSaving} />
+            <Option active={avatar.type === "upload"} icon={UploadIcon} title="Photo" hint="JPEG, PNG or WebP" onClick={() => fileInputRef.current?.click()} disabled={avatarSaving} />
           ) : (
-            <OptionCard icon={LockIcon} title="Photo" hint="Upload your own · Pro" to="/subscription" locked />
+            <Option icon={LockIcon} title="Photo" hint="Upload your own with Pro" to="/subscription" />
           )}
         </div>
         <input ref={fileInputRef} type="file" accept={ACCEPTED_TYPES.join(",")} onChange={handleFileChange} className="hidden" />

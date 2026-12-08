@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { cn } from "../../lib/cn.js";
 
 // Section jump-links: a sticky vertical list at lg+, a horizontally
-// scrollable chip strip below. Highlights the section currently in view.
+// scrollable strip of tabs below. Highlights the section currently in view.
 function SettingsNav({ sections }) {
   const [active, setActive] = useState(sections[0]?.id);
 
@@ -22,16 +22,16 @@ function SettingsNav({ sections }) {
 
   const linkClass = (id) =>
     cn(
-      "block whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition",
-      active === id ? "bg-surface-2 text-white" : "text-text-muted hover:bg-surface-2/60 hover:text-white",
+      "block whitespace-nowrap border-b-2 py-2 text-sm font-semibold transition-colors focus-visible:-outline-offset-2 lg:border-b-0 lg:border-l-2 lg:pl-3",
+      active === id ? "border-ink text-white" : "border-transparent text-text-muted hover:text-white",
     );
 
   return (
     <nav aria-label="Settings sections" className="lg:sticky lg:top-20">
-      <ul className="scrollbar-none -mx-3 flex gap-1 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5 lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0">
+      <ul className="scrollbar-none -mx-3 flex gap-5 overflow-x-auto border-b border-border px-3 sm:-mx-5 sm:px-5 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:px-0">
         {sections.map((s) => (
           <li key={s.id} className="shrink-0">
-            <a href={`#${s.id}`} className={cn(linkClass(s.id), s.danger && "text-red-400 hover:text-red-300")} aria-current={active === s.id ? "true" : undefined}>
+            <a href={`#${s.id}`} className={cn(linkClass(s.id), s.danger && "text-red-300 hover:text-red-200")} aria-current={active === s.id ? "true" : undefined}>
               {s.label}
             </a>
           </li>

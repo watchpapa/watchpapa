@@ -1,23 +1,26 @@
 import { Link } from "react-router-dom";
 import Footer from "../components/layout/Footer.jsx";
-import PosterBackground from "../components/layout/PosterBackground.jsx";
+import PosterWall from "../components/layout/PosterWall.jsx";
 import watchpapaBanner from "../assets/branding/watchpapa-banner.svg";
 
-// Minimal shell for auth pages: poster wall, logo, one centred card.
+// Shell for auth pages: posters beside the form on wide screens, a strip of them
+// above it on narrow ones. The wall takes the height of the form column.
 function AuthLayout({ children }) {
   return (
-    <div className="flex min-h-svh flex-col text-text">
-      <PosterBackground />
-      <main className="mx-auto flex w-full flex-1 flex-col items-center px-4 pb-6 pt-6 sm:px-8 sm:pt-10 landscape-short:pt-3">
-        <Link to="/" className="mb-5 animate-auth-form-in sm:mb-8 landscape-short:mb-3" aria-label="watchpapa home">
-          <img
-            src={watchpapaBanner}
-            alt="watchpapa"
-            className="w-[200px] sm:w-[260px] lg:w-[300px] landscape-short:w-[160px]"
-          />
-        </Link>
-        <div className="flex w-full animate-auth-form-in justify-center [animation-delay:80ms]">{children}</div>
-      </main>
+    <div className="flex min-h-svh flex-col bg-bg text-text">
+      <div className="grid flex-1 content-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:content-stretch xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="relative h-28 sm:h-40 lg:h-auto landscape-short:hidden">
+          <PosterWall />
+        </div>
+        <main className="flex flex-col justify-center px-5 py-8 sm:px-10 sm:py-12 landscape-short:py-4">
+          <div className="mx-auto w-full max-w-[440px]">
+            <Link to="/" className="mb-8 inline-block sm:mb-10 landscape-short:mb-4" aria-label="watchpapa home">
+              <img src={watchpapaBanner} alt="watchpapa" className="w-[180px] sm:w-[220px]" />
+            </Link>
+            {children}
+          </div>
+        </main>
+      </div>
       <Footer />
     </div>
   );
