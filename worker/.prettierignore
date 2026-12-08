@@ -7,6 +7,7 @@ src/*.js
 !src/audit.js
 !src/auditActions.js
 !src/auth.js
+!src/cron.js
 !src/db.js
 !src/env.js
 !src/httpStatus.js
@@ -26,7 +27,11 @@ src/tmdb/*
 !src/tmdb/recommend.js
 src/lib/*
 src/import/*
+!src/import/advance.js
+!src/import/commit.js
 !src/import/filmKey.js
+!src/import/jobRepo.js
+!src/import/rows.js
 !src/import/resolve.js
 !src/lib/csv.js
 !src/lib/letterboxdUri.js
