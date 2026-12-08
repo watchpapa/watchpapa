@@ -1,16 +1,25 @@
-// Canvas-based share card for a single movie/show. Story format (9:16) only —
-// see profile/generateShareCard.js for the richer multi-format profile card,
-// whose drawing conventions (rr, drawBg, badges, dotted footer) this mirrors
-// for visual consistency between the two.
+// Canvas share card for one movie or show, story format (9:16): the poster,
+// uncropped, with the title and the sharer's rating set under its left edge.
+// Black and white like the site (design.md), so the poster is the colour.
 
-export const FORMATS = {
-  story: { width: 1080, height: 1920 },
-};
+const CARD = { width: 1080, height: 1920 };
+const MARGIN = 72;
+const MAX_POSTER_HEIGHT = 1404; // a 2:3 poster as wide as the margins allow
+const POSTER_RADIUS = 8;
+const LOGO_HEIGHT = 40;
+const BLOCK_GAP = 48;
+const ROW_GAP = 28;
+const TITLE = { weight: 900, size: 76, lineHeight: 82, maxLines: 2 };
+const FACTS = { weight: 400, size: 34, lineHeight: 44 };
+const CAPTION = { weight: 400, size: 40, lineHeight: 52, maxLines: 3 };
+const HEART_SIZE = 52;
+const HEART_GAP = 10;
+const HEART_COUNT = 5;
+const HEART_PATH = "M8 14.7C3.8 11.2 1 8.8 1 6.1 1 4 2.7 2.4 4.8 2.4c1.1 0 2.2.5 3.2 1.8C9 2.9 10.1 2.4 11.2 2.4 13.3 2.4 15 4 15 6.1c0 2.7-2.8 5.1-7 8.6z";
+const COLOR = { page: "#0a0a0a", empty: "#1c1c1c", ink: "#f5f5f5", muted: "#a3a3a3" };
+const FONT_FAMILY = "'Schibsted Grotesk', system-ui, sans-serif";
 
-const TYPE_STYLE = {
-  movie: { bg: "#241a06", border: "#5a4210", text: "#e8c04a", label: "MOVIE" },
-  show: { bg: "#04182a", border: "#123a5a", text: "#7eb8f7", label: "SHOW" },
-};
+const font = ({ weight, size }) => `${weight} ${size}px ${FONT_FAMILY}`;
 
 function loadImg(src) {
   return new Promise((resolve) => {
@@ -22,311 +31,185 @@ function loadImg(src) {
   });
 }
 
-function rr(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
-}
-
-function drawBg(ctx, w, h) {
-  const g = ctx.createLinearGradient(0, 0, w * 0.55, h);
-  g.addColorStop(0, "#0e1028");
-  g.addColorStop(0.55, "#0a0c18");
-  g.addColorStop(1, "#080918");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, w, h);
-  const orb = ctx.createRadialGradient(w * 1.05, -h * 0.1, 0, w * 1.05, -h * 0.1, w * 0.6);
-  orb.addColorStop(0, "rgba(100,80,200,0.16)");
-  orb.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = orb;
-  ctx.fillRect(0, 0, w, h);
-}
-
-// Pill badge, left-anchored at x, vertically centered on midY. Returns width
-// so callers can lay out a centered row of several badges.
-function drawBadge(ctx, text, x, midY, style, fontSize) {
-  ctx.font = `800 ${fontSize}px 'Inter','Helvetica Neue',Arial,sans-serif`;
-  const tw = ctx.measureText(text).width;
-  const hp = fontSize * 0.75, vp = fontSize * 0.42;
-  const bw = tw + hp * 2, bh = fontSize + vp * 2, by = midY - bh / 2;
-  ctx.fillStyle = style.bg;
-  rr(ctx, x, by, bw, bh, bh / 2);
-  ctx.fill();
-  ctx.strokeStyle = style.border;
-  ctx.lineWidth = 1;
-  rr(ctx, x, by, bw, bh, bh / 2);
-  ctx.stroke();
-  ctx.fillStyle = style.text;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, x + bw / 2, midY + fontSize * 0.04);
-  return bw;
-}
-
-// Lay out badges centered as a row; each entry is [text, style, fontSize].
-function drawBadgeRow(ctx, badges, centerX, midY, gap) {
-  const widths = badges.map(([text, , fs]) => {
-    ctx.font = `800 ${fs}px 'Inter','Helvetica Neue',Arial,sans-serif`;
-    const tw = ctx.measureText(text).width;
-    return tw + fs * 0.75 * 2;
-  });
-  const totalW = widths.reduce((a, b) => a + b, 0) + gap * (badges.length - 1);
-  let x = centerX - totalW / 2;
-  badges.forEach(([text, style, fs]) => {
-    const w = drawBadge(ctx, text, x, midY, style, fs);
-    x += w + gap;
-  });
-}
-
-function drawHearts(ctx, value, x, y, size, spacing) {
-  if (!value) return;
-  const heartPath = "M8 14.7C3.8 11.2 1 8.8 1 6.1 1 4 2.7 2.4 4.8 2.4c1.1 0 2.2.5 3.2 1.8C9 2.9 10.1 2.4 11.2 2.4 13.3 2.4 15 4 15 6.1c0 2.7-2.8 5.1-7 8.6z";
-  for (let i = 1; i <= 5; i++) {
-    const fill = value >= i * 2 ? "full" : value >= i * 2 - 1 ? "half" : "empty";
-    const sx = x + (i - 1) * (size + spacing);
-    ctx.save();
-    ctx.translate(sx, y);
-    ctx.scale(size / 16, size / 16);
-    if (fill === "empty") {
-      ctx.strokeStyle = "#4a4a8a";
-      ctx.lineWidth = 1.2;
-      ctx.stroke(new Path2D(heartPath));
-    } else if (fill === "full") {
-      ctx.fillStyle = "#a090ff";
-      ctx.fill(new Path2D(heartPath));
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(8, 14.7);
-      ctx.bezierCurveTo(3.8, 11.2, 1, 8.8, 1, 6.1);
-      ctx.bezierCurveTo(1, 4, 2.7, 2.4, 4.8, 2.4);
-      ctx.bezierCurveTo(5.9, 2.4, 7, 2.9, 8, 4.2);
-      ctx.lineTo(8, 14.7);
-      ctx.closePath();
-      ctx.fillStyle = "#a090ff";
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-}
-
-// Greedy word-wrap; returns as many lines as needed.
-function wrapLines(ctx, text, maxWidth) {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines = [];
-  let current = "";
-  for (const word of words) {
-    const test = current ? `${current} ${word}` : word;
-    if (current && ctx.measureText(test).width > maxWidth) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = test;
-    }
-  }
-  if (current) lines.push(current);
-  return lines;
-}
-
-// Truncate with a trailing ellipsis (never a bare mid-word cut).
+// Truncate with a trailing ellipsis.
 function ellipsize(ctx, text, maxWidth) {
   if (ctx.measureText(text).width <= maxWidth) return text;
-  let t = text;
-  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxWidth) t = t.slice(0, -1);
-  return `${t}…`;
+  let shortened = text;
+  while (shortened.length > 1 && ctx.measureText(`${shortened}…`).width > maxWidth) shortened = shortened.slice(0, -1);
+  return `${shortened}…`;
 }
 
-function drawFooter(ctx, width, height, pad, fontSize) {
-  const text = "watchpapa.tv";
-  ctx.font = `600 ${fontSize}px 'Inter','Helvetica Neue',Arial,sans-serif`;
-  ctx.fillStyle = "#2a2f5a";
-  const fy = height - pad + fontSize * 0.2;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, width / 2, fy);
-  const tw = ctx.measureText(text).width;
-  [width / 2 - tw / 2 - 14, width / 2 + tw / 2 + 14].forEach((cx) => {
-    ctx.beginPath();
-    ctx.arc(cx, fy, 3, 0, Math.PI * 2);
-    ctx.fill();
-  });
-}
-
-// Every section below the poster has a deterministic height (title is capped
-// at 2 lines, everything else is fixed), computed up front. The poster is
-// the one elastic element — it gets whatever's left — so the layout can
-// never overflow the canvas's fixed 1080x1920 regardless of title length,
-// caption length, or which detail level is picked.
-function layoutStory(ctx, d) {
-  const { width, height, title, posterImg, userRating, year, mediaType, genres, logoImg, detailLevel, username, caption } = d;
-  const pad = 64, innerW = width - pad * 2;
-  drawBg(ctx, width, height);
-
-  const logoH = 44, headerGap = 30;
-  const footerH = 60;
-  const posterGapAfter = 32;
-
-  // Caption card — measured now so its height can be reserved.
-  const captionLines = caption?.trim() ? (() => {
-    ctx.font = "italic 500 28px Inter,sans-serif";
-    return wrapLines(ctx, `"${caption.trim()}"`, innerW - 64).slice(0, 3);
-  })() : [];
-  const captionLineH = 38;
-  const captionH = captionLines.length > 0 ? captionLines.length * captionLineH + 44 + 28 : 0;
-
-  // Title — wrap now (font must match what's used to draw it below).
-  ctx.font = "800 56px Inter,sans-serif";
-  const titleLines = wrapLines(ctx, title, innerW).slice(0, 2);
-  if (titleLines.length === 2) titleLines[1] = ellipsize(ctx, titleLines[1], innerW);
-  const titleLH = 64;
-
-  const badgeRowH = 56;
-  const genreRowH = detailLevel === "rich" && genres?.length > 0 ? 54 : 0;
-  const dividerGapH = 44;
-  const ratingH = userRating != null ? 168 : 56;
-  const belowPosterH = badgeRowH + titleLines.length * titleLH + 24 + genreRowH + dividerGapH + ratingH;
-
-  let y = pad;
-
-  // Header — banner logo, centered
-  const logoW = logoImg ? logoImg.naturalWidth * (logoH / logoImg.naturalHeight) : 0;
-  if (logoImg) ctx.drawImage(logoImg, (width - logoW) / 2, y, logoW, logoH);
-  y += logoH + headerGap;
-
-  // Caption, as a quote card — a plain centered line felt like an
-  // afterthought; a bordered card matches how the rest of the share/profile
-  // cards present secondary text.
-  if (captionLines.length > 0) {
-    const cardH = captionH - 28;
-    ctx.fillStyle = "rgba(255,255,255,0.04)";
-    rr(ctx, pad, y, innerW, cardH, 20);
-    ctx.fill();
-    ctx.strokeStyle = "#1a1f3a";
-    ctx.lineWidth = 1;
-    rr(ctx, pad, y, innerW, cardH, 20);
-    ctx.stroke();
-    ctx.font = "italic 500 28px Inter,sans-serif";
-    ctx.fillStyle = "#a0a0cc";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    captionLines.forEach((line, i) => ctx.fillText(line, width / 2, y + 22 + i * captionLineH));
-    y += captionH;
+// Greedy word wrap into at most `maxLines`; whatever does not fit ends in "…".
+function fitLines(ctx, text, maxWidth, maxLines) {
+  const lines = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const last = lines[lines.length - 1];
+    if (last && ctx.measureText(`${last} ${word}`).width <= maxWidth) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
   }
+  if (lines.length > maxLines) lines.splice(maxLines - 1, lines.length, lines.slice(maxLines - 1).join(" "));
+  return lines.map((line) => ellipsize(ctx, line, maxWidth));
+}
 
-  // Poster — object-cover into a rounded frame, sized to fill exactly
-  // whatever vertical space is left once every section below it is
-  // accounted for. Capped at a natural 2:3-ish ratio so a very short
-  // title/caption combo doesn't stretch it absurdly tall.
-  const posterTop = y;
-  const posterMaxH = height - footerH - belowPosterH - posterTop - posterGapAfter;
-  const posterH = Math.max(120, Math.min(innerW * 1.5, posterMaxH));
-  const posterW = innerW;
+function factsFor({ mediaType, year, genres }) {
+  const facts = [mediaType === "show" ? "Show" : "Movie"];
+  if (year) facts.push(String(year));
+  if (genres.length) facts.push(genres.slice(0, 2).join(", "));
+  return facts.join("   ");
+}
+
+// The text is measured before anything is drawn, because the poster gets
+// whatever height is left over.
+function measureText(ctx, data, textWidth) {
+  ctx.font = font(TITLE);
+  const titleLines = fitLines(ctx, data.title, textWidth, TITLE.maxLines);
+  ctx.font = font(CAPTION);
+  const captionLines = data.caption ? fitLines(ctx, `“${data.caption}”`, textWidth, CAPTION.maxLines) : [];
+
+  let height = titleLines.length * TITLE.lineHeight + ROW_GAP / 2 + FACTS.lineHeight;
+  if (data.userRating != null) height += ROW_GAP + HEART_SIZE;
+  if (captionLines.length) height += ROW_GAP + captionLines.length * CAPTION.lineHeight;
+  return { titleLines, captionLines, height };
+}
+
+function drawPoster(ctx, image, x, y, width, height) {
   ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,0.5)";
-  ctx.shadowBlur = 44;
-  ctx.shadowOffsetY = 20;
-  ctx.fillStyle = "#0d0f20";
-  rr(ctx, pad, posterTop, posterW, posterH, 28);
-  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(x, y, width, height, POSTER_RADIUS);
+  ctx.clip();
+  ctx.fillStyle = COLOR.empty;
+  ctx.fillRect(x, y, width, height);
+  if (image) {
+    const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+    const drawnWidth = image.naturalWidth * scale;
+    const drawnHeight = image.naturalHeight * scale;
+    ctx.drawImage(image, x + (width - drawnWidth) / 2, y + (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+  }
   ctx.restore();
-  if (posterImg) {
+}
+
+// `rating` is out of 10, so one heart is two points and a half heart is one.
+function drawHearts(ctx, rating, x, y) {
+  const heart = new Path2D(HEART_PATH);
+  for (let index = 0; index < HEART_COUNT; index++) {
+    const points = rating - index * 2;
     ctx.save();
-    rr(ctx, pad, posterTop, posterW, posterH, 28);
-    ctx.clip();
-    const scale = Math.max(posterW / posterImg.naturalWidth, posterH / posterImg.naturalHeight);
-    const dw = posterImg.naturalWidth * scale, dh = posterImg.naturalHeight * scale;
-    ctx.drawImage(posterImg, pad + (posterW - dw) / 2, posterTop + (posterH - dh) / 2, dw, dh);
+    ctx.translate(x + index * (HEART_SIZE + HEART_GAP), y);
+    ctx.scale(HEART_SIZE / 16, HEART_SIZE / 16);
+    ctx.strokeStyle = points > 0 ? COLOR.ink : COLOR.muted;
+    ctx.lineWidth = 1;
+    ctx.stroke(heart);
+    if (points > 0) {
+      if (points < 2) {
+        ctx.beginPath();
+        ctx.rect(0, 0, 8, 16);
+        ctx.clip();
+      }
+      ctx.fillStyle = COLOR.ink;
+      ctx.fill(heart);
+    }
     ctx.restore();
   }
-  ctx.strokeStyle = "rgba(255,255,255,0.08)";
-  ctx.lineWidth = 2;
-  rr(ctx, pad, posterTop, posterW, posterH, 28);
-  ctx.stroke();
-  y = posterTop + posterH + posterGapAfter;
-
-  // Type + year badges, centered
-  const typeStyle = TYPE_STYLE[mediaType] ?? TYPE_STYLE.movie;
-  const badges = [[typeStyle.label, typeStyle, 20]];
-  if (detailLevel !== "minimal" && year) badges.push([String(year), { bg: "#12163a", border: "#2a3570", text: "#8b8bff" }, 20]);
-  drawBadgeRow(ctx, badges, width / 2, y + 20, 12);
-  y += badgeRowH;
-
-  // Title — up to 2 lines, ellipsized rather than hard-cut.
-  ctx.font = "800 56px Inter,sans-serif";
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  titleLines.forEach((line, i) => ctx.fillText(line, width / 2, y + i * titleLH));
-  y += titleLines.length * titleLH + 24;
-
-  // Genres (rich only) — pills, not a plain dot-separated string.
-  if (genreRowH > 0) {
-    const genreBadges = genres.slice(0, 3).map((g) => [g, { bg: "rgba(255,255,255,0.04)", border: "#2a3570", text: "#8383e7" }, 16]);
-    drawBadgeRow(ctx, genreBadges, width / 2, y + 16, 10);
-    y += genreRowH;
-  }
-
-  // Divider before the rating block
-  ctx.strokeStyle = "#1a1f3a";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(pad, y);
-  ctx.lineTo(width - pad, y);
-  ctx.stroke();
-  y += dividerGapH;
-
-  // Rating
-  if (userRating != null) {
-    ctx.font = "700 22px Inter,sans-serif";
-    ctx.fillStyle = "#7070a8";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText(`@${username}'s rating`, width / 2, y);
-    y += 40;
-    drawHearts(ctx, userRating, (width - 5 * (26 + 9)) / 2, y, 26, 9);
-    y += 34;
-    ctx.font = "800 30px Inter,sans-serif";
-    ctx.fillStyle = "#fff";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillText(`${userRating}/10`, width / 2, y);
-  } else {
-    ctx.font = "italic 500 22px Inter,sans-serif";
-    ctx.fillStyle = "#4a4a7a";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillText("Not yet rated", width / 2, y);
-  }
-
-  drawFooter(ctx, width, height, pad, 22);
 }
 
-export async function generateMediaShareCard(format, detailLevel, mediaData, scale = 1, caption = "") {
-  const formatDims = FORMATS[format];
-  const canvas = new OffscreenCanvas(formatDims.width * scale, formatDims.height * scale);
+function drawText(ctx, data, text, x, top, width) {
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  let y = top;
+
+  ctx.font = font(TITLE);
+  ctx.fillStyle = COLOR.ink;
+  for (const line of text.titleLines) {
+    ctx.fillText(line, x, y);
+    y += TITLE.lineHeight;
+  }
+  y += ROW_GAP / 2;
+
+  ctx.font = font(FACTS);
+  ctx.fillStyle = COLOR.muted;
+  ctx.fillText(ellipsize(ctx, factsFor(data), width), x, y);
+  y += FACTS.lineHeight;
+
+  if (data.userRating != null) {
+    y += ROW_GAP;
+    drawHearts(ctx, data.userRating, x, y);
+    const heartsWidth = HEART_COUNT * (HEART_SIZE + HEART_GAP);
+    ctx.font = font(FACTS);
+    ctx.fillStyle = COLOR.ink;
+    ctx.textBaseline = "middle";
+    const label = `${data.userRating}/10 by @${data.username}`;
+    ctx.fillText(ellipsize(ctx, label, width - heartsWidth - ROW_GAP), x + heartsWidth + ROW_GAP / 2, y + HEART_SIZE / 2);
+    ctx.textBaseline = "top";
+    y += HEART_SIZE;
+  }
+
+  if (text.captionLines.length) {
+    y += ROW_GAP;
+    ctx.font = font(CAPTION);
+    ctx.fillStyle = COLOR.ink;
+    for (const line of text.captionLines) {
+      ctx.fillText(line, x, y);
+      y += CAPTION.lineHeight;
+    }
+  }
+}
+
+function drawFooter(ctx, logo, x, y, width) {
+  if (logo) ctx.drawImage(logo, x, y, logo.naturalWidth * (LOGO_HEIGHT / logo.naturalHeight), LOGO_HEIGHT);
+  ctx.font = font(FACTS);
+  ctx.fillStyle = COLOR.muted;
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  ctx.fillText("watchpapa.tv", x + width, y + LOGO_HEIGHT / 2);
+}
+
+function drawCard(ctx, data) {
+  ctx.fillStyle = COLOR.page;
+  ctx.fillRect(0, 0, CARD.width, CARD.height);
+
+  const fixedHeight = MARGIN * 2 + BLOCK_GAP * 2 + LOGO_HEIGHT;
+  // The text is as wide as the poster, and the poster's height depends on the
+  // text: measure at the widest first, then again at the real width.
+  const widest = measureText(ctx, data, CARD.width - MARGIN * 2);
+  const estimate = Math.min(MAX_POSTER_HEIGHT, CARD.height - fixedHeight - widest.height);
+  const text = measureText(ctx, data, Math.round((estimate * 2) / 3));
+  const posterHeight = Math.min(MAX_POSTER_HEIGHT, CARD.height - fixedHeight - text.height);
+  const posterWidth = Math.round((posterHeight * 2) / 3);
+  const x = Math.round((CARD.width - posterWidth) / 2);
+  const spare = CARD.height - fixedHeight - text.height - posterHeight;
+  const posterTop = MARGIN + spare / 2;
+  const textTop = posterTop + posterHeight + BLOCK_GAP;
+
+  drawPoster(ctx, data.posterImg, x, posterTop, posterWidth, posterHeight);
+  drawText(ctx, data, text, x, textTop, posterWidth);
+  drawFooter(ctx, data.logoImg, x, textTop + text.height + BLOCK_GAP, posterWidth);
+}
+
+export async function generateMediaShareCard(mediaData, scale = 1, caption = "") {
+  const canvas = new OffscreenCanvas(CARD.width * scale, CARD.height * scale);
   const ctx = canvas.getContext("2d");
-  await document.fonts.ready;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
   ctx.scale(scale, scale);
 
-  const posterImg = mediaData.posterPath ? await loadImg(`https://image.tmdb.org/t/p/w500${mediaData.posterPath}`) : null;
-  const bannerImg = await loadImg("/assets/banner.png").catch(() => null);
+  // A canvas does not wait for web fonts, so ask for the weights and letters used.
+  const letters = `${mediaData.title} ${caption} ${(mediaData.genres || []).join(" ")}`;
+  const [posterImg, logoImg] = await Promise.all([
+    mediaData.posterPath ? loadImg(`https://image.tmdb.org/t/p/w780${mediaData.posterPath}`) : null,
+    loadImg("/assets/banner.png"),
+    ...[TITLE, FACTS].map((style) => document.fonts.load(font(style), letters)),
+  ]);
 
-  const data = {
-    width: formatDims.width,
-    height: formatDims.height,
+  drawCard(ctx, {
     title: mediaData.title,
     posterImg,
+    logoImg,
     userRating: mediaData.userRating || null,
+    username: mediaData.username || "user",
     year: mediaData.releaseYear,
     mediaType: mediaData.mediaType ?? (mediaData.type === "show" ? "show" : "movie"),
     genres: mediaData.genres || [],
-    overview: mediaData.overview,
-    detailLevel,
-    username: mediaData.username || "user",
-    logoImg: bannerImg,
-    caption,
-  };
-
-  layoutStory(ctx, data);
+    caption: caption.trim(),
+  });
   return canvas.convertToBlob({ type: "image/png" });
 }
