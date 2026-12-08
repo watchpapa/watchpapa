@@ -44,7 +44,7 @@ function MediaBrowsePage({ kind, session, showAdult }) {
       <PageHead title={copy.title} description={copy.description} path={copy.path} />
       {followLimitError && <UpgradePromptToast message={followLimitError} onDismiss={clearFollowLimitError} session={session} />}
       <PageContainer width="wide" className="space-y-10">
-        <PageHeader title={copy.title} size="lg" className="border-b-2 border-ink pb-2">
+        <PageHeader title={copy.title} size="lg" ruled className="pb-2">
           {/* Wide screens have the search field in the header. */}
           <div className="xl:hidden">
             <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />

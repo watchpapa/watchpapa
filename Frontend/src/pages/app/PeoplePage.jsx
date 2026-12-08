@@ -56,7 +56,7 @@ function PeoplePage({ session, showAdult }) {
     <AppLayout session={session}>
       <PageHead title="People" description="Browse popular actors, directors and crew on watchpapa." path="/people" />
       <PageContainer width="wide" className="space-y-8">
-        <PageHeader title="Popular people" size="lg" className="border-b-2 border-ink pb-2">
+        <PageHeader title="Popular people" size="lg" ruled className="pb-2">
           {/* Wide screens have the search field in the header. */}
           <div className="xl:hidden">
             <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />

@@ -26,7 +26,7 @@ function ServicesNotice({ session, message, actions }) {
     <AppLayout session={session}>
       {HEAD}
       <PageContainer width="wide" className="space-y-6">
-        <PageHeader title="My Services" size="lg" className="border-b-2 border-ink pb-4" />
+        <PageHeader title="My Services" size="lg" ruled />
         <p className="max-w-[48ch] text-xl font-bold leading-snug text-white sm:text-2xl">{message}</p>
         <div className="flex flex-wrap gap-2">{actions}</div>
         <dl className="grid gap-x-8 pt-6 sm:grid-cols-3">
@@ -96,7 +96,8 @@ function MyServicesPage({ session, showAdult }) {
           title="My Services"
           size="lg"
           actions={<Button to="/settings#streaming" variant="outline" size="sm">Edit services</Button>}
-          className="border-b-2 border-ink pb-2"
+          ruled
+          className="pb-2"
         >
           <JumpIndex label="Rows" entries={isReady ? rows.map(({ key, name }) => ({ id: key, name })) : []} />
         </PageHeader>

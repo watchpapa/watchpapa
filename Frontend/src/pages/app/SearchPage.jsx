@@ -151,7 +151,7 @@ function SearchPage({ session, showAdult }) {
         noindex={!!q}
       />
       <PageContainer width="wide" className="space-y-6">
-        <PageHeader title={q ? <>Results for &ldquo;{q}&rdquo;</> : "Search"} size="lg" className="border-b-2 border-ink pb-4">
+        <PageHeader title={q ? <>Results for &ldquo;{q}&rdquo;</> : "Search"} size="lg" ruled>
           {/* Typeahead dropdown suppressed: the full grid is right below. */}
           <SearchBar value={barValue} onChange={handleSearchChange} showDropdown={false} maxWidthClass="max-w-2xl" autoFocus={!q} />
         </PageHeader>

@@ -53,7 +53,7 @@ function CollectionsPage({ session }) {
     <AppLayout session={session}>
       <PageHead title="Collections" description="Search movie franchises and collections on watchpapa." path="/collections" />
       <PageContainer width="wide" className="space-y-8">
-        <PageHeader title="Collections" size="lg" subtitle="Every film in a franchise, in release order." className="border-b-2 border-ink pb-4">
+        <PageHeader title="Collections" size="lg" subtitle="Every film in a franchise, in release order." ruled>
           <div className="relative max-w-2xl">
             <SearchIcon size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-faint" />
             <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search collections…" className="pl-11" aria-label="Search collections" />
