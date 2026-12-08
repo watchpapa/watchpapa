@@ -7,6 +7,8 @@
 -- auth.users is banned and its email suffixed — the profile row is NOT
 -- deleted, so 024's AFTER DELETE audit cleanup never fires from this path.
 -- The `account_deleted` audit row comes from 044's profile UPDATE trigger.
+-- Migration 050's daily job deletes the auth.users row 29 days later, which takes
+-- the profile and the rest of the data with it.
 
 CREATE OR REPLACE FUNCTION public.delete_account()
  RETURNS void

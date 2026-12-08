@@ -332,14 +332,14 @@ Deleting your account removes your profile, ratings, watchlists and follows. Thi
 
 6. In the **Account deleted** message, select **OK**. The sign-in page opens.
 
-The message says "Your remaining data will be permanently removed within 30 days." The delay covers encrypted backups.
+The message says "Your remaining data will be permanently removed within 30 days. Encrypted backups expire up to 30 days after that." The account is closed at once, and a daily job erases it 29 days later. Photos you uploaded are deleted right away.
 
 > [!TIP]
 > <sub>If you want fewer emails, not a deleted account, turn off **Product updates & announcements** in the **Preferences** section of Settings.</sub>
 
 ### Summary
 
-You deleted your account. watchpapa.tv no longer shows your profile, and your data leaves the backups within 30 days.
+You deleted your account. Nobody can use it any more, your data is erased within 30 days, and the encrypted backups expire up to 30 days after that.
 
 ### Next steps
 

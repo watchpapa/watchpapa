@@ -108,13 +108,13 @@ watchpapa Team
 **Timeline:** 30 days (actual deletion: within 30 days)  
 **Process:**
 
-> ⚠️ **Corrected 2026-10-13 against the live database.** Earlier versions of this SOP described a 24-hour grace period and a cascading hard delete. Neither exists. **Settings → Account → Delete account** calls `public.delete_account()` (reference copy: `Backend/src/db/migrations/reference/delete_account.sql`), which acts **immediately** and only **soft-deletes**: it removes the user's follows and OAuth identities, sets `profile.deleted_at`, renames the username to `deleted_<id>`, switches adult content off, bans the auth user (`banned_until = 9999-12-31`) and suffixes the e-mail with `-deleted|id=<uid>`. It does **not** delete ratings, rating history, watch log, watchlists, favourites, notifications or `audit_events`, and no scheduled job purges them (the only `pg_cron` job is the 90-day `audit_events` cleanup). On 2026-10-13: 9 soft-deleted profiles still had 195 ratings and 1 watchlist.
+> **Settings → Account → Delete account** closes the account at once (`delete_account()`: follows and OAuth identities removed, account banned and renamed) and the browser deletes the uploaded photos. From migration 050 a daily job erases the account 29 days later: the `auth.users` row and everything keyed to it, and its entries in `audit_events` and Supabase's sign-in log. A rewarded invite record is kept without the invited person; announcements stay without an author.
 
 1. **Verify request:** Confirm from the registered email address (the user can also self-serve in Settings)
-2. **Delete:** If the user has not already, have them use Settings → Account → Delete account (immediate, no grace period). For an account that cannot sign in, an admin runs the equivalent steps manually.
-3. **Erase the remaining data manually** (needed for a true Art. 17 erasure until a purge is automated): delete the user's rows from `user_rating`, `user_rating_history`, `watch_log`, `watchlist` (cascades `watchlist_item`), `profile_favourite`, `notification`, `user_subscriptions`, `import_job`, `tier_reward`, observe/block tables, and their `audit_events`; delete the avatar object from the `avatars` bucket (note: a client-side `storage.remove()` silently deletes nothing — remove it from the dashboard); then delete the `profile` row and the `auth.users` row.
+2. **Delete:** If the user has not already, have them use Settings → Account → Delete account. For an account that cannot sign in, an admin runs the same steps manually, including removing the photos from the `avatars` bucket in the dashboard.
+3. **Wait for the purge:** it runs daily and erases the account 29 days after it was closed. Until migration 050 is applied, delete the rows by hand: the user's `audit_events`, then the `auth.users` row (everything else cascades).
 4. **Backups:** the user's data remains in the encrypted nightly backups (Cloudflare R2) until they expire after 30 days. Backups are never restored selectively; if one is ever restored, re-apply all erasures received since.
-5. **Confirm:** Email "Your data has been permanently removed" only after step 3 is done
+5. **Confirm:** Email "Your data has been permanently removed" only after the account is gone
 6. **Record:** Log deletion date
 
 ### 4.4 Right to Data Portability (Art. 20)

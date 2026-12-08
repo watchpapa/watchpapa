@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../../lib/supabase.js";
+import { deleteAccount } from "../../../lib/accountDeletion.js";
 import SettingsSection from "../../../components/settings/SettingsSection.jsx";
 import SettingsRow from "../../../components/settings/SettingsRow.jsx";
 import Button from "../../../components/ui/Button.jsx";
@@ -16,11 +17,15 @@ function AccountSection() {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     setDeleteError(null);
-    const { error } = await supabase.rpc("delete_account");
-    setDeleting(false);
-    if (error) { setDeleteError(error.message ?? "Failed to delete account."); return; }
-    setDeleteConfirm(false);
-    setDeleted(true);
+    try {
+      await deleteAccount(supabase);
+      setDeleteConfirm(false);
+      setDeleted(true);
+    } catch (error) {
+      setDeleteError(error.message ?? "Failed to delete account.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -51,7 +56,7 @@ function AccountSection() {
         <Button full onClick={async () => { await supabase.auth.signOut(); navigate("/login", { replace: true }); }}>OK</Button>
       }>
         <p className="text-sm text-text">Your account has been successfully deleted.</p>
-        <p className="mt-2 text-sm text-text-faint">Your remaining data will be permanently removed within 30 days.</p>
+        <p className="mt-2 text-sm text-text-faint">Your remaining data will be permanently removed within 30 days. Encrypted backups expire up to 30 days after that.</p>
       </Modal>
     </>
   );

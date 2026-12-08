@@ -5,7 +5,7 @@ import { PageHead } from "../../../components/ui/PageHead.jsx";
 import { useCertifications } from "../../../features/content/hooks/useContent.js";
 import { usePreferences } from "../../../features/preferences/PreferencesContext.jsx";
 
-const LAST_UPDATED = { iso: "2026-10-12", label: "12 October 2026" };
+const LAST_UPDATED = { iso: "2026-12-08", label: "8 December 2026" };
 
 function Ext({ href, children }) {
   return (
@@ -505,9 +505,10 @@ function HelpPage({ session }) {
         </p>
         <h3>How do I delete my account?</h3>
         <p>
-          <strong>Settings → Account → Delete account</strong>. It’s immediate and permanent: your
-          profile, ratings, diary, watchlists, follows and everything else is removed. Export first
-          if you want a copy.
+          <strong>Settings → Account → Delete account</strong>. Your account closes at once and
+          nobody can use it. Within 30 days your profile, ratings, diary, watchlists, follows and
+          everything else are erased for good. It can’t be undone, so export first if you want a
+          copy.
         </p>
 
         <h2>Reporting a problem</h2>
@@ -837,7 +838,8 @@ function PrivacyPage({ session }) {
         <p>
           Separately, Supabase (our authentication provider, see “Data processors” below)
           maintains its own log of authentication events such as sign-in, sign-out and password
-          changes, under its own retention policy, which we do not independently control.
+          changes, under its own retention policy, which we do not independently control. When a
+          deleted account is erased, we remove its entries from that log.
         </p>
         <p>We do not collect names, postal addresses, phone numbers or payment information.</p>
 
@@ -984,12 +986,15 @@ function PrivacyPage({ session }) {
 
         <h2>Data retention</h2>
         <p>
-          Account data and activity are kept until you delete your account, at which point they are
-          removed from our database immediately; residual copies in our encrypted nightly backups
-          (kept for 30 days, then deleted automatically) expire within 30 days.
-          Our own audit log is deleted automatically after 90 days. Supabase’s authentication log is
-          retained under its own policy (see “Audit and security logs” above). Session tokens are
-          cleared on sign-out or when the tab closes, depending on your consent choice.
+          Account data and activity are kept until you delete your account. The account is closed at
+          once, and 29 days later it is erased from our database, together with its entries in our
+          audit log and in the authentication log. Copies in our encrypted nightly backups (kept for
+          30 days, then deleted automatically) expire up to 30 days after that. If you joined through
+          an invite that earned a reward, we keep that record without anything that identifies you.
+          Otherwise our audit log is deleted automatically after 90 days, and Supabase’s
+          authentication log is retained under its own policy (see “Audit and security logs” above).
+          Session tokens are cleared on sign-out or when the tab closes, depending on your consent
+          choice.
         </p>
 
         <h2>Your rights under the GDPR</h2>

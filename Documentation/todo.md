@@ -33,7 +33,10 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] Dates on title, season, episode and person pages can show one day early west of UTC: a date-only value is read as UTC midnight.
 - [ ] Stop admins from granting an upgrade to their own account.
 - [ ] "Where to watch" starts on the first country in the list (Andorra) for visitors with no region set. Pick a better default.
-- [ ] Account deletion: either remove the remaining data (a purge job), or change what the delete dialog, help and privacy pages say.
+- [ ] Apply migration 050 to the live database (before pushing the new privacy text). Its first run erases the accounts already closed. A few days later, check `cron.job_run_details`.
+- [ ] After 050: remove the photos nobody uses from the `avatars` bucket (Supabase dashboard, Storage).
+- [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
+- [ ] Announce the privacy policy change on /updates.
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
 - [ ] The title share card is downloaded at three times its size, which may be too large a canvas for iPhones. Check on a device.

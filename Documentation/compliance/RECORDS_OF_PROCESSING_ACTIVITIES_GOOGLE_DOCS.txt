@@ -177,11 +177,11 @@ RETENTION PERIOD: 90 days (per privacy policy) — audit logs older than 90 days
 
 SECURITY MEASURES:
 • RLS policy: REVOKE DELETE ON audit_events FROM PUBLIC (only superuser can delete)
-• Immediate cleanup on user deletion (trigger function ensures user's audit logs deleted within seconds)
+• A deleted account's entries are removed when the account is purged, 29 days after deletion
 • Audit logs themselves logged and encrypted via HTTPS
 • IP addresses stored as identifiers (could enable tracking) but are only accessed for investigating suspicious activity
 
-DATA SUBJECT RIGHTS: Access (user can request their own audit logs via GDPR rights request), Erasure (logs deleted upon account deletion or after 90 days)
+DATA SUBJECT RIGHTS: Access (user can request their own audit logs via GDPR rights request), Erasure (logs deleted when the account is purged, or after 90 days)
 
 LOCATION / TRANSFERS: Ireland (Supabase)
 
@@ -318,12 +318,12 @@ If future expansion includes other countries: SCCs will be reviewed/negotiated p
 12. DATA RETENTION & DELETION POLICY
 
 DATA TYPE | RETENTION PERIOD | DELETION TRIGGER | JUSTIFICATION
-User accounts | Until user deletion | User requests deletion or account inactive 2+ years | No business requirement for indefinite storage
-Ratings & watchlists | Until user deletion | User deletion or individual item deletion | User's own content; deleted on request
-Follow relationships | Until user deletion | User unfollow or deletion | Transient relationship data
-Subscription data | Until user deletion + 90 days | Account deletion + 90d archive period | 90d for audit/refund disputes
+User accounts | Until 29 days after the user deletes the account | User deletion, then the daily purge (migration 050) | No business requirement for longer storage; accounts are not removed for inactivity
+Ratings & watchlists | Until removed, or 29 days after account deletion | Individual item deletion or the account purge | User's own content; deleted on request
+Follow relationships | Until unfollow or account deletion | Unfollow, or account deletion (immediate) | Transient relationship data
+Subscription data | Until 29 days after account deletion | The account purge | Needed while the account can still be asked about; rewarded invites are kept without the invited person
 Database backups | 30 days (R2 lifecycle rule), age-encrypted | Automatic expiry of each nightly file | Disaster recovery now that the database runs on Supabase's Free plan (no provider backups). ⚠ A deleted account's data remains in backups for up to 30 days; backups are never restored selectively, so a restore must re-apply pending erasure requests.
-Audit logs | 90 days | Automatic daily cleanup (pg_cron) | Privacy policy promise: 30d for personal data, audit logs retained for 90d per regulatory need
+Audit logs | 90 days, or until the account purge | Automatic daily jobs (pg_cron) | Security and support
 Session tokens | 24 hours | Token expiration | Security best practice; user can manually logout
 Marketing email preference | Until user deletion | Account deletion or user toggles preference | GDPR Art. 21 — user can withdraw consent
 
@@ -336,14 +336,14 @@ watchpapa ensures the following GDPR rights are implemented:
 RIGHT | GDPR ARTICLE | HOW IMPLEMENTED | TIMELINE
 Right to Access | Art. 15 | Export data via Settings or GDPR rights request → CSV file | 30 days
 Right to Rectification | Art. 16 | Edit profile info in Settings; contact support for historical data | 30 days
-Right to Erasure | Art. 17 | Delete Account in Settings (immediate soft delete) + manual purge of remaining rows per the SOP | 30 days
+Right to Erasure | Art. 17 | Delete Account in Settings: closed at once, erased by a daily job 29 days later | 30 days
 Right to Restrict Processing | Art. 18 | Contact support; will disable non-essential processing (if any) | 30 days
 Right to Data Portability | Art. 20 | Export to CSV via Settings or data rights request | 30 days
 Right to Object | Art. 21 | Opt-out via Settings (marketing); contact support for other processing | 30 days
 Right Against Automated Decisions | Art. 22 | Not applicable — watchpapa does not use automated profiling/decisions | N/A
 Right to Lodge Complaint | Art. 77 | Users can contact supervisory authority directly | N/A
 
-Corrected 2026-10-13: the app's delete is immediate and a soft delete (delete_account()): follows and OAuth identities are removed and the account is banned/renamed, but ratings, watch log, watchlists, favourites and notifications are not deleted and no job purges them; backups keep the data up to 30 days. A manual purge is part of the erasure SOP.
+Deletion closes the account at once; from migration 050 a daily job erases it 29 days later (database, audit log and sign-in log), uploaded photos are deleted at the time of deletion, and backups expire up to 30 days after the purge.
 
 Contact for rights requests: support@watchpapa.tv
 

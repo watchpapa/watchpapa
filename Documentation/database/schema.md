@@ -31,7 +31,17 @@
 | `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at` |
 | `user_banner_dismissals` | Banners a user has dismissed | `profile_id`, `banner_key`, `dismissed_at` |
 
-## Pending: migration 049 (`profile_timezone`, not applied yet)
+## Pending: migration 050 (`purge_deleted_accounts`, not applied yet)
+
+| Object | What changes |
+|---|---|
+| `purge_deleted_accounts() → integer` | Erases accounts closed more than 29 days ago and their log entries. `SECURITY DEFINER`; `EXECUTE` revoked from `PUBLIC`, `anon`, `authenticated`, `service_role` |
+| Job `purge-deleted-accounts` | Daily 02:30 UTC, calls the function |
+| `referrals.referred_id` | Nullable, `ON DELETE SET NULL` |
+| `announcements.author_id`, `archived_by` | `author_id` nullable; both `ON DELETE SET NULL` |
+| Storage policy `avatars_select_own` | A user can read (and so delete) their own `${uid}/` folder |
+
+## Migration 049 (`profile_timezone`, applied 2026-12-04)
 
 | Object | What it is |
 |---|---|

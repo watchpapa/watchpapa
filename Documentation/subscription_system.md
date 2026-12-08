@@ -70,6 +70,8 @@ Both must be met (the old "within 30 days" wording was dropped from the user-fac
 
 Login tracking: `record_login_day` RPC is called on every session load. It increments `referrals.login_day_count` (capped at 2) only once per calendar day per pending referral. Once rewarded, the tracking columns are reset.
 
+When a deleted account is erased (migration 050), its unrewarded invite record goes with it. A rewarded one stays with `referred_id` empty, so it still counts for the referrer.
+
 ### Reward matrix
 
 | Referrer type       | Pool status   | Referrer gets      | Referred gets      |
