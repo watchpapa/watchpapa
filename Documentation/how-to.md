@@ -34,6 +34,7 @@ Screenshots show a demo account with real titles from The Movie Database (TMDB).
 - [Logging a watch](How-Tos/how-to-tracking.md#logging-a-watch)
 - [Logging another watch](How-Tos/how-to-tracking.md#logging-another-watch)
 - [Removing a watch](How-Tos/how-to-tracking.md#removing-a-watch)
+- [Looking back at your activity](How-Tos/how-to-tracking.md#looking-back-at-your-activity)
 - [Creating and using watchlists](How-Tos/how-to-tracking.md#creating-and-using-watchlists)
 
 **[Finding what to watch](How-Tos/how-to-finding.md)**

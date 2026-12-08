@@ -1,7 +1,7 @@
 // node --test (npm test). Pure rules of the profile's recent activity and watch figures.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { activityLabel, countByMonth, mergeActivity, watchStats } from "../src/lib/watchActivity.js";
+import { activityLabel, countByMonth, groupByDay, mergeActivity, streakRuns, watchStats } from "../src/lib/watchActivity.js";
 
 // A moment given on the viewer's own clock, so the tests hold in every time zone.
 const localInstant = (year, month, day, hour = 12) => new Date(year, month - 1, day, hour).toISOString();
@@ -126,5 +126,91 @@ describe("countByMonth", () => {
 
   it("refuses a date it cannot read", () => {
     assert.throws(() => countByMonth([], "today"), RangeError);
+  });
+});
+
+// Contract: streakRuns(days, today) lists the runs of two or more days in a row
+// with a watch, newest first. A run is current while it reaches yesterday.
+describe("streakRuns", () => {
+  const today = "2026-11-20";
+
+  it("finds each run and its length, newest first", () => {
+    const days = ["2026-11-03", "2026-11-04", "2026-11-05", "2026-11-10", "2026-11-14", "2026-11-15"];
+
+    assert.deepEqual(streakRuns(days, today), [
+      { start: "2026-11-14", end: "2026-11-15", length: 2, isCurrent: false },
+      { start: "2026-11-03", end: "2026-11-05", length: 3, isCurrent: false },
+    ]);
+  });
+
+  it("counts a day once however many watches it has, in any order", () => {
+    const runs = streakRuns(["2026-11-04", "2026-11-03", "2026-11-04"], today);
+
+    assert.deepEqual(runs.map((run) => run.length), [2]);
+  });
+
+  for (const [given, days] of [
+    ["a month", ["2026-10-31", "2026-11-01"]],
+    ["a year", ["2025-12-31", "2026-01-01"]],
+    ["the night the clocks change", ["2026-10-25", "2026-10-26"]],
+  ]) {
+    it(`carries a run across ${given}`, () => {
+      assert.deepEqual(streakRuns(days, today).map((run) => run.length), [2]);
+    });
+  }
+
+  for (const [end, isCurrent] of [["2026-11-20", true], ["2026-11-19", true], ["2026-11-18", false]]) {
+    it(`calls a run ending ${end} ${isCurrent ? "current" : "over"}`, () => {
+      const start = `2026-11-${Number(end.slice(8)) - 1}`;
+
+      assert.equal(streakRuns([start, end], today)[0].isCurrent, isCurrent);
+    });
+  }
+
+  it("ignores days after today", () => {
+    assert.deepEqual(streakRuns(["2026-11-20", "2026-11-21"], today), []);
+  });
+
+  it("rejects a today that is not a day", () => {
+    assert.throws(() => streakRuns([], "November"), RangeError);
+  });
+});
+
+// Contract: groupByDay(entries, runs) makes one row for each day of a newest-first
+// list and says where that day stands in a streak.
+describe("groupByDay", () => {
+  const entry = (date, id = date) => ({ id, date });
+  const run = { start: "2026-11-03", end: "2026-11-05", length: 3, isCurrent: false };
+
+  it("puts the entries of one day on one row, in their order", () => {
+    const days = groupByDay([entry("2026-11-09", "a"), entry("2026-11-09", "b"), entry("2026-11-01", "c")], []);
+
+    assert.deepEqual(
+      days.map((day) => [day.date, day.entries.map((e) => e.id), day.streak]),
+      [
+        ["2026-11-09", ["a", "b"], null],
+        ["2026-11-01", ["c"], null],
+      ],
+    );
+  });
+
+  it("marks the days of a streak and which are its first and last", () => {
+    const entries = ["2026-11-09", "2026-11-05", "2026-11-04", "2026-11-03"].map((date) => entry(date));
+
+    const days = groupByDay(entries, [run]);
+
+    assert.deepEqual(
+      days.map((day) => [day.streak?.length ?? null, day.isNewestOfStreak, day.isStartOfStreak]),
+      [
+        [null, false, false],
+        [3, true, false],
+        [3, false, false],
+        [3, false, true],
+      ],
+    );
+  });
+
+  it("makes no row of nothing", () => {
+    assert.deepEqual(groupByDay([], [run]), []);
   });
 });

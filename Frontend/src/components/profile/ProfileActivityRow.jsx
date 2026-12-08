@@ -4,6 +4,7 @@ import { HeartDisplay } from "../rating/HeartDisplay.jsx";
 import PosterThumb from "../home/PosterThumb.jsx";
 import { FilmIcon, TvIcon } from "../icons/index.jsx";
 import { activityLabel, localDay } from "../../lib/watchActivity.js";
+import { shortDay } from "../../lib/dates.js";
 
 const TYPE_LABELS = { movie: "Movie", show: "Show", season: "Season", episode: "Episode" };
 
@@ -59,14 +60,10 @@ function getItemMeta(rating) {
   return null;
 }
 
-function formatDay(day) {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-}
-
 // One title a user rated, watched, or both. `entry` is a rating row, or a merged
-// entry from mergeActivity, with the title's card filled in.
-export function ProfileActivityRow({ entry }) {
+// entry from mergeActivity, with the title's card filled in. `isDated` is false
+// where the list already says the day.
+export function ProfileActivityRow({ entry, isDated = true }) {
   const meta = getItemMeta(entry);
   if (!meta) return null;
   const day = entry.date ?? (entry.created_at ? localDay(entry.created_at) : null);
@@ -81,7 +78,7 @@ export function ProfileActivityRow({ entry }) {
           <span className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-text-muted">
             <span>{TYPE_LABELS[meta.type]}</span>
             {meta.year && <span>{meta.year}</span>}
-            {day && <span>{label} {formatDay(day)}</span>}
+            {day && <span>{isDated ? `${label} ${shortDay(day)}` : label}</span>}
           </span>
           {entry.value != null && (
             <span className="mt-1.5 flex items-center gap-2">

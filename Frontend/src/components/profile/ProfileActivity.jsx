@@ -9,20 +9,15 @@ import { itemFromRow } from "../../features/content/lib/keys.js";
 import { hydrateRow } from "../../features/profile/hooks/useProfileRatings.js";
 import { ACTIVITY_GRID, ProfileActivityRow } from "./ProfileActivityRow.jsx";
 import { ProfileSectionHeading } from "./ProfileSection.jsx";
+import { ACTIVITY_VIEWS, ACTIVITY_VIEW_TABS } from "../../lib/activityViews.js";
 
 const SHOWN = 12;
-
-const VIEWS = {
-  all: { label: "All", keeps: () => true, empty: "Nothing rated or watched yet." },
-  rated: { label: "Rated", keeps: (entry) => entry.value != null, empty: "No ratings yet." },
-  watched: { label: "Watched", keeps: (entry) => entry.watchCount > 0, empty: "Nothing watched yet." },
-};
 
 // The newest ratings and, on your own profile, watches.
 export function ProfileActivity({ activity, isOwn, username }) {
   const [view, setView] = useState("all");
   // Someone else's profile has ratings only, so there is nothing to choose between.
-  const { keeps, empty } = VIEWS[isOwn ? view : "rated"];
+  const { keeps, empty } = ACTIVITY_VIEWS[isOwn ? view : "rated"];
 
   const shown = useMemo(() => activity.entries.filter(keeps).slice(0, SHOWN), [activity.entries, keeps]);
   const { cards, loading: cardsLoading } = useContentBatch(useMemo(() => shown.map(itemFromRow), [shown]));
@@ -30,14 +25,21 @@ export function ProfileActivity({ activity, isOwn, username }) {
 
   return (
     <section>
-      <ProfileSectionHeading action={<Button to={`/u/${username}/ratings`} variant="ghost" size="xs" iconRight={ChevronRightIcon}>All ratings</Button>}>
+      <ProfileSectionHeading
+        action={
+          <span className="flex gap-1">
+            {isOwn && <Button to={`/u/${username}/activity`} variant="ghost" size="xs" iconRight={ChevronRightIcon}>All activity</Button>}
+            <Button to={`/u/${username}/ratings`} variant="ghost" size="xs" iconRight={ChevronRightIcon}>All ratings</Button>
+          </span>
+        }
+      >
         Recent activity
       </ProfileSectionHeading>
       {isOwn && (
         <PillTabs
           aria-label="Activity type"
           size="sm"
-          tabs={Object.entries(VIEWS).map(([value, { label }]) => ({ value, label }))}
+          tabs={ACTIVITY_VIEW_TABS}
           value={view}
           onChange={setView}
         />

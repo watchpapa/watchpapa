@@ -56,6 +56,7 @@ const CatalogStatsPage = lazy(() => import("./pages/admin/CatalogStatsPage.jsx")
 const WatchlistsPage = lazy(() => import("./pages/app/WatchlistsPage.jsx"));
 const ProfilePage = lazy(() => import("./pages/app/ProfilePage.jsx"));
 const ProfileRatingsPage = lazy(() => import("./pages/app/ProfileRatingsPage.jsx"));
+const ProfileActivityPage = lazy(() => import("./pages/app/ProfileActivityPage.jsx"));
 const EditProfilePage = lazy(() => import("./pages/app/EditProfilePage.jsx"));
 const FollowsPage = lazy(() => import("./pages/app/FollowsPage.jsx"));
 const ImportPage = lazy(() => import("./pages/app/ImportPage.jsx"));
@@ -614,6 +615,14 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
         element={
           <ProtectedRoute session={session} needsUsernameSetup={needsUsernameSetup}>
             <ProfileRatingsPage session={session} />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/u/:username/activity"
+        element={
+          <ProtectedRoute session={session} needsUsernameSetup={needsUsernameSetup}>
+            <ProfileActivityPage session={session} />
           </ProtectedRoute>
         }
       />

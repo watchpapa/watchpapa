@@ -71,3 +71,50 @@ export function watchStats(watches, today) {
     byMonth: countByMonth(watches.map((row) => row.watched_at), today),
   };
 }
+
+// UTC, so that no clock change can make two neighbouring days look further apart.
+function nextDay(day) {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, date + 1)).toISOString().slice(0, 10);
+}
+
+// Runs of two or more days in a row with a watch, newest first.
+export function streakRuns(days, today) {
+  readToday(today);
+  const past = [...new Set(days)].filter((day) => day <= today).sort();
+
+  const runs = [];
+  for (const day of past) {
+    const run = runs.at(-1);
+    if (run && nextDay(run.end) === day) {
+      run.end = day;
+      run.length += 1;
+    } else {
+      runs.push({ start: day, end: day, length: 1 });
+    }
+  }
+
+  return runs
+    .filter((run) => run.length > 1)
+    .map((run) => ({ ...run, isCurrent: run.end === today || nextDay(run.end) === today }))
+    .reverse();
+}
+
+// One row for each day of a newest-first list, with its place in a streak.
+export function groupByDay(entries, runs) {
+  const days = [];
+  for (const entry of entries) {
+    if (days.at(-1)?.date !== entry.date) {
+      const streak = runs.find((run) => entry.date >= run.start && entry.date <= run.end) ?? null;
+      days.push({
+        date: entry.date,
+        entries: [],
+        streak,
+        isNewestOfStreak: streak?.end === entry.date,
+        isStartOfStreak: streak?.start === entry.date,
+      });
+    }
+    days.at(-1).entries.push(entry);
+  }
+  return days;
+}

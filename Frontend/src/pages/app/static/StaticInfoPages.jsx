@@ -371,7 +371,8 @@ function HelpPage({ session }) {
           Your profile lives at <strong>/u/your-username</strong>: avatar, bio (up to 200
           characters), up to five pinned favourites, recent activity, your ratings (with a full,
           sortable ratings page) and stats. On your own profile the recent activity and stats also
-          cover what you watched; only you can see that. Basic stats are visible on every plan; top
+          cover what you watched, and <strong>All activity</strong> lists everything day by day with
+          your watch streaks; only you can see that. Basic stats are visible on every plan; top
           genres unlock with Premium, decades and the month-by-month charts with Pro. Edit
           everything under{" "}
           <Link to="/profile/edit">Edit profile</Link>.

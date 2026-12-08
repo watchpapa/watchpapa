@@ -20,6 +20,7 @@ This page is part of the [how-to guides](../how-to.md).
 - [Logging a watch](#logging-a-watch)
 - [Logging another watch](#logging-another-watch)
 - [Removing a watch](#removing-a-watch)
+- [Looking back at your activity](#looking-back-at-your-activity)
 - [Creating and using watchlists](#creating-and-using-watchlists)
 
 ---
@@ -169,6 +170,16 @@ Once you rate a title, the hearts lock so that a stray tap cannot replace your s
 
 > [!NOTE]
 > <sub>If you remove every entry, the title counts as unwatched again. Logging a watch also removes the title from any watchlist that holds it.</sub>
+
+### Looking back at your activity
+
+1. Select your avatar and then **View profile**.
+2. Under **Recent activity**, select **All activity**. The page lists what you rated and watched, one row for each day, newest first.
+3. Select **Rated** or **Watched** to show only one kind.
+4. Select **Load more** at the end to see older entries.
+
+> [!NOTE]
+> <sub>If you watched something on two or more days in a row, a line beside those dates marks the streak and its length. Only you can see what you watched.</sub>
 
 ### Summary
 
