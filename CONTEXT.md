@@ -831,6 +831,14 @@ where they mention a colour or effect, `design.md` wins.
 
 ## Recent Fixes & Features
 
+### Black screen after a deploy (2026-12-08)
+
+- Only Home is in the main bundle; every other page is a lazy chunk. A tab opened before a deploy asked for chunk
+  names that were gone, got `index.html` back and drew nothing. `lib/missingChunk.js` now reloads once on
+  `vite:preloadError`, and `components/RouteError.jsx` shows "This page did not load" instead of a blank screen.
+- A new app route must also be listed in `Frontend/functions/_middleware.js`, or it answers 404.
+  `worker/test/pagesMiddleware.test.js` checks this: run the Worker tests after adding a route.
+
 ### Continue watching (2026-12-08)
 
 - `Frontend/src/lib/continueWatching.js` holds the rules: shows from the diary, most recently watched first; the

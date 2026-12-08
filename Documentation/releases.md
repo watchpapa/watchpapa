@@ -294,4 +294,5 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Seen everything and then more came out? The button of the show now reads **Watched** with the number of new episodes, and the **New episodes** page lists every such show.
 - The **Continue watching** page lists every show you are part way through with your progress.
 - Watched a pile in one go? **Watched up to…** logs everything up to that episode on the day you watched it.
+- Fixed a black screen on pages opened from a tab that was left open while the site was updated.
 

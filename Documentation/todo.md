@@ -51,6 +51,7 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
+- [ ] A missing file under `/assets/` answers 200 with `index.html` and may be cached for 4 hours. The app now reloads itself, but a real 404 would be better.
 - [ ] The title share card is downloaded at three times its size, which may be too large a canvas for iPhones. Check on a device.
 
 ## Clean-up
