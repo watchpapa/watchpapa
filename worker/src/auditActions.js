@@ -74,6 +74,7 @@ export const AUDIT_ACTIONS = [
   fromDb("rating_cleared", "ratings", "Rating cleared"),
   fromDb("rating_history_removed", "ratings", "Rating history entry removed"),
   fromDb("watch_logged", "ratings", "Watch logged"),
+  fromDb("watch_updated", "ratings", "Watch dates changed"),
   fromDb("watch_removed", "ratings", "Watch entry removed"),
   // Watchlists, favourites, follows
   fromDb("watchlist_created", "lists", "Watchlist created"),

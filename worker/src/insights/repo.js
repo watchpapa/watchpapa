@@ -13,7 +13,7 @@ async function distinctWatchDates(sql, userId) {
   const rows = await sql`
     select distinct watched_at::text as "watchedOn"
     from public.watch_log
-    where profile_id = ${userId}`;
+    where profile_id = ${userId} and watched_at is not null`;
   return rows.map((row) => row.watchedOn);
 }
 

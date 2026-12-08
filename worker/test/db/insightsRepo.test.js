@@ -11,6 +11,7 @@ import { insertUser } from "./helpers/fixtures.js";
 // - getTimeZone(userId) returns the user's profile.timezone, or null when the profile does not exist
 // - distinctWatchDates(userId) returns each date the user logged at least once, as YYYY-MM-DD text, never as Date objects, in no particular order
 // - several logs on one day count once, and another user's logs are never included
+// - a show that was started and not finished has no date yet and is left out (051)
 // - getVisibilityFacts(viewerId, profileId) returns { exists, isPrivate, isBlocked }
 // - exists is false for an unknown profile, and isPrivate and isBlocked are then false
 // - isBlocked is true when either of the two users has blocked the other
@@ -25,9 +26,15 @@ const UNKNOWN_ID = "00000000-0000-0000-0000-0000000000ff";
 let database;
 
 before(async () => {
-  // 038 creates watch_log, 049 adds profile.timezone (and the trigger that fills the date).
+  // 038 creates watch_log, 049 adds profile.timezone (and the trigger that fills the date),
+  // 051 lets a watch be unfinished.
   database = await startTestDatabase({
-    migrations: ["038_watch_log.sql", "049_profile_timezone.sql"],
+    schemas: ["auditSchema.sql"],
+    migrations: [
+      "038_watch_log.sql",
+      "049_profile_timezone.sql",
+      "051_watch_log_ranges.sql",
+    ],
   });
 });
 
@@ -98,6 +105,25 @@ describe("createInsightsRepo: distinctWatchDates", () => {
     });
     // then: strings, so a Date object (or a shifted day) would fail here
     assert.deepEqual([...dates].sort(), ["2026-11-03", "2026-11-05"]);
+  });
+
+  test("leaves out a show that was started and not finished", async () => {
+    // given: one finished watch and one show still being watched
+    // when
+    const dates = await withRepo(async (repo, transaction) => {
+      await insertUser(transaction, VIEWER_ID);
+      await insertWatch(transaction, {
+        userId: VIEWER_ID,
+        date: "2026-11-03",
+        tmdbId: 1,
+      });
+      await transaction`
+        insert into public.watch_log (profile_id, media_type, tmdb_id, started_at)
+        values (${VIEWER_ID}, 'show', 2, '2026-11-05')`;
+      return repo.distinctWatchDates(VIEWER_ID);
+    });
+    // then
+    assert.deepEqual(dates, ["2026-11-03"]);
   });
 
   test("counts several logs on one day once", async () => {
