@@ -19,7 +19,7 @@
 | `profile` | One row per account | `id` (= auth user), `username` (nullable until onboarding), `date_of_birth`, `is_adult`, `role` (0 user / 3 editor / 4 admin), `referral_code`, `bio`, `is_private`, `deleted_at`; settings: `setting_display_adult_content`, `setting_show_adult_tab`, `setting_blur_nsfw_posters`, `setting_language`, `setting_title_mode`, `setting_region`, `setting_watch_regions[]`, `setting_watch_providers[]`, `setting_home_row_order[]`, `setting_home_hidden_rows[]`, `setting_bottom_tab_middle`, `setting_allow_profile_share`, `email_marketing_opt_in`; avatar: `avatar_type`, `avatar_poster_*`, `avatar_upload_path`; banner: `banner_favourite_position`, `banner_crop`; `username_changed_at` |
 | `user_rating` | A rating (1–10) of a movie, show, season or episode | `profile_id`, `media_type`, `tmdb_id`, `value`; `tmdb_show_id` + `season_number` (+ `episode_number`) for season/episode ratings |
 | `user_rating_history` | One row per initial rating and every later change; written only by a trigger | `profile_id`, `media_type`, `tmdb_id`, `value`, `changed_at` |
-| `watch_log` | One row per (re)watch of a movie or show | `profile_id`, `media_type`, `tmdb_id`, `watched_at` (date) |
+| `watch_log` | One row per (re)watch of a movie, show, season or episode | `profile_id`, `media_type`, `tmdb_id`, `watched_at` (date; empty while a show or season is still being watched, and for an undated watch), `started_at` (shows and seasons), `is_undated`; `tmdb_show_id` + `season_number` (+ `episode_number`) for seasons and episodes. The extra columns come with migration 051 (not applied yet) |
 | `watchlist` | A named list | `profile_id`, `name` |
 | `watchlist_item` | A title on a list | `watchlist_id`, `media_type`, `tmdb_id`, `watched` (legacy, unused by new code) |
 | `profile_favourite` | Up to five pinned favourites | `profile_id`, `position` (1–5), `media_type`, `tmdb_id` |
@@ -48,6 +48,15 @@
 | `local_date(p_instant timestamptz, p_timezone text) → date` | The calendar date of an instant in a timezone (23:30 UTC on 5 November is 6 November in Auckland) |
 | `watch_log.watched_at` | The column default `(now() AT TIME ZONE 'utc')::date` is **dropped**; the trigger below fills the date |
 | `watch_log_set_local_date()` + trigger `trg_watch_log_set_local_date` | `BEFORE INSERT`, `SECURITY DEFINER` with a fixed `search_path`: a row without a date gets today in the profile's timezone; a date later than today there is rejected (`WATCHED_AT_IN_FUTURE`). The audit trigger of migration 044 is `AFTER INSERT`, so its row records the final date |
+
+Migration 051 (written 2026-12-08, **not applied yet**) changes these:
+
+| Object | What it is |
+|---|---|
+| `watch_log` checks | `watch_log_media_type_check` (movie, show, season, episode), `watch_log_place_check` (a season or episode names its show and numbers), `watch_log_range_check` (only shows and seasons have a start; a start is never after the end; movies and episodes always have a day; an `is_undated` row has none) |
+| `watch_log_one_unfinished_idx`, `watch_log_one_undated_idx`, `watch_log_show_idx` | At most one unfinished and one undated watch per user and title; the seasons and episodes of one show |
+| `watch_log_set_local_date()` | Now `BEFORE INSERT OR UPDATE OF started_at, watched_at`: neither day may be in the future; a row with neither day gets today unless it is `is_undated` |
+| `audit_watch_dates()` + trigger `trg_audit_watch_log_dates` | `SECURITY DEFINER`, `EXECUTE` revoked: writes `watch_updated` when the days of a watch change |
 
 The streak shown on profiles (`GET /api/insights/streaks/:profileId`) has **no table**: it is computed on request from the distinct `watch_log.watched_at` dates, in the profile's timezone. Because it reads `watch_log`, it follows the same rules as the data it comes from: rows cascade away if the profile row is ever hard-deleted, and a soft-deleted profile (`deleted_at` set by `delete_account()`) is treated as not existing by the endpoint.
 

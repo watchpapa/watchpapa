@@ -102,12 +102,17 @@ function fmtMonth(ym) {
   return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m,10)-1]} ${y}`;
 }
 
-// A row of big numbers with their names.
-function Figures({ figures }) {
+const FIGURES_IN_A_ROW = "grid grid-cols-2 gap-y-4 xs:grid-cols-3 sm:flex sm:flex-wrap sm:divide-x sm:divide-border";
+// Eight figures are too many for one row beside a chart.
+const FIGURES_IN_FOURS = "grid grid-cols-2 gap-x-4 gap-y-4 xs:grid-cols-4";
+
+// Big numbers with their names.
+function Figures({ figures, layout = FIGURES_IN_A_ROW }) {
+  const cell = layout === FIGURES_IN_A_ROW ? "sm:flex-1 sm:px-4 sm:first:pl-0" : undefined;
   return (
-    <div className="grid grid-cols-2 gap-y-4 xs:grid-cols-3 sm:flex sm:flex-wrap sm:divide-x sm:divide-border">
+    <div className={layout}>
       {figures.map(([label, value]) => (
-        <div key={label} className="sm:flex-1 sm:px-4 sm:first:pl-0">
+        <div key={label} className={cell}>
           <p className="text-2xl font-extrabold tabular-nums text-text-strong">{value}</p>
           <p className="text-xs text-text-muted">{label}</p>
         </div>
@@ -199,10 +204,13 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
         <StatPanel title="Your watching">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-8">
             <Figures
+              layout={FIGURES_IN_FOURS}
               figures={[
                 ["Watches", watches.total],
                 ["Movies", watches.movieCount],
                 ["Shows", watches.showCount],
+                ["Seasons", watches.seasonCount],
+                ["Episodes", watches.episodeCount],
                 ["Rewatches", watches.rewatchCount],
                 ["This month", watches.thisMonth],
                 ["This year", watches.thisYear],

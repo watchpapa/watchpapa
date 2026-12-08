@@ -69,7 +69,7 @@ function ShowPage({ session, showAdult }) {
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
   const { value: ratingValue } = useRating("show", id ? Number(id) : null, session);
   const seasonsComplete = useShowCompletion(id ? Number(id) : null, seasons, session);
-  const watchLog = useWatchLog("show", id ? Number(id) : null, session);
+  const watchLog = useWatchLog({ mediaType: "show", tmdbId: id ? Number(id) : null, seasons: show?.seasons }, session);
 
   const breadcrumbs = [{ label: "Shows", to: "/shows" }, ...(show ? [{ label: show.name }] : [])];
 
@@ -129,15 +129,7 @@ function ShowPage({ session, showAdult }) {
             session={session}
             onAuthPrompt={() => setShowAuthPrompt(true)}
             rating={{ mediaType: "show", entityId: show.id, isUnreleased }}
-            watched={{
-              entries: watchLog.entries,
-              count: watchLog.count,
-              loading: watchLog.loading,
-              impliedWatched: ratingValue != null || seasonsComplete,
-              busy: watchLog.busy,
-              onLogWatch: watchLog.logWatch,
-              onRemoveEntry: watchLog.removeEntry,
-            }}
+            watched={{ log: watchLog, impliedWatched: ratingValue != null || seasonsComplete }}
             watchlist={{ mediaType: "show", entityId: show.id }}
             onShare={() => setShareOpen(true)}
             tmdbVoteAvg={show.tmdb_vote_avg}

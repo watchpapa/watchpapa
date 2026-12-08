@@ -214,3 +214,28 @@ describe("groupByDay", () => {
     assert.deepEqual(groupByDay([], [run]), []);
   });
 });
+
+// Seasons and episodes can be logged as watched (2026-12-08).
+describe("watchStats of seasons and episodes", () => {
+  it("counts them apart from movies and shows", () => {
+    const stats = watchStats([watch(1, "2026-12-01", "episode"), watch(2, "2026-12-02", "episode"), watch(3, "2026-12-03", "season")], "2026-12-08");
+
+    assert.deepEqual([stats.total, stats.movieCount, stats.showCount, stats.seasonCount, stats.episodeCount], [3, 0, 0, 1, 2]);
+  });
+});
+
+// "Watched, I don't remember when" (2026-12-08): a watch with no day.
+describe("watches with no date", () => {
+  const undated = { id: 9, media_type: "movie", tmdb_id: 603, watched_at: null, is_undated: true };
+
+  it("counts them in the totals and in no month", () => {
+    const stats = watchStats([undated, watch(603, "2026-12-01", "movie", 1)], "2026-12-08");
+
+    assert.deepEqual([stats.total, stats.movieCount, stats.rewatchCount, stats.thisMonth, stats.thisYear], [2, 1, 1, 1, 1]);
+    assert.equal(stats.byMonth.reduce((sum, month) => sum + month.count, 0), 1);
+  });
+
+  it("leaves them out of the day-by-day activity", () => {
+    assert.deepEqual(mergeActivity([], [undated]), []);
+  });
+});

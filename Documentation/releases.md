@@ -246,3 +246,15 @@ We changed how this works, and our privacy policy with it. Your account still cl
 
 - With a country set, old films returning to cinemas no longer appear in Coming soon under their original dates.
 - A film that opened in a few cinemas and goes wide later shows the date it goes wide.
+
+---
+
+## v3.1
+
+### Log seasons and episodes (December 2026)
+
+- Season and episode pages now have **Log watch**.
+- A show or a season can be logged from the day you started to the day you finished, or started now and finished later.
+- Once every episode of a season is logged, the season shows as watched; once every season is, so does the show.
+- Rating a season or an episode now logs just that, not the whole show.
+- Watched something long ago? Choose **I don't remember when** to log it without a date.

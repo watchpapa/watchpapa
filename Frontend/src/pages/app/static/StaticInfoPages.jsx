@@ -265,8 +265,8 @@ function HelpPage({ session }) {
         <ul>
           <li>
             <span>
-              It marks the title as watched (see the rewatch diary below) and removes it from your
-              watchlists.
+              It marks what you rated as watched (see the rewatch diary below). A rated movie or
+              show also leaves your watchlists.
             </span>
           </li>
           <li>
@@ -285,17 +285,30 @@ function HelpPage({ session }) {
         <h2>Watched &amp; the rewatch diary</h2>
         <h3>How do I mark something watched?</h3>
         <p>
-          Every movie and show page has a <strong>Watched</strong> control. Click{" "}
-          <strong>Mark watched</strong> once to log today. After that it becomes a{" "}
+          Movie, show, season and episode pages have a <strong>Log watch</strong> button. On a
+          movie or an episode, one click logs today. After that it becomes a{" "}
           <strong>Watched</strong> chip (“Watched 3×” once you’ve rewatched it). Tap it to open
           your rewatch diary, log another watch on a date of your choice, and see the full history
           with a remove button per entry. Remove them all and the title goes back to unwatched.
         </p>
+        <h3>What about a show or a season that takes me a while?</h3>
+        <p>
+          On a show or season page, give the day you started and the day you finished. Leave the
+          finish empty while you are still watching: the button reads <strong>Watching</strong>, and
+          you open it to finish later. It counts once it is finished, as one watch on that day.
+        </p>
+        <h3>I watched it, but I don’t remember when</h3>
+        <p>
+          Choose <strong>I don’t remember when</strong>: under the buttons on a movie or episode
+          page, or inside the diary. It shows as watched and counts in your totals, but not towards
+          your streak, this month, this year or your day-by-day activity.
+        </p>
         <h3>Do I have to mark things manually?</h3>
         <p>
-          No. Rating a movie or show marks it watched automatically, and rating every season (or
-          every episode of every season) of a show marks the whole show. Watched titles disappear
-          from your watchlists and from “Suggested for you”.
+          Rating something logs a watch of it. Once every episode of a season is logged, the
+          season shows as watched, and once every season is, so does the show. Specials don’t
+          count. A single episode or season leaves the show on your watchlists; a watched movie or
+          show comes off them.
         </p>
 
         <h2>Watchlists</h2>

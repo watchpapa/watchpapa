@@ -32,6 +32,8 @@ Screenshots show a demo account with real titles from The Movie Database (TMDB).
 - [Rating a title](How-Tos/how-to-tracking.md#rating-a-title)
 - [Changing or clearing a rating](How-Tos/how-to-tracking.md#changing-or-clearing-a-rating)
 - [Logging a watch](How-Tos/how-to-tracking.md#logging-a-watch)
+- [Logging a watch without a date](How-Tos/how-to-tracking.md#logging-a-watch-without-a-date)
+- [Logging a show or a season](How-Tos/how-to-tracking.md#logging-a-show-or-a-season)
 - [Logging another watch](How-Tos/how-to-tracking.md#logging-another-watch)
 - [Removing a watch](How-Tos/how-to-tracking.md#removing-a-watch)
 - [Looking back at your activity](How-Tos/how-to-tracking.md#looking-back-at-your-activity)

@@ -26,7 +26,8 @@ export function mergeActivity(ratings, watches) {
   };
 
   for (const row of ratings) entryFor(row, localDay(row.created_at)).value = row.value;
-  for (const row of watches) entryFor(row, row.watched_at).watchCount += 1;
+  // A watch with no date belongs to no day.
+  for (const row of watches) if (row.watched_at) entryFor(row, row.watched_at).watchCount += 1;
 
   return [...entries.values()].sort((a, b) => b.date.localeCompare(a.date) || b.latest.localeCompare(a.latest));
 }
@@ -59,16 +60,20 @@ export function watchStats(watches, today) {
 
   const titles = new Set(watches.map((row) => `${row.media_type}:${row.tmdb_id}`));
   const countOf = (mediaType) => [...titles].filter((title) => title.startsWith(`${mediaType}:`)).length;
-  const countIn = (prefix) => watches.filter((row) => row.watched_at.startsWith(prefix)).length;
+  // Watches with no date count in the totals only.
+  const days = watches.map((row) => row.watched_at).filter(Boolean);
+  const countIn = (prefix) => days.filter((day) => day.startsWith(prefix)).length;
 
   return {
     total: watches.length,
     movieCount: countOf("movie"),
     showCount: countOf("show"),
+    seasonCount: countOf("season"),
+    episodeCount: countOf("episode"),
     rewatchCount: watches.length - titles.size,
     thisMonth: countIn(`${year}-${month}`),
     thisYear: countIn(`${year}-`),
-    byMonth: countByMonth(watches.map((row) => row.watched_at), today),
+    byMonth: countByMonth(days, today),
   };
 }
 

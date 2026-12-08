@@ -13,6 +13,7 @@ import SkeletonDetailPage from "../../components/detail/SkeletonDetailPage.jsx";
 import { useSeasonData } from "../../features/season/hooks/useSeasonData.js";
 import { useShowFollow } from "../../features/show/hooks/useShowFollow.js";
 import { showFollowBlock } from "../../lib/followGate.js";
+import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
@@ -30,6 +31,10 @@ function SeasonPage({ session }) {
   const followBlockedLabel = showFollowBlock(show);
   const { isFollowing, toggleFollow, followLimitError, clearFollowLimitError } = useShowFollow(showId, session, { blocked: !!followBlockedLabel });
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
+  const watchLog = useWatchLog(
+    { mediaType: "season", tmdbId: season?.id, showId: show?.tmdb_id, seasonNumber: season?.season_number, seasons: show?.seasons },
+    session,
+  );
 
   const currentIdx = seasons.findIndex((s) => s.season_number === season?.season_number);
   const prevSeason = currentIdx > 0 ? seasons[currentIdx - 1] : null;
@@ -85,6 +90,7 @@ function SeasonPage({ session }) {
               seasonNumber: season.season_number,
               isUnreleased: !!(season.air_date && new Date(season.air_date) > new Date()),
             }}
+            watched={{ log: watchLog }}
           />
         }
         aside={

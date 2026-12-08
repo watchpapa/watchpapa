@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { useContentBatch } from "../../content/hooks/useContentBatch.js";
 import { cardKey } from "../../content/lib/keys.js";
+import { finishOrLogToday } from "../lib/watchLog.js";
 
 // Watchlist items hold only (media_type, tmdb_id); card metadata is hydrated
 // from the Worker. Rating an item still auto-removes it from the list.
@@ -128,9 +129,8 @@ export function useWatchlistItems(watchlistId, session, refreshKey = 0) {
     return { error };
   }, []);
 
-  // Mark a title watched from the grid: logs one watch_log entry (dated
-  // today — see useWatchLog.js, the same rewatch diary MoviePage/ShowPage
-  // use) and removes the item from this watchlist. There's no toggle back to
+  // Mark a title watched from the grid: logs it as watched today (or finishes
+  // the show you are watching) and removes the item from this watchlist. There's no toggle back to
   // unwatched from here — undoing a watch (or logging its actual date) is a
   // detail-page action via WatchedPanel.
   const markWatched = useCallback(
@@ -138,9 +138,7 @@ export function useWatchlistItems(watchlistId, session, refreshKey = 0) {
       if (!session?.user?.id) return { error: "Not signed in" };
       const row = rows.find((r) => r.id === itemId);
       if (!row) return { error: "Item not found" };
-      const { error } = await supabase
-        .from("watch_log")
-        .insert({ profile_id: session.user.id, media_type: row.media_type, tmdb_id: row.tmdb_id });
+      const { error } = await finishOrLogToday({ mediaType: row.media_type, tmdbId: row.tmdb_id }, session.user.id);
       if (error) return { error };
       await supabase.from("watchlist_item").delete().eq("id", itemId);
       setRows((prev) => prev.filter((r) => r.id !== itemId));

@@ -59,7 +59,7 @@ function MoviePage({ session, showAdult }) {
   const { movie, genres, cast, crew, isFollowing, followLimitError, clearFollowLimitError, isLoading, error, toggleFollow } = useMovieData(id, session, showAdult);
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
   const { value: ratingValue } = useRating("movie", id ? Number(id) : null, session);
-  const watchLog = useWatchLog("movie", id ? Number(id) : null, session);
+  const watchLog = useWatchLog({ mediaType: "movie", tmdbId: id ? Number(id) : null }, session);
 
   const breadcrumbs = [{ label: "Movies", to: "/movies" }, ...(movie ? [{ label: movie.title }] : [])];
 
@@ -116,15 +116,7 @@ function MoviePage({ session, showAdult }) {
             session={session}
             onAuthPrompt={() => setShowAuthPrompt(true)}
             rating={{ mediaType: "movie", entityId: movie.id, isUnreleased }}
-            watched={{
-              entries: watchLog.entries,
-              count: watchLog.count,
-              loading: watchLog.loading,
-              impliedWatched: ratingValue != null,
-              busy: watchLog.busy,
-              onLogWatch: watchLog.logWatch,
-              onRemoveEntry: watchLog.removeEntry,
-            }}
+            watched={{ log: watchLog, impliedWatched: ratingValue != null }}
             watchlist={{ mediaType: "movie", entityId: movie.id }}
             onShare={() => setShareOpen(true)}
             tmdbVoteAvg={movie.tmdb_vote_avg}

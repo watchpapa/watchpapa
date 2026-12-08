@@ -34,7 +34,7 @@ When you rate a title or log a watch, the site removes the title from every watc
 
 ### Ratings and watches
 
-A rating records what you think of a title. A watch log records when you saw it. They are separate because you can watch a title without rating it, and you can watch it more than once. Several logged watches form a rewatch diary.
+A rating records what you think of a title. A watch log records when you saw it. They are separate because you can watch a title without rating it, and you can watch it more than once. Several logged watches form a rewatch diary. A show or a season can be logged from the day you started to the day you finished, and episodes one by one; a season or show whose parts are all logged counts as watched.
 
 A score runs from one to 10. Your first rating also counts as your first watch. The site keeps a history of your ratings, so a change does not erase what you thought before.
 

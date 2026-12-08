@@ -1,0 +1,160 @@
+// node --test (npm test). What a watch row holds, which dates are allowed and
+// when logged parts make a season or a show watched.
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow } from "../src/lib/watchProgress.js";
+
+const episode = (season, number, day) => ({ media_type: "episode", season_number: season, episode_number: number, watched_at: day });
+const season = (number, startedAt, watchedAt) => ({ media_type: "season", season_number: number, started_at: startedAt, watched_at: watchedAt });
+const SEASONS = [
+  { season_number: 0, episode_count: 5 },
+  { season_number: 1, episode_count: 2 },
+  { season_number: 2, episode_count: 1 },
+];
+
+// Contract: watchRow(profileId, target) is the watch_log row of a title. Only a
+// season or an episode names its show and numbers.
+describe("watchRow", () => {
+  it("holds only the title for a movie or a show", () => {
+    assert.deepEqual(watchRow("me", { mediaType: "show", tmdbId: 1399, seasonNumber: 1 }), { profile_id: "me", media_type: "show", tmdb_id: 1399 });
+  });
+
+  it("names the show and numbers of an episode", () => {
+    const row = watchRow("me", { mediaType: "episode", tmdbId: 63056, showId: 1399, seasonNumber: 1, episodeNumber: 2 });
+
+    assert.deepEqual(row, { profile_id: "me", media_type: "episode", tmdb_id: 63056, tmdb_show_id: 1399, season_number: 1, episode_number: 2 });
+  });
+
+  it("names the show and number of a season, without an episode number", () => {
+    const row = watchRow("me", { mediaType: "season", tmdbId: 3624, showId: 1399, seasonNumber: 0 });
+
+    assert.deepEqual(row, { profile_id: "me", media_type: "season", tmdb_id: 3624, tmdb_show_id: 1399, season_number: 0 });
+  });
+});
+
+// Contract: rangeProblem(startedAt, finishedAt, today) says why a show or season
+// watch cannot be saved, or null. Either day may be empty, not both.
+describe("rangeProblem", () => {
+  for (const [name, startedAt, finishedAt, expected] of [
+    ["a start only", "2026-11-01", "", null],
+    ["an end only", "", "2026-11-10", null],
+    ["one day", "2026-11-10", "2026-11-10", null],
+    ["no days", "", "", "Choose a start day, a finish day or both."],
+    ["a start after the finish", "2026-11-11", "2026-11-10", "The start is after the finish."],
+    ["a start in the future", "2026-12-09", "", "A watch cannot be in the future."],
+    ["a finish in the future", "2026-11-01", "2026-12-09", "A watch cannot be in the future."],
+  ]) {
+    it(`answers for ${name}`, () => {
+      assert.equal(rangeProblem(startedAt, finishedAt, "2026-12-08"), expected);
+    });
+  }
+});
+
+// Contract: seasonFromEpisodes(parts, season) gives { from, to } once as many
+// different episodes are logged as the season has: `from` is the first day, `to`
+// the day the last missing episode was first watched. Otherwise null.
+describe("seasonFromEpisodes", () => {
+  const first = { season_number: 1, episode_count: 2 };
+
+  it("dates a season by the days that completed it, whatever was rewatched later", () => {
+    const parts = [episode(1, 1, "2026-11-01"), episode(1, 2, "2026-11-04"), episode(1, 1, "2026-12-01")];
+
+    assert.deepEqual(seasonFromEpisodes(parts, first), { from: "2026-11-01", to: "2026-11-04" });
+  });
+
+  for (const [name, parts] of [
+    ["an episode is missing", [episode(1, 1, "2026-11-01"), episode(1, 1, "2026-11-02")]],
+    ["the episodes are of another season", [episode(2, 1, "2026-11-01"), episode(2, 2, "2026-11-02")]],
+  ]) {
+    it(`gives nothing when ${name}`, () => {
+      assert.equal(seasonFromEpisodes(parts, first), null);
+    });
+  }
+
+  it("gives nothing for a season with no episodes yet", () => {
+    assert.equal(seasonFromEpisodes([], { season_number: 3, episode_count: 0 }), null);
+  });
+});
+
+// Contract: showFromSeasons(parts, seasons) gives { from, to } once every numbered
+// season with episodes is watched, as a season or episode by episode. Specials
+// (season 0) and seasons without episodes do not count.
+describe("showFromSeasons", () => {
+  it("combines a season logged as a whole with one logged by episode", () => {
+    const parts = [season(1, "2026-10-01", "2026-10-20"), episode(2, 1, "2026-11-04")];
+
+    assert.deepEqual(showFromSeasons(parts, SEASONS), { from: "2026-10-01", to: "2026-11-04" });
+  });
+
+  it("takes the first watch of a season logged twice", () => {
+    const parts = [season(1, null, "2026-12-01"), season(1, null, "2026-10-20"), season(2, null, "2026-10-25")];
+
+    assert.deepEqual(showFromSeasons(parts, SEASONS), { from: "2026-10-20", to: "2026-10-25" });
+  });
+
+  for (const [name, parts] of [
+    ["a season is missing", [season(1, null, "2026-10-20")]],
+    ["a season is only started", [season(1, null, "2026-10-20"), season(2, "2026-11-01", null)]],
+  ]) {
+    it(`gives nothing when ${name}`, () => {
+      assert.equal(showFromSeasons(parts, SEASONS), null);
+    });
+  }
+
+  it("gives nothing for a show with only specials", () => {
+    assert.equal(showFromSeasons([season(0, null, "2026-10-20")], [{ season_number: 0, episode_count: 5 }]), null);
+  });
+});
+
+// Contract: completesShow(parts, seasons, logged) says whether the newest watch of
+// the season or episode `logged` is what made the show watched. Rows with a higher
+// id are newer.
+describe("completesShow", () => {
+  const row = (id, part) => ({ id, ...part });
+  const firstSeason = row(1, season(1, null, "2026-10-20"));
+  const logged = { mediaType: "episode", seasonNumber: 2, episodeNumber: 1 };
+
+  it("is true for the watch that fills the last gap", () => {
+    assert.equal(completesShow([firstSeason, row(2, episode(2, 1, "2026-11-04"))], SEASONS, logged), true);
+  });
+
+  it("is false for a rewatch of a show that was already watched", () => {
+    const parts = [firstSeason, row(2, episode(2, 1, "2026-11-04")), row(3, episode(2, 1, "2026-12-01"))];
+
+    assert.equal(completesShow(parts, SEASONS, logged), false);
+  });
+
+  it("is false while a season is still missing", () => {
+    assert.equal(completesShow([row(2, episode(2, 1, "2026-11-04"))], SEASONS, logged), false);
+  });
+
+  it("counts a season logged as a whole", () => {
+    const parts = [row(1, season(2, null, "2026-10-01")), row(2, season(1, null, "2026-10-20"))];
+
+    assert.equal(completesShow(parts, SEASONS, { mediaType: "season", seasonNumber: 1 }), true);
+  });
+});
+
+// "Watched, I don't remember when": such a part counts, but a whole that needs it
+// has no dates.
+describe("parts with no date", () => {
+  const undatedEpisode = (number) => ({ ...episode(1, number, null), is_undated: true });
+  const first = { season_number: 1, episode_count: 2 };
+  const NO_DATES = { from: null, to: null };
+
+  it("completes a season, without saying when", () => {
+    assert.deepEqual(seasonFromEpisodes([episode(1, 1, "2026-11-01"), undatedEpisode(2)], first), NO_DATES);
+  });
+
+  it("keeps the day of an episode that also has a dated watch", () => {
+    const parts = [undatedEpisode(1), episode(1, 1, "2026-11-01"), episode(1, 2, "2026-11-02")];
+
+    assert.deepEqual(seasonFromEpisodes(parts, first), { from: "2026-11-01", to: "2026-11-02" });
+  });
+
+  it("completes a show with a season watched at no known time", () => {
+    const parts = [{ ...season(1, null, null), is_undated: true }, season(2, null, "2026-10-25")];
+
+    assert.deepEqual(showFromSeasons(parts, SEASONS), NO_DATES);
+  });
+});

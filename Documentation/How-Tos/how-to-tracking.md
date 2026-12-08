@@ -128,13 +128,13 @@ A rating records what you think of a title. A watch log records when you saw it.
    </p>
 
 > [!NOTE]
-> <sub>Shows work the same way, with the label **Rate this show**. Season and episode pages show the hearts only. They have no **Log watch**, **Watchlist** or **Share** buttons.</sub>
+> <sub>Shows work the same way, with the label **Rate this show**. Season and episode pages have the hearts and **Log watch**, but no **Watchlist** or **Share** buttons.</sub>
 
 3. Point at the hearts. A score shows at the top right of the panel. Each heart has two halves: the left half sets an odd score and the right half an even score, so five hearts cover one to 10. On a phone, tap a heart.
 4. Select the half heart that matches your score. For 7 out of 10, select the left half of the fourth heart.
 
 > [!NOTE]
-> <sub>Your first rating also logs a first watch with today's date. It also removes the title from your watchlists.</sub>
+> <sub>Your first rating also logs a first watch with today's date. A rated movie or show also leaves your watchlists. Rating a season or an episode logs only that season or episode.</sub>
 
 > [!NOTE]
 > <sub>If you are not signed in, selecting a heart opens a prompt to create an account.</sub>
@@ -149,13 +149,32 @@ Once you rate a title, the hearts lock so that a stray tap cannot replace your s
 
 ### Logging a watch
 
-1. Open the title page and find the rating panel.
+1. Open the page of a movie or an episode and find the rating panel.
 2. Select **Log watch**. The button logs today's date and changes to **Watched**.
+
+### Logging a watch without a date
+
+1. On the page of a movie or an episode, select **I don't remember when** under the buttons. On a show or season page, select **Log watch** first, then **I don't remember when**.
+
+The title shows as watched, and the diary lists the watch as **No date**. It counts in your totals, but not towards your streak, **This month**, **This year** or your activity by day.
+
+### Logging a show or a season
+
+1. Open the show or season page and select **Log watch**.
+2. In **Started**, choose the day you began. In **Finished**, choose the day you ended, or leave it empty if you are still watching.
+3. Select **Log watch**, or **Start watching** if **Finished** is empty.
+4. To finish later, select **Watching**, check the date and select **Finish**.
+
+> [!NOTE]
+> <sub>A watch counts once it is finished: as one watch on its finish day, also for your streak. You can enter only a finish day if you do not remember the start.</sub>
+
+> [!NOTE]
+> <sub>You can also log episode by episode. Once every episode of a season is logged, the season shows as watched. Once every season is, so does the show. Specials do not count.</sub>
 
 ### Logging another watch
 
 1. On the title page, select **Watched** to open the **Rewatch diary**.
-2. Under **Log another watch**, choose the date. It cannot be in the future.
+2. Under **Log another watch**, choose the date, or the start and finish dates on a show or season page. They cannot be in the future.
 3. Select **Log**. The button now reads **Watched** followed by the number of watches, for example **Watched 2×**.
 
    <p align="center">
@@ -169,7 +188,7 @@ Once you rate a title, the hearts lock so that a stray tap cannot replace your s
 2. Select the trash can next to the date in the **History** list.
 
 > [!NOTE]
-> <sub>If you remove every entry, the title counts as unwatched again. Logging a watch also removes the title from any watchlist that holds it.</sub>
+> <sub>If you remove every entry, the title counts as unwatched again, unless all its episodes or seasons are still logged. A watched movie or show leaves any watchlist that holds it.</sub>
 
 ### Looking back at your activity
 

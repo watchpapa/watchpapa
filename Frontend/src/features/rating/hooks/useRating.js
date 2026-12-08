@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
-import { removeFromWatchlistsOnRating } from "../../watchlist/lib/removeFromWatchlistsOnRating.js";
-import { ensureWatchLogSeed } from "../../watchlist/lib/watchLog.js";
+import { ensureWatchLogSeed, leaveWatchlists } from "../../watchlist/lib/watchLog.js";
 
 // mediaType: 'movie' | 'show' | 'season' | 'episode'
 // entityId:  the TMDB id of the rated entity
@@ -51,6 +50,12 @@ export function useRating(mediaType, entityId, session, ctx = {}) {
     [mediaType, tmdbId, tmdbShowId, seasonNumber, episodeNumber, session?.user?.id],
   );
 
+  // Rating means watched.
+  const markRated = useCallback(async () => {
+    await ensureWatchLogSeed({ mediaType, tmdbId, showId: tmdbShowId, seasonNumber, episodeNumber }, session.user.id);
+    await leaveWatchlists(mediaType, tmdbId);
+  }, [mediaType, tmdbId, tmdbShowId, seasonNumber, episodeNumber, session?.user?.id]);
+
   const setRating = useCallback(
     async (newValue) => {
       if (!session?.user?.id || !tmdbId || !mediaType) return;
@@ -65,11 +70,7 @@ export function useRating(mediaType, entityId, session, ctx = {}) {
           .eq("id", ratingId);
         if (error) setValue(prev);
         else {
-          // Seed before dispatching the removal event (inside
-          // removeFromWatchlistsOnRating) — useWatchLog.js reloads on that
-          // event, so the log row needs to exist first or it'd refetch too early.
-          await ensureWatchLogSeed(mediaType, tmdbId, tmdbShowId, session.user.id);
-          await removeFromWatchlistsOnRating(mediaType, tmdbId, tmdbShowId);
+          await markRated();
         }
       } else {
         setLoading(true);
@@ -82,12 +83,11 @@ export function useRating(mediaType, entityId, session, ctx = {}) {
         if (!error && data) {
           setRatingId(data.id);
           setValue(data.value);
-          await ensureWatchLogSeed(mediaType, tmdbId, tmdbShowId, session.user.id);
-          await removeFromWatchlistsOnRating(mediaType, tmdbId, tmdbShowId);
+          await markRated();
         }
       }
     },
-    [mediaType, tmdbId, tmdbShowId, session?.user?.id, ratingId, value, rowFields],
+    [mediaType, tmdbId, session?.user?.id, ratingId, value, rowFields, markRated],
   );
 
   const clearRating = useCallback(async () => {

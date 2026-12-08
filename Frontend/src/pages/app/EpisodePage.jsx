@@ -23,6 +23,7 @@ import { longDate } from "../../lib/dates.js";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { tvEpisodeJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 import { TvIcon } from "../../components/icons/index.jsx";
+import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
 
 function EpisodePage({ session }) {
   const { id: showId, seasonNumber, episodeNumber } = useParams();
@@ -31,6 +32,17 @@ function EpisodePage({ session }) {
   const followBlockedLabel = showFollowBlock(show);
   const { isFollowing, toggleFollow, followLimitError, clearFollowLimitError } = useShowFollow(showId, session, { blocked: !!followBlockedLabel });
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
+  const watchLog = useWatchLog(
+    {
+      mediaType: "episode",
+      tmdbId: episode?.id,
+      showId: show?.tmdb_id,
+      seasonNumber: season?.season_number,
+      episodeNumber: episode?.episode_number,
+      seasons: show?.seasons,
+    },
+    session,
+  );
 
   const breadcrumbs = [
     { label: "Shows", to: "/shows" },
@@ -112,6 +124,7 @@ function EpisodePage({ session }) {
               episodeNumber: episode.episode_number,
               isUnreleased: !!(episode.air_date && new Date(episode.air_date) > new Date()),
             }}
+            watched={{ log: watchLog }}
           />
         }
         aside={

@@ -19,8 +19,10 @@ const ratingsQuery = (profileId) =>
 const watchesQuery = (profileId) =>
   supabase
     .from("watch_log")
-    .select("id, media_type, tmdb_id, watched_at, created_at")
+    .select("id, media_type, tmdb_id, tmdb_show_id, season_number, episode_number, watched_at, created_at, is_undated")
     .eq("profile_id", profileId)
+    // A show or season you are still watching is no watch yet. An undated one is.
+    .or("watched_at.not.is.null,is_undated.is.true")
     .order("watched_at", { ascending: false })
     .order("id", { ascending: false });
 
@@ -66,7 +68,7 @@ export function useProfileActivity({ ratingsOf, watchesOf, isComplete = false })
   const stats = useMemo(() => (!isLoading && state.watches ? watchStats(state.watches, today) : null), [state, isLoading, today]);
 
   const streaks = useMemo(
-    () => (!isLoading && state.watches ? streakRuns(state.watches.map((row) => row.watched_at), today) : []),
+    () => (!isLoading && state.watches ? streakRuns(state.watches.map((row) => row.watched_at).filter(Boolean), today) : []),
     [state, isLoading, today],
   );
 
