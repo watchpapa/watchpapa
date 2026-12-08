@@ -1,4 +1,5 @@
 // The Pages Function lives in Frontend/, which has no test runner of its own.
+import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { onRequest } from "../../Frontend/functions/_middleware.js";
 
@@ -41,6 +42,30 @@ describe("Pages middleware meta lookup", () => {
   it("still answers 404 for unknown routes", async () => {
     expect((await load("/no-such-page", CHROME)).res.status).toBe(404);
   });
+});
+
+// Contract: every route of the app (the path="..." of App.jsx) answers 200. The
+// middleware keeps its own list, and a route missing there is served as a 404.
+describe("Pages middleware status", () => {
+  const app = readFileSync(
+    new URL("../../Frontend/src/App.jsx", import.meta.url),
+    "utf8",
+  );
+  const sample = { kind: "movies", username: "ada" };
+  const routes = [...app.matchAll(/path="(\/[^"*]*)"/g)].map(([, path]) =>
+    path.replace(/:(\w+)/g, (_, name) => sample[name] ?? "1"),
+  );
+
+  it.each(routes)("answers 200 for %s", async (path) => {
+    expect((await load(path, CHROME)).res.status).toBe(200);
+  });
+
+  it.each(["/top/movies", "/top/shows"])(
+    "gives crawlers the real tags of %s",
+    async (path) => {
+      expect((await load(path, "Googlebot")).metaCalls).toBe(1);
+    },
+  );
 });
 
 // Contract for the JSON-LD tags: whatever text TMDB sends, it stays data inside

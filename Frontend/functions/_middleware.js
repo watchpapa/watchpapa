@@ -13,7 +13,8 @@
 //     META_AGENTS: the lookup is a second billed request, and browsers set
 //     the same tags themselves once the SPA renders.
 //
-// Keep this in sync with the route table in src/App.jsx.
+// Keep this in sync with the route table in src/App.jsx (a test in
+// worker/test/pagesMiddleware.test.js fails when a route is missing).
 
 const API_BASE = "https://api.watchpapa.tv";
 
@@ -31,6 +32,7 @@ const KNOWN_ROUTES = [
   /^\/shows\/\d+\/seasons\/\d+$/,
   /^\/shows\/\d+\/seasons\/\d+\/episodes\/\d+$/,
   /^\/shows\/tmdb\/\d+$/,
+  /^\/top(\/(movies|shows))?$/,
   /^\/collections$/,
   /^\/collections\/\d+$/,
   /^\/my-services$/,
@@ -47,7 +49,7 @@ const KNOWN_ROUTES = [
   /^\/observe-requests$/,
   /^\/notifications$/,
   /^\/u\/[^/]+$/,
-  /^\/u\/[^/]+\/(observers|observing|ratings)$/,
+  /^\/u\/[^/]+\/(observers|observing|ratings|activity)$/,
   /^\/profile\/edit$/,
   /^\/import$/,
   /^\/admin$/,
@@ -64,6 +66,8 @@ const STATIC_META_PATHS = new Set([
   "/movies",
   "/shows",
   "/people",
+  "/top/movies",
+  "/top/shows",
   "/collections",
   "/calendar",
   "/updates",
