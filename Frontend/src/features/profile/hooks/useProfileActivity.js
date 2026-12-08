@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
+import { fetchAll } from "../../../lib/fetchAll.js";
 import { localDay, mergeActivity, streakRuns, watchStats } from "../../../lib/watchActivity.js";
 import { RATING_ROW_SELECT } from "./useProfileRatings.js";
 
 // Enough of the newest ratings to fill the recent list under any of its tabs.
 const RECENT_RATINGS = 30;
-// The most rows one request returns, so a long history is read in pages.
-const PAGE_SIZE = 1000;
 
 const ratingsQuery = (profileId) =>
   supabase
@@ -26,14 +25,7 @@ const watchesQuery = (profileId) =>
     .order("watched_at", { ascending: false })
     .order("id", { ascending: false });
 
-async function fetchAll(query) {
-  const rows = [];
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data } = await query().range(from, from + PAGE_SIZE - 1);
-    rows.push(...(data ?? []));
-    if ((data?.length ?? 0) < PAGE_SIZE) return rows;
-  }
-}
+const readEvery = async (query) => (await fetchAll(query)).rows;
 
 async function fetchRecent(query) {
   const { data } = await query().limit(RECENT_RATINGS);
@@ -50,10 +42,10 @@ export function useProfileActivity({ ratingsOf, watchesOf, isComplete = false })
 
   useEffect(() => {
     let cancelled = false;
-    const readRatings = isComplete ? fetchAll : fetchRecent;
+    const readRatings = isComplete ? readEvery : fetchRecent;
     Promise.all([
       ratingsOf ? readRatings(() => ratingsQuery(ratingsOf)) : [],
-      watchesOf ? fetchAll(() => watchesQuery(watchesOf)) : null,
+      watchesOf ? readEvery(() => watchesQuery(watchesOf)) : null,
     ]).then(([ratings, watches]) => {
       if (!cancelled) setState({ ratings, watches, owner: `${ratingsOf}|${watchesOf}` });
     });
