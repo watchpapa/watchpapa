@@ -35,7 +35,7 @@ export default [
     // Names from outside are snake_case: database columns, TMDB and Discord
     // fields, postgres.js options. Variables and functions stay camelCase.
     files: [
-      "src/{admin,announcements,content,import,lib,pageMeta,rewards,routes,tmdb}/**/*.js",
+      "src/{admin,announcements,content,import,lib,notify,pageMeta,rewards,routes,tmdb}/**/*.js",
       "src/{alerts,cron,db,monitors,searchQuery}.js",
       "test/**/*.js",
     ],
