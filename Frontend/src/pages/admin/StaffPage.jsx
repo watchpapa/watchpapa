@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import { useStaff } from "../../features/admin/hooks/useStaff.js";
 import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
@@ -16,9 +17,14 @@ function StaffRow({ member, currentUserId, onRoleChange }) {
   const isSelf = member.id === currentUserId;
   const role = Number(member.role);
 
+  const [ask, dialog] = useConfirm();
+
   const change = async (newRole) => {
     const who = `@${member.username ?? member.email}`;
-    if (!window.confirm(newRole === 0 ? `Remove staff access from ${who}?` : `Change ${who} to ${ROLE_LABEL[newRole]}?`)) return;
+    const question = newRole === 0
+      ? { title: "Remove staff access?", message: `${who} loses their staff access.`, confirmLabel: "Remove" }
+      : { title: "Change role?", message: `${who} becomes ${ROLE_LABEL[newRole]}.`, confirmLabel: "Change" };
+    if (!(await ask(question))) return;
     setBusy(true);
     setError(null);
     try { await onRoleChange(member.id, newRole); } catch (e) { setError(e.message); }
@@ -27,6 +33,7 @@ function StaffRow({ member, currentUserId, onRoleChange }) {
 
   return (
     <div className="border-b border-border py-4">
+      {dialog}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

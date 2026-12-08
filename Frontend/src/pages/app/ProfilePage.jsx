@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import { Link, useParams } from "react-router-dom";
 import AppLayout from "../../layouts/AppLayout.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -37,6 +38,7 @@ function CountLink({ to, value, label }) {
 
 // Observe + block controls shown on another user's profile.
 function ObserveControls({ targetId, targetIsPrivate, session, onChange }) {
+  const [ask, dialog] = useConfirm();
   const { status, isBlocked, loading, busy, observe, unobserve, block, unblock } = useObserve(targetId, session);
 
   if (loading) return <Skeleton className="h-9 w-28" />;
@@ -52,7 +54,7 @@ function ObserveControls({ targetId, targetIsPrivate, session, onChange }) {
     afterChange();
   };
   const handleBlock = async () => {
-    if (!window.confirm("Block this user? Any observe relationship between you will be removed.")) return;
+    if (!(await ask({ title: "Block this user?", message: "Any observe relationship between you will be removed.", confirmLabel: "Block" }))) return;
     await block();
     afterChange();
   };
@@ -67,6 +69,7 @@ function ObserveControls({ targetId, targetIsPrivate, session, onChange }) {
         <Button size="sm" onClick={handleObserve} loading={busy}>{targetIsPrivate ? "Request to observe" : "Observe"}</Button>
       )}
       <Button variant="outline" size="sm" onClick={handleBlock} disabled={busy}>Block</Button>
+      {dialog}
     </>
   );
 }

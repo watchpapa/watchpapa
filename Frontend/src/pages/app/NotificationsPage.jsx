@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import AppLayout from "../../layouts/AppLayout.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import PageContainer from "../../components/ui/PageContainer.jsx";
@@ -30,8 +31,10 @@ function NotificationsPage({ session }) {
   const [clearing, setClearing] = useState(false);
   const [muted, setMuted] = useState(null); // the notice whose title was just muted
 
+  const [ask, dialog] = useConfirm();
+
   const handleClearAll = async () => {
-    if (!window.confirm("Delete all notifications? This cannot be undone.")) return;
+    if (!(await ask({ title: "Delete all notifications?", message: "This cannot be undone.", confirmLabel: "Delete all" }))) return;
     setClearing(true);
     await clearAll();
     setClearing(false);
@@ -80,6 +83,7 @@ function NotificationsPage({ session }) {
         {items.length > 0 && <NotificationList items={items} onMute={mute} />}
         {items.length > 0 && <LoadMoreButton onClick={loadMore} loading={loading} hasMore={hasMore} className="mt-6" />}
       </PageContainer>
+      {dialog}
     </AppLayout>
   );
 }

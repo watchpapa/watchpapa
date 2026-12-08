@@ -1,8 +1,10 @@
 import { useEditor, EditorContent } from "@tiptap/react";
+import { useState } from "react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
+import Button from "./Button.jsx";
 import "./RichTextEditor.css";
 
 function ToolbarBtn({ onClick, active, title, children, className = "" }) {
@@ -26,22 +28,35 @@ function Divider() {
   return <span className="mx-1 self-stretch w-px bg-surface-4" aria-hidden />;
 }
 
-function LinkButton({ editor }) {
-  const setLink = () => {
-    const prev = editor.getAttributes("link").href ?? "";
-    const url = window.prompt("URL", prev);
-    if (url === null) return;
-    if (url === "") { editor.chain().focus().unsetLink().run(); return; }
-    editor.chain().focus().setLink({ href: url, target: "_blank" }).run();
+// The link's address, asked under the toolbar. Saving it empty removes the link.
+function LinkForm({ editor, onDone }) {
+  const [url, setUrl] = useState(() => editor.getAttributes("link").href ?? "");
+  const save = () => {
+    if (url) editor.chain().focus().setLink({ href: url, target: "_blank" }).run();
+    else editor.chain().focus().unsetLink().run();
+    onDone();
   };
   return (
-    <ToolbarBtn onClick={setLink} active={editor.isActive("link")} title="Link">
-      ⚭
-    </ToolbarBtn>
+    <div className="flex items-center gap-2 border-b border-border px-2 py-1.5">
+      <input
+        autoFocus
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") { e.preventDefault(); save(); }
+          if (e.key === "Escape") { e.stopPropagation(); onDone(); }
+        }}
+        aria-label="Link address"
+        placeholder="https://"
+        className="h-8 min-w-0 flex-1 rounded-md border border-border-strong bg-surface-3 px-2 text-sm text-white outline-none focus:border-brand-light"
+      />
+      <Button size="xs" onClick={save}>Save</Button>
+      <Button size="xs" variant="ghost" onClick={onDone}>Cancel</Button>
+    </div>
   );
 }
 
-function Toolbar({ editor }) {
+function Toolbar({ editor, onLink }) {
   if (!editor) return null;
 
   return (
@@ -87,7 +102,9 @@ function Toolbar({ editor }) {
       <Divider />
 
       {/* Link + HR */}
-      <LinkButton editor={editor} />
+      <ToolbarBtn onClick={onLink} active={editor.isActive("link")} title="Link">
+        ⚭
+      </ToolbarBtn>
       <ToolbarBtn onClick={() => editor.chain().focus().setHorizontalRule().run()}
         active={false} title="Horizontal rule">—</ToolbarBtn>
 
@@ -103,6 +120,7 @@ function Toolbar({ editor }) {
 }
 
 function RichTextEditor({ value, onChange, placeholder = "Write something…", fill = false }) {
+  const [isLinking, setLinking] = useState(false);
   const editor = useEditor({
     extensions: [
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
@@ -120,7 +138,8 @@ function RichTextEditor({ value, onChange, placeholder = "Write something…", f
     <div
       className={`rich-editor flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface-2 focus-within:border-border-hover ${fill ? "rich-editor--fill" : ""}`}
     >
-      <Toolbar editor={editor} />
+      <Toolbar editor={editor} onLink={() => setLinking((isOpen) => !isOpen)} />
+      {isLinking && editor && <LinkForm editor={editor} onDone={() => setLinking(false)} />}
       <div className="rich-editor__scroll min-h-0 overflow-y-auto overscroll-contain">
         <EditorContent editor={editor} />
       </div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import { useRewardCodes } from "../../features/admin/hooks/useRewardCodes.js";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import PillTabs from "../../components/ui/PillTabs.jsx";
@@ -70,10 +71,11 @@ function RewardCodesPage() {
   // Bulk
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkError, setBulkError] = useState(null);
+  const [ask, dialog] = useConfirm();
   const handleBulk = async (action) => {
     const ids = [...selected];
     if (!ids.length) return;
-    if (action === "delete" && !window.confirm(`Delete ${ids.length} code(s)? This cannot be undone.`)) return;
+    if (action === "delete" && !(await ask({ title: `Delete ${ids.length} code(s)?`, message: "This cannot be undone.", confirmLabel: "Delete" }))) return;
     setBulkBusy(true);
     setBulkError(null);
     try { await bulkAction(action, ids); setSelected(new Set()); reload(); } catch (e) { setBulkError(e.message); }
@@ -287,6 +289,7 @@ function RewardCodesPage() {
           </ul>
         )}
       </Modal>
+      {dialog}
     </div>
   );
 }

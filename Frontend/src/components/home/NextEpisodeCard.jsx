@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Button from "../ui/Button.jsx";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import PosterThumb from "./PosterThumb.jsx";
 import { ProgressBar } from "../watchlist/WatchProgress.jsx";
 import { cn } from "../../lib/cn.js";
@@ -26,7 +27,21 @@ function Still({ card, className }) {
 }
 
 // It sits close to the other buttons, so a stray tap must not give a show up.
-const stopQuestion = (name) => `Stop watching ${name}? It leaves your list and its notifications stop. Logging an episode of it brings it back.`;
+function StopButton({ card, isBusy, onStop }) {
+  const [ask, dialog] = useConfirm();
+  const stop = async () => {
+    const message = `${card.show.name} leaves your list and its notifications stop. Logging an episode of it brings it back.`;
+    if (await ask({ title: "Stop watching?", message, confirmLabel: "Stop watching", cancelLabel: "Keep watching" })) onStop(card);
+  };
+  return (
+    <>
+      <button type="button" onClick={stop} disabled={isBusy} className="min-h-8 underline hover:text-white">
+        Stopped watching
+      </button>
+      {dialog}
+    </>
+  );
+}
 
 // The show, its next episode, the progress bar and, under it, `summary` beside the
 // way to give the show up.
@@ -43,12 +58,10 @@ function Facts({ card, summary, isBusy, onStop }) {
         {episode.name}
       </Link>
       <ProgressBar watched={watched} total={total} label={`Episodes of ${show.name} watched`} className="mt-2 h-1" />
-      <p className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-text-faint">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-text-faint">
         <span className="tabular-nums">{summary}</span>
-        <button type="button" onClick={() => window.confirm(stopQuestion(show.name)) && onStop(card)} disabled={isBusy} className="min-h-8 underline hover:text-white">
-          Stopped watching
-        </button>
-      </p>
+        <StopButton card={card} isBusy={isBusy} onStop={onStop} />
+      </div>
     </>
   );
 }

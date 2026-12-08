@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useConfirm } from "../../hooks/useConfirm.jsx";
 import { useAdminAnnouncements } from "../../features/admin/hooks/useAdminAnnouncements.js";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import PillTabs from "../../components/ui/PillTabs.jsx";
@@ -16,8 +17,9 @@ function fmt(iso) {
 function PostRow({ post, onRestore, onDelete }) {
   const [busy, setBusy] = useState(false);
   const handleRestore = async () => { setBusy(true); await onRestore(post.id); setBusy(false); };
+  const [ask, dialog] = useConfirm();
   const handleDelete = async () => {
-    if (!window.confirm(`Permanently delete "${post.title}"? This cannot be undone.`)) return;
+    if (!(await ask({ title: "Delete this post?", message: `"${post.title}" is deleted for good.`, confirmLabel: "Delete" }))) return;
     setBusy(true);
     await onDelete(post.id);
     setBusy(false);
@@ -25,6 +27,7 @@ function PostRow({ post, onRestore, onDelete }) {
 
   return (
     <div className={`border-b border-border py-4 ${post.archived ? "opacity-70" : ""}`}>
+      {dialog}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
