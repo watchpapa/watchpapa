@@ -6,7 +6,7 @@ import { useEscapeKey } from "../../hooks/useEscapeKey.js";
 
 const MARGIN = 8;
 
-// Anchored floating panel, portaled to <body> (so backdrop-blur ancestors can't
+// Anchored floating panel, portaled to <body> (so ancestors can't
 // clip it) and clamped to the viewport so it never runs off a phone screen.
 // Positioning writes straight to the element's style (an external system),
 // re-measured on resize/scroll — no layout state round-trips.

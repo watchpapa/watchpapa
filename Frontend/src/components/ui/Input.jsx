@@ -13,7 +13,7 @@ const Input = forwardRef(function Input({ className, type = "text", size = "lg",
       ref={ref}
       type={type}
       className={cn(
-        "w-full border border-border-strong bg-surface-3/80 font-medium text-white placeholder:text-text-faint shadow-sm outline-none transition focus:border-brand-light focus:ring-1 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-red-500/70 aria-[invalid=true]:focus:ring-red-500/60",
+        "w-full border border-field bg-surface-3/80 font-medium text-white placeholder:text-text-faint shadow-sm outline-none transition focus:border-brand-light focus:ring-1 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-red-500/70 aria-[invalid=true]:focus:ring-red-500/60",
         SIZES[size] ?? SIZES.lg,
         className,
       )}

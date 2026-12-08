@@ -12,6 +12,15 @@ These need a signed-in browser. The public endpoints were already checked.
 - [ ] Run a small import. It should move forward within a minute or two.
 - [ ] Open a movie page and a show page.
 
+## Redesign (branch `redesign/hallmark`)
+
+The style is written down in [design.md](../design.md). Navigation, home, movie and show pages are done.
+
+- [ ] Review the core pages, then apply the same layout rules to the remaining pages (season, episode, person, browse, search, auth, settings, profile, watchlists, calendar, admin, static pages).
+- [ ] Clear the copy findings left by the design check (dashes, dot separators and spaced capitals on pages not redone yet).
+- [ ] Finish review of the redesign (Hallmark `references/gates.md`, section 6).
+- [ ] Before shipping: add the release note and update the user guides where they describe the old layout.
+
 ## Fixes
 
 Details are in [security/security.md](security/security.md), under "Other threats".
@@ -19,6 +28,7 @@ Details are in [security/security.md](security/security.md), under "Other threat
 - [ ] Stop one large import from making everyone else wait, and limit the jobs one user can queue.
 - [ ] Answer 400, not 500, to malformed input.
 - [ ] Stop admins from granting an upgrade to their own account.
+- [ ] "Where to watch" starts on the first country in the list (Andorra) for visitors with no region set. Pick a better default.
 
 ## Clean-up
 

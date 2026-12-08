@@ -115,9 +115,9 @@ watchpapa/
 │   ├── features/rating/hooks/        # useRating(mediaType, tmdbId, session, {tmdbShowId,seasonNumber,episodeNumber}), useCommunityRatings(mediaType, tmdbId)
 │   ├── features/profile/hooks/       # useProfileData(username, session), useProfileRatings(profileId), useProfileStats(profileId, ownerTier), useEditProfile(session), useProfileRecapStats(profileId, tier) — fetches last 30 days of user_rating and aggregates into weekly/monthly windows client-side
 │   ├── features/follows/hooks/       # useFollows(session), useOverageStatus(session, refreshKey) — NOTE: ReleasesCalendarPage and FollowsPage derive overage live from reactive arrays instead of calling this hook
-│   ├── features/home/hooks/          # useHomeData(session, showAdult) — Popular/Suggested/"Popular · On Your Services"/"Suggested · On Your Services"/Coming Soon/Movies/Shows; row set + order + visibility driven by lib/homeRows.js + prefs.homeRowOrder/homeHiddenRows. useSuggestionSeeds(session) — gathers ratings+watched titles as recommendation seeds. Both Suggested rows paginate (`hasMoreSuggested*`/`loadMoreSuggested*`) by incrementing `page` on `/api/content/recommendations` while folding every shown id into `exclude`
+│   ├── features/home/hooks/          # useHomeData(session, showAdult) — Popular/Suggested/"Popular on your services"/"Suggested on your services"/Coming soon/Movies/Shows; row set + order + visibility driven by lib/homeRows.js + prefs.homeRowOrder/homeHiddenRows. useSuggestionSeeds(session) — gathers ratings+watched titles as recommendation seeds. Both Suggested rows paginate (`hasMoreSuggested*`/`loadMoreSuggested*`) by incrementing `page` on `/api/content/recommendations` while folding every shown id into `exclude`
 │   ├── features/collection/hooks/    # useCollectionData(id, session) — GET /api/content/collection/:id + follow state for its `parts`; backs CollectionPage
-│   ├── features/myServices/hooks/    # useMyServicesPageData(session, showAdult, tier) — merged movie+show Popular/Top Rated (sort=rated)/Suggested (resultsOnMyServices, paginated) rows + one discover-with-provider-filter row per movie genre and per show genre; backs MyServicesPage (Pro+ + provider/region picked, else gated)
+│   ├── features/myServices/hooks/    # useMyServicesPageData(session, showAdult, tier) — merged movie+show Popular/Top rated (sort=rated)/Suggested (resultsOnMyServices, paginated) rows + one discover-with-provider-filter row per movie genre and per show genre; backs MyServicesPage (Pro+ + provider/region picked, else gated)
 │   ├── components/
 │   │   ├── watchlist/                # AddToWatchlistButton — auto-adds to first list (upserts, since a watched title's row may need reactivating), toast + checklist picker (multi-list); compact prop for WatchlistsPage; WatchedPanel (rewatch diary — see below)
 │   │   ├── rating/                   # HeartDisplay, RatingInput, RatingButton, RatingSidebar (always-visible sidebar widget), RatingHistogram (bar tooltips on hover), RatingHistoryPanel (only renders once a rating has changed at least once — see useRatingHistory.js)
@@ -132,7 +132,7 @@ watchpapa/
 │   │   ├── layout/                   # navigation.js (the IA: BROWSE/MORE/LIBRARY/SOCIAL/ACCOUNT link lists + useNavModel), Navbar (logo · text nav md+ with "More ▾" popover · search field lg+ / icon panel below · Radar · bell · account), AccountMenu (AccountMenuContent + AccountMenuButton: click-to-open avatar → Popover md+ / Sheet <md), MobileDrawer (left Sheet, every destination grouped), BottomTabBar (<md: Home · Browse · Search/My Services (per-user pref, Pro+ only) · Radar · You), NotificationBell (Popover, unread from CurrentUserContext), Footer, Breadcrumbs, PosterBackground
 │   │   ├── ui/                       # Button, Input, Toggle, Select, Avatar, MediaSearchModal (movie/show search picker, shared by FavouritesEditor [both] + AvatarPicker [movies only]), OtpInput, PageHead, RichTextEditor, OverLimitBanner, …
 │   │   ├── detail/                   # DetailPageLayout (hero + single-mount activity aside; see "Detail pages" below), DetailHero, MediaActionPanel, PosterCard (download button in the corner — fetches via tmdbImgProxied/`/api/image-proxy` at `original` size, since the raw TMDB CDN URL isn't fetchable cross-origin; shared by Movie/Show/Season/CollectionPage), CastGrid, FollowButton (blockedLabel prop), WhereToWatch (streaming-provider panel), AdminResyncButton (admin-only, role 4; shown on Movie/Show/Person pages), …
-│   │   ├── home/                     # MediaCard, MediaGrid, MediaRow, SearchBar (autoFocus prop for the Navbar dropdown; also used inline on AppHomePage/MoviesPage/ShowsPage)
+│   │   ├── home/                     # MediaCard, MediaGrid, MediaRow, ContentHero, ComingSoonList, QuickFollow, HeroBanner, SearchBar (autoFocus prop for the Navbar dropdown; also used inline on AppHomePage/MoviesPage/ShowsPage)
 │   │   ├── auth/                     # AdminRoute (route guard)
 │   │   ├── subscription/             # EarlyAdopterBanner, UpgradePromptToast, TierRewardModal (one-time "you've been upgraded" popup — reads unacked `tier_reward` rows, mounted in AppLayout)
 │   │   └── static/                   # InfoPageShell
@@ -263,10 +263,10 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/{movies,shows,people}/tmdb/:tmdbId` | Public | `TmdbRedirect` | legacy → `<Navigate>` to `/{kind}/:tmdbId` |
 | `/collections` | Public | `CollectionsPage` | Search-only collection browser (TMDB has no "list all collections" endpoint) — a search box + result grid of `CollectionCard`s linking into `/collections/:id` |
 | `/collections/:id` | Public | `CollectionPage` | TMDB collection hub — banner + overview + a `MediaGrid` of `parts` (movies only, TMDB has no show collections); linked from `MoviePage` when `movie.collection` is set |
-| `/my-services` | Public | `MyServicesPage` | Full browse page for "your services" (Pro+ + at least one provider/region picked in Settings, else an upgrade/setup prompt): Popular, Suggested For You, Top Rated (all provider-filtered, paginated), plus one "Popular on `<service>`" row per provider the user picked |
+| `/my-services` | Public | `MyServicesPage` | Full browse page for "your services" (Pro+ + at least one provider/region picked in Settings, else an upgrade/setup prompt): Popular, Suggested for you, Top rated (all provider-filtered, paginated), plus one "Popular on `<service>`" row per provider the user picked |
 | `/people` | Public | `PeoplePage` | |
 | `/people/:id` | Public | `PersonPage` | |
-| `/calendar` | Protected | `ReleasesCalendarPage` | Requires session (redirects to `/login` signed-out — the calendar is entirely a followed-titles view). Today's releases highlighted amber; multiple episodes from same season collapse to "Season X"; hovered day scales 6% with purple border; calendar blocked (overage gate) when follow count exceeds tier limit — computed live from reactive arrays. Desktop always shows the month grid; phone has a List ⇆ Week toggle (`mobileView` state, defaults to List). Week view = 7 Mon–Sun full-width rows for one calendar-row week with its own ‹ prev / next › + "This week" nav (`weekIdx` into that month's `toWeeks()` rows; edge nav rolls to the adjacent month). Days outside the loaded month render greyed with no entries — `useCalendarData` is month-scoped |
+| `/calendar` | Protected | `ReleasesCalendarPage` | Requires session (redirects to `/login` signed-out — the calendar is entirely a followed-titles view). Today's releases highlighted amber; multiple episodes from same season collapse to "Season X"; hovered day scales 6% with a light border; calendar blocked (overage gate) when follow count exceeds tier limit — computed live from reactive arrays. Desktop always shows the month grid; phone has a List ⇆ Week toggle (`mobileView` state, defaults to List). Week view = 7 Mon–Sun full-width rows for one calendar-row week with its own ‹ prev / next › + "This week" nav (`weekIdx` into that month's `toWeeks()` rows; edge nav rolls to the adjacent month). Days outside the loaded month render greyed with no entries — `useCalendarData` is month-scoped |
 | `/updates` | Public | `UpdatesPage` | Announcements feed |
 | `/subscription` | Public | `SubscriptionPage` | |
 | `/about`, `/help`, `/terms`, `/contact`, `/privacy`, `/certifications` | Public | `StaticInfoPages` | Footer pages, rewritten 2026-09-05 to match the current feature set (see Recent Fixes). Internal links use `<Link>`; `LAST_UPDATED` const at the top of the file is the Terms/Privacy "last updated" date — bump it whenever either changes.  `/certifications` (`CertificationsInfoPage`) explains movie/show certifications with a per-country lookup table off `/api/content/certifications`; linked from the badge on `MoviePage`/`ShowPage` and the footer |
@@ -543,8 +543,8 @@ The 15 mirror tables still exist as **empty scaffolding** (migration 031 `TRUNCA
 
 - Movie/show detail + `/batch` append `watch/providers`; `tmdb/watchProviders.js` `compactWatchProviders()` reshapes TMDB's ~50-region payload into `{ providers: {id:{name,logo_path}}, regions: {ISO:{link,flatrate:[ids],rent:[ids],buy:[ids],free:[ids],ads:[ids]}} }` — provider metadata is deduped once instead of repeated per region.
 - New routes `GET /api/content/watch/regions` and `GET /api/content/watch/providers?type=movie|tv|all&region=` wrap TMDB's `/watch/providers/{regions,movie,tv}` for the Settings pickers (`features/preferences/hooks/useWatchProviderCatalog.js`).
-- `components/detail/WhereToWatch.jsx` renders the panel on `MoviePage`/`ShowPage` (region tabs from the user's `setting_watch_regions` — open to every tier). `features/content/hooks/useMediaBrowse.js` (`/movies`/`/shows`) and `features/home/hooks/useHomeData.js` (`/`, row titled "Popular · On Your Services") both add an "Available on your services" row via `/discover/:type?with_watch_providers=&watch_region=&with_watch_monetization_types=flatrate|free|ads`, shown only once the user has picked providers — which, being Pro+ only (below), means the row itself is implicitly Pro+ only with no extra gating needed at the row level. The full `/my-services` page (`MyServicesPage.jsx` + `features/myServices/hooks/useMyServicesPageData.js`) is the dedicated version of that same row set — Popular, Top Rated (`sort=rated`), Suggested For You, and one "Popular on `<service>`" row per provider the user picked (each just that single provider's id in `with_watch_providers`, not personalized — same discover mechanism as Popular, not the recommendations engine) — gated the same way (Pro+ + at least one provider/region picked, else an upgrade/setup prompt). Provider names for those row titles come from `useWatchProviderList(region)` (same catalog hook Settings uses).
-- **Choosing specific providers ("My streaming services" in Settings, `setting_watch_providers`) is Pro/Pro+/God only** — watch **regions** stay open to everyone (migration 034 `guard_profile_watch_providers_tier` trigger; `SettingsPage.jsx` shows an upgrade prompt instead of the provider grid below Pro). Browsing a region's full "Where to watch" listing was never gated — only marking *which* providers are yours (highlighting + the "Popular · On Your Services" / "Suggested For You · On Your Services" home rows) is.
+- `components/detail/WhereToWatch.jsx` renders the panel on `MoviePage`/`ShowPage` (region tabs from the user's `setting_watch_regions` — open to every tier). `features/content/hooks/useMediaBrowse.js` (`/movies`/`/shows`) and `features/home/hooks/useHomeData.js` (`/`, row titled "Popular on your services") both add an "Available on your services" row via `/discover/:type?with_watch_providers=&watch_region=&with_watch_monetization_types=flatrate|free|ads`, shown only once the user has picked providers — which, being Pro+ only (below), means the row itself is implicitly Pro+ only with no extra gating needed at the row level. The full `/my-services` page (`MyServicesPage.jsx` + `features/myServices/hooks/useMyServicesPageData.js`) is the dedicated version of that same row set — Popular, Top rated (`sort=rated`), Suggested for you, and one "Popular on `<service>`" row per provider the user picked (each just that single provider's id in `with_watch_providers`, not personalized — same discover mechanism as Popular, not the recommendations engine) — gated the same way (Pro+ + at least one provider/region picked, else an upgrade/setup prompt). Provider names for those row titles come from `useWatchProviderList(region)` (same catalog hook Settings uses).
+- **Choosing specific providers ("My streaming services" in Settings, `setting_watch_providers`) is Pro/Pro+/God only** — watch **regions** stay open to everyone (migration 034 `guard_profile_watch_providers_tier` trigger; `SettingsPage.jsx` shows an upgrade prompt instead of the provider grid below Pro). Browsing a region's full "Where to watch" listing was never gated — only marking *which* providers are yours (highlighting + the "Popular on your services" / "Suggested on your services" home rows) is.
 - **JustWatch attribution is mandatory** per TMDB's terms — every surface showing provider data (Settings provider grid, `WhereToWatch`) credits JustWatch (`lib/constants.js` `JUSTWATCH_ATTRIBUTION_URL`).
 - **No subtitle/audio-language data is available.** TMDB's watch-provider integration (sourced from JustWatch) only returns `{provider_id, provider_name, logo_path, display_priority}` per region/bucket — nothing about which language tracks a given platform offers for a given title in a given region. That data isn't exposed by TMDB's free API at all (JustWatch's own paid Partner API has it, TMDB's integration doesn't). Not implementable without a different, paid data source.
 
@@ -557,7 +557,7 @@ No collaborative-filtering/ML infrastructure of our own — candidates come from
 - **Response is per-user and never edge-cached** (`Cache-Control: private`) — but the underlying per-seed TMDB `/recommendations` calls ARE cached the normal way (keyed on id+language via `tmdbFetch`), so an overlapping seed pool across users/requests still hits a warm cache.
 - Seeds + exclusions come from the Frontend, which already has this data: `features/home/hooks/useSuggestionSeeds.js` — seeds are the user's own ratings ≥6/10 (best first, ≤10) plus watched-but-unrated watchlist items (≤10); exclude is every rated, watchlisted, or followed movie/show (so nothing already known is "suggested"). Movie/show ratings only feed seeds — season/episode ratings aren't used as seeds (v1 scope), but a show rated only via seasons/episodes (never the show itself) is still added to the exclude list once every real season is covered (all seasons rated, or every episode in each season rated) — checked via a capped (`MAX_COMPLETION_CHECKS`=15) per-show `/api/content/show/:id` lookup against the user's `user_rating` season/episode rows.
 - `features/home/hooks/useHomeData.js` calls the endpoint once seeds are ready, passing `providers`/`watchRegion` only when the user has picked streaming services (Pro+, see below) — so `resultsOnMyServices` (and therefore the second row) is naturally Pro+-only with no separate gating. A user with no ratings/watched titles yet gets no seeds, so neither row renders — same "just don't show the empty row" convention as every other home row.
-- Row names: **"Suggested For You"** and **"Suggested For You · On Your Services"**, both on `/`; `/my-services` has its own "Suggested For You" row backed by the same endpoint.
+- Row names: **"Suggested for you"** and **"Suggested on your services"**, both on `/`; `/my-services` has its own "Suggested for you" row backed by the same endpoint.
 - **Infinite scroll:** both rows paginate via `page` (default 1) in the request body — page `n>1` re-fetches each seed's TMDB `/recommendations` at TMDB page `n` instead of page 1. Since the endpoint is stateless/per-user (no server-side "already sent" state), the Frontend (`useHomeData.js`/`useMyServicesPageData.js`) keeps a running set of every id it has already shown and folds it into `exclude` on every call — that's what stops later pages from repeating earlier ones. A page coming back empty means that seed pool is exhausted, so `hasMore` flips false and the row's `MediaRow` stops asking for more.
 
 ### Collections
@@ -660,28 +660,21 @@ Three `profile.avatar_type` values, no Worker involvement — all pure Frontend 
 
 ## Visual Design (frontend)
 
-Dark-first, cinematic, **refined-purple** identity. No design-token/`@theme` system and
-no font change — the original `globals.css` (`#111320` bg, `#8383e7` text, Proxima
-Nova→Avenir→system stack) is intact. The redesign is class-level only, using the existing
-palette pushed vivid. Key recurring conventions introduced:
+Black and white, editorial. **[design.md](design.md) is the source of truth** (colour, type, layout
+rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines are the Hallmark
+stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
+branch `redesign/hallmark` (2026-12-08): navigation, home, movie and show pages recomposed; other
+pages only take the new tokens so far. The dated sections below describe structure and behaviour;
+where they mention a colour or effect, `design.md` wins.
 
-- **Accent.** Brand violet `#6f6fdc` (gradients/borders/focus), bright accent `#c084fc`
-  (labels, "trending"), with `#8b8bff`/`#a78bfa` highlights. Cards/panels: border `#2a3570`
-  (or `/50` for subtle dividers), surface `#141728`/`#12163a`, page `#111320`.
-- **Primary buttons / tabs** = purple gradient `from-[#6f6fdc] to-[#4b3bb0]` + soft glow
-  shadow. The shared `components/ui/Button.jsx` is this filled gradient. Active tabs
-  (Watchlists, Follows) reuse it.
-- **Section headings** = white text with a vertical gradient accent bar
-  (`from-[#c084fc] to-[#6f6fdc]`) — see `MediaRow`, `MediaGrid`, People/Search/Watchlists.
-- **Cards** (`MediaCard`, person rows, watchlist cards, cast) lift on hover
-  (`-translate-y`), gain a `#6f6fdc` border + glow shadow, and posters zoom. `MediaCard`
-  shows status badges (following ✓ ring, releasing-soon gold pill).
-- **Home hero** = `components/home/ContentHero.jsx`: full-bleed cinematic banner built from
-  the top `popular` items (blurred saturated backdrop + scrims, poster, title, CTAs,
-  thumbnail strip, and a "what is watchpapa" intro panel on the right). Full-bleed uses
-  `width:100vw; margin-inline: calc(50% - 50vw)`. Falls back to `HeroBanner` while loading.
-- **Glass** treatment (`bg-…/70-80` + `backdrop-blur`) on the navbar, detail panels, and
-  search dropdown. `InfoPageShell` styles all static/info pages (accent headings + prose).
+- **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
+  poster strip that swaps the title; on `lg+` `ComingSoonList` sits beside it at the same height,
+  soonest first, scrolling inside (the Coming soon row is hidden there). `HeroBanner` is a static
+  block shown while loading. Cards follow through `QuickFollow`. The home lead's description line
+  needs `overview` on Worker cards (`worker/src/tmdb/cards.js`).
+- **Title pages**: `DetailPageLayout` takes `title, subtitle, meta[], backdropPath, poster, actions,
+  panel, aside, after, children`. `Story` (tagline + synopsis), `FactList` (details), `CastGrid`
+  (first 12), `CrewSection` (first two departments).
 
 ### UI foundations (2026-09 redesign)
 
@@ -703,7 +696,7 @@ palette pushed vivid. Key recurring conventions introduced:
   success, size xs–lg, `loading`, `icon`, `to`/`href`), `IconButton` (label required, `badge`),
   `Switch` (44×24, replaces the 176px `Toggle` in dense rows), `Badge`, `PillTabs` (scrollable
   tablist), `Select` (native, `size`/`full`), `PageContainer` (`narrow|reading|standard|wide|full`),
-  `PageHeader` (gradient-bar h1 + actions + toolbar slot), `SectionTitle`, `EmptyState`,
+  `PageHeader` (h1 + actions + toolbar slot), `SectionTitle`, `EmptyState`,
   `ErrorNote`, `Skeleton` (+ `SkeletonPoster/Grid/Row/Lines`), `LoadMoreButton`, `Popover`
   (portaled, viewport-clamped, flips), `Sheet` (bottom sheet; side panel on `left`/`right` and
   automatically on rotated phones), `Modal` (full-screen `<sm`), `Menu`/`MenuGroup`/`MenuItem`/
@@ -714,9 +707,9 @@ palette pushed vivid. Key recurring conventions introduced:
 
 ### Detail pages (2026-09 redesign, phase 3)
 
-- `components/detail/DetailPageLayout.jsx` props: `title, subtitle, meta[], backdropPath, poster, actions, panel, children`. `DetailHero.jsx` renders the blurred backdrop + poster (`<lg` only) + title + meta chips ("1999 · 2h 16m · PG-13 · Directed by …") + actions (Follow). Below `lg` the `<aside>` is a full-width block holding the activity panel (poster hidden — it's in the hero); at `lg+` it's a 240px sticky column with poster + panel. **The panel is mounted once** — an earlier version rendered it in both a hidden sidebar and the content column, and the two `useRating`/`useItemWatchlistStatus` instances drifted apart. A slim fixed title bar appears under the header on phones once the hero scrolls away. The old per-page "facts" list is gone (the Details panel already has it).
+- `components/detail/DetailPageLayout.jsx`: `DetailHero.jsx` renders the unblurred full-width still, then poster, title, facts and actions (Follow). **The panel is mounted once** — an earlier version rendered it in both a hidden sidebar and the content column, and the two `useRating`/`useItemWatchlistStatus` instances drifted apart. Below `lg` the `<aside>` is a full-width block holding the activity panel. A slim fixed title bar appears under the header on phones once the hero scrolls away.
 - `components/detail/MediaActionPanel.jsx` ("Your activity") replaces the stack of seven self-margined widgets: `RatingSidebar` (hearts 30px on 40px hit areas; rated → "Change"/"Clear" buttons), then a `grid-cols-3` row of `ActionChip`s — `WatchedPanel` (unwatched: one tap logs today; watched: green "Watched · N×" chip opening the rewatch diary as a `Popover` on `md+` / `Sheet` on phones: dated "Log another watch" + history with per-entry remove), `AddToWatchlistButton variant="chip"` (picker is a `Popover`/`Sheet` too — the old absolutely-positioned `min-w-max` toast is gone), Share — then `RatingHistogram`, then `RatingHistoryPanel` + `ObservedRatingsPanel` as consistent collapsible rows. Movie/Show pass `watched` + `watchlist` + `onShare`; Season/Episode/Person only `rating` (or no panel for people).
-- `FollowButton` and `MediaCard`'s pill show "✓ Following ✕" on every device (no hover-only label swap). `CastGrid` scales avatars 56→80px with 3/4/5/6/8 columns. `WhereToWatch` region tabs and `PersonPage` filmography filters use `PillTabs`.
+- `FollowButton` shows "✓ Following ✕" on every device (no hover-only label swap); cards use the square `QuickFollow`. `CastGrid` shows 2:3 portraits in 3/4/6 columns. `WhereToWatch` region tabs and `PersonPage` filmography filters use `PillTabs`.
 
 ### Responsive sweep (2026-09 redesign, phase 7)
 

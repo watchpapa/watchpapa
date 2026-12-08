@@ -42,7 +42,7 @@ function OAuthButtons({ disabled = false, onError, label = "or continue with" })
 
   return (
     <div className="mt-5">
-      <div className="mb-3 flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-text-faint">
+      <div className="mb-3 flex items-center gap-3 text-xs font-semibold first-letter:capitalize text-text-faint">
         <span className="h-px flex-1 bg-border/60" />
         <span>{label}</span>
         <span className="h-px flex-1 bg-border/60" />

@@ -66,7 +66,7 @@ function PosterBackground() {
             ))}
           </div>
         )}
-        <div className="absolute inset-0 bg-[#0c1026]/85 backdrop-blur-[10px]" />
+        <div className="absolute inset-0 bg-surface/85 backdrop-blur-[10px]" />
       </div>
     </>
   );

@@ -6,7 +6,7 @@ function ReportBugButton() {
       href="https://forms.gle/VeLj9nSa2zNfxfCYA"
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed right-3 z-[60] flex h-10 items-center gap-2 rounded-full border border-brand bg-gradient-to-b from-[rgba(8,11,46,0.92)] to-[rgba(14,19,66,0.96)] px-3 text-[13px] font-extrabold text-heading shadow-[0_4px_16px_rgba(0,0,0,0.4)] backdrop-blur-[10px] transition hover:text-[#a0a0f7] hover:shadow-[0_4px_20px_rgba(131,131,231,0.25)] sm:right-5 sm:px-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:bottom-5 landscape-short:bottom-3"
+      className="fixed right-3 z-[60] flex h-10 items-center gap-2 rounded-full border border-border-strong bg-surface-2 px-3 text-[13px] font-semibold text-text transition hover:border-border-hover hover:text-white sm:right-5 sm:px-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:bottom-5 landscape-short:bottom-3"
       aria-label="Report a bug"
       title="Report a bug"
     >

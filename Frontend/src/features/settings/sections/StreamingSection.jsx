@@ -78,10 +78,10 @@ function ProviderGrid({ providers, selectedIds, onToggle, disabled }) {
                 {p.logo_path ? (
                   <img src={tmdbImg(p.logo_path, "w92")} alt="" className="h-full w-full object-cover" loading="lazy" />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center bg-surface-3 text-[10px] text-text-dim">{p.name.slice(0, 2)}</div>
+                  <div className="flex h-full w-full items-center justify-center bg-surface-3 text-xs text-text-dim">{p.name.slice(0, 2)}</div>
                 )}
               </div>
-              <span className="line-clamp-1 max-w-full text-center text-[10px] text-text-muted">{p.name}</span>
+              <span className="line-clamp-1 max-w-full text-center text-xs text-text-muted">{p.name}</span>
             </button>
           );
         })}
@@ -109,8 +109,8 @@ function StreamingSection({ prefs, updatePref, prefsBusy, tier }) {
         label="My streaming services"
         hint={
           !isProTier(tier)
-            ? 'Anyone can browse "Where to watch" — choosing which services are yours (highlighted, plus the "· On Your Services" rows and My Services page) needs Pro.'
-            : "Highlighted on every title, and they power the \"· On Your Services\" rows and the My Services page."
+            ? 'Anyone can browse "Where to watch". Choosing which services are yours (highlighted, plus the "on your services" rows and My Services page) needs Pro.'
+            : "Highlighted on every title, and they power the \"on your services\" rows and the My Services page."
         }
         stack
       >

@@ -21,13 +21,13 @@ function FollowButton({ isFollowing, onToggle, disabled = false, blockedLabel = 
   }, [isFollowing]);
 
   const base = cn(
-    "flex items-center gap-2 rounded-full border font-bold transition active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light",
+    "flex items-center gap-2 rounded-md border font-bold transition active:scale-95 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light",
     size === "sm" ? "h-9 px-3.5 text-xs" : "h-10 px-4 text-sm",
   );
 
   if (!isFollowing && blockedLabel) {
     return (
-      <span aria-disabled="true" title={FOLLOW_BLOCK_TOOLTIP[blockedLabel] ?? blockedLabel} className={cn(base, "cursor-not-allowed border-border bg-surface text-[#5a5a78]")}>
+      <span aria-disabled="true" title={FOLLOW_BLOCK_TOOLTIP[blockedLabel] ?? blockedLabel} className={cn(base, "cursor-not-allowed border-border bg-transparent text-text-faint")}>
         <LockIcon size={14} />
         {blockedLabel}
       </span>
@@ -46,8 +46,8 @@ function FollowButton({ isFollowing, onToggle, disabled = false, blockedLabel = 
         "group",
         justFollowed && "animate-follow-pop",
         isFollowing
-          ? "border-emerald-600 bg-emerald-900/40 text-emerald-300 hover:border-red-500 hover:bg-red-900/30 hover:text-red-300"
-          : "border-border-strong bg-surface-3 text-text-muted hover:border-brand hover:text-white",
+          ? "border-border-hover bg-surface-4 text-white hover:border-red-500 hover:bg-red-950/40 hover:text-red-300"
+          : "border-ink bg-ink text-on-ink hover:bg-brand-deep",
       )}
     >
       {isFollowing ? (

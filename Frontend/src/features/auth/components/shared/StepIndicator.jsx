@@ -12,7 +12,7 @@ function StepIndicator({ steps, current }) {
             <span
               className={cn(
                 "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                state === "current" && "bg-gradient-to-b from-brand to-brand-deep text-white shadow-glow-sm",
+                state === "current" && "bg-ink text-on-ink",
                 state === "done" && "bg-emerald-600/80 text-white",
                 state === "todo" && "border border-border-strong text-text-faint",
               )}

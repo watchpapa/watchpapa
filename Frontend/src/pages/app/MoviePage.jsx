@@ -9,6 +9,8 @@ import FollowButton from "../../components/detail/FollowButton.jsx";
 import MediaActionPanel from "../../components/detail/MediaActionPanel.jsx";
 import CastGrid from "../../components/detail/CastGrid.jsx";
 import CrewSection from "../../components/detail/CrewSection.jsx";
+import Story from "../../components/detail/Story.jsx";
+import FactList from "../../components/detail/FactList.jsx";
 import AuthPromptModal from "../../components/AuthPromptModal.jsx";
 import { useMovieData } from "../../features/movie/hooks/useMovieData.js";
 import { movieFollowBlock } from "../../lib/followGate.js";
@@ -77,7 +79,6 @@ function MoviePage({ session, showAdult }) {
     ["Original title", fmt(movie.original_title)],
     ["Original language", fmt(movie.original_language)],
     ["Runtime", fmtRuntime(movie.runtime) ?? "—"],
-    ["Tagline", fmt(movie.tagline)],
     ["Status", fmt(movie.status)],
     ["Budget", fmtMoney(movie.budget)],
     ["Revenue", fmtMoney(movie.revenue)],
@@ -86,6 +87,7 @@ function MoviePage({ session, showAdult }) {
   const meta = [
     year && <span key="y">{year}</span>,
     fmtRuntime(movie.runtime) && <span key="r">{fmtRuntime(movie.runtime)}</span>,
+    genres.length > 0 && <span key="g">{genres.map((g) => g.name).join(", ")}</span>,
     movie.certification && <CertBadge key="c" kind="movie" region={movie.certification_region} value={movie.certification} />,
     isUnreleased && <span key="u" className="font-semibold text-amber-300">Coming {fmtDate(movie.release_date)}</span>,
     director && <span key="d">Directed by <Link to={`/people/${director.id}`} className="font-semibold text-text hover:text-white">{director.name}</Link></span>,
@@ -128,57 +130,39 @@ function MoviePage({ session, showAdult }) {
             tmdbVoteAvg={movie.tmdb_vote_avg}
           />
         }
+        aside={
+          <>
+            {movie.watch_providers && (
+              <ContentPanel label="Where to watch">
+                <WhereToWatch data={movie.watch_providers} />
+              </ContentPanel>
+            )}
+            <ContentPanel label="Details">
+              <FactList facts={details} />
+            </ContentPanel>
+          </>
+        }
+        after={
+          <>
+            {cast.length > 0 && (
+              <ContentPanel label="Cast">
+                <CastGrid credits={cast} />
+              </ContentPanel>
+            )}
+            {crew.length > 0 && (
+              <ContentPanel label="Crew">
+                <CrewSection crew={crew} />
+              </ContentPanel>
+            )}
+          </>
+        }
       >
-        {movie.overview && (
-          <ContentPanel label="Overview">
-            <p className="text-sm leading-relaxed text-text">{movie.overview}</p>
-          </ContentPanel>
-        )}
-
-        {genres.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 px-1">
-            <span className="text-sm font-semibold text-heading">Genres:</span>
-            {genres.map((g) => (
-              <span key={g.id} className="rounded-full border border-border-strong bg-surface-3 px-3 py-1 text-xs font-semibold text-text-link">{g.name}</span>
-            ))}
-          </div>
-        )}
+        <Story tagline={movie.tagline} overview={movie.overview} />
 
         {movie.collection && (
-          <div className="px-1">
-            <Link to={`/collections/${movie.collection.id}`} className="text-sm font-semibold text-text-link underline decoration-border-strong underline-offset-4 hover:text-white">
-              {collectionLabel(movie.collection.name)}
-            </Link>
-          </div>
-        )}
-
-        {movie.watch_providers && (
-          <ContentPanel label="Where to watch">
-            <WhereToWatch data={movie.watch_providers} />
-          </ContentPanel>
-        )}
-
-        <ContentPanel label="Details">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            {details.map(([k, v]) => (
-              <div key={k} className="flex gap-2">
-                <dt className="shrink-0 font-semibold text-heading">{k}:</dt>
-                <dd className="min-w-0 break-words text-text">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </ContentPanel>
-
-        {cast.length > 0 && (
-          <ContentPanel label="Cast">
-            <CastGrid credits={cast} />
-          </ContentPanel>
-        )}
-
-        {crew.length > 0 && (
-          <ContentPanel label="Crew">
-            <CrewSection crew={crew} />
-          </ContentPanel>
+          <Link to={`/collections/${movie.collection.id}`} className="inline-block text-sm font-semibold text-white underline decoration-border-hover underline-offset-4 hover:decoration-ink">
+            {collectionLabel(movie.collection.name)}
+          </Link>
         )}
       </DetailPageLayout>
       {shareOpen && (

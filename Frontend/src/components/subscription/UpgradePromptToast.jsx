@@ -37,7 +37,7 @@ function UpgradePromptToast({ message, onDismiss, session }) {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm"
+        className="fixed inset-0 z-50 bg-black/50"
         onClick={onDismiss}
       />
 
@@ -46,11 +46,11 @@ function UpgradePromptToast({ message, onDismiss, session }) {
         className="fixed left-1/2 top-1/2 z-50 w-full max-w-md px-4"
         style={{ animation: "fadeScaleIn 0.2s ease-out forwards", transform: "translate(-50%, -50%)" }}
       >
-        <div className="rounded-2xl border border-amber-600/60 bg-[#1a1200] shadow-2xl shadow-black/70">
+        <div className="rounded-2xl border border-amber-600/60 bg-surface shadow-2xl shadow-black/70">
           {/* Header */}
           <div className="flex items-center gap-3 border-b border-amber-800/40 px-5 py-4">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
             </span>
@@ -81,7 +81,7 @@ function UpgradePromptToast({ message, onDismiss, session }) {
             {/* Referral link */}
             {referralUrl && (
               <div className="mt-4 space-y-2">
-                <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-600">Your referral link</p>
+                <p className="text-[11px] font-semibold first-letter:capitalize text-amber-600">Your referral link</p>
                 <div className="flex items-center gap-2 rounded-xl border border-amber-800/50 bg-amber-950/60 px-3 py-2">
                   <span className="min-w-0 flex-1 truncate font-mono text-xs text-amber-300">
                     {referralUrl}

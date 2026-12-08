@@ -72,7 +72,7 @@ function weekIndexOf(year, month, date) {
 
 function MinusIcon() {
   return (
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
       <path d="M5 12h14" />
     </svg>
   );
@@ -80,13 +80,13 @@ function MinusIcon() {
 
 function ChevronLeft() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
   );
 }
 
 function ChevronRight() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18l6-6-6-6" /></svg>
   );
 }
 
@@ -124,12 +124,12 @@ function collapseEntries(entries) {
 
 function CalendarEntry({ entry, isToday }) {
   const episodeCls = isToday
-    ? "block truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight text-amber-300 transition hover:bg-amber-900/30 hover:text-amber-100"
-    : "block truncate rounded px-1 py-0.5 text-[10px] font-medium leading-tight text-[#c0c0e8] transition hover:bg-[#2a2d60] hover:text-white";
+    ? "block truncate rounded px-1 py-0.5 text-xs font-semibold leading-tight text-amber-300 transition hover:bg-amber-900/30 hover:text-amber-100"
+    : "block truncate rounded px-1 py-0.5 text-xs font-medium leading-tight text-text transition hover:bg-surface-4 hover:text-white";
   const movieCls = isToday
-    ? "block truncate rounded px-1 py-0.5 text-[10px] font-semibold leading-tight text-amber-300 transition hover:bg-amber-900/30 hover:text-amber-100"
-    : "block truncate rounded px-1 py-0.5 text-[10px] font-medium leading-tight text-[#e8c0c0] transition hover:bg-[#60202a] hover:text-white";
-  const codeCls = isToday ? "text-amber-400/80" : "text-[#6868b8]";
+    ? "block truncate rounded px-1 py-0.5 text-xs font-semibold leading-tight text-amber-300 transition hover:bg-amber-900/30 hover:text-amber-100"
+    : "block truncate rounded px-1 py-0.5 text-xs font-medium leading-tight text-text transition hover:bg-surface-4 hover:text-white";
+  const codeCls = isToday ? "text-amber-400/80" : "text-text-dim";
 
   if (entry.type === "season_group") {
     const label = entry.seasonNumber != null ? `Season ${entry.seasonNumber}` : "Season";
@@ -182,17 +182,17 @@ function DayCell({ date, entries = [], isHovered = false, onMouseEnter, onMouseL
       className={`min-h-[90px] rounded-xl border p-1.5 transition-[transform,border-color,background-color] duration-150 md:min-h-[100px] md:rounded-2xl md:p-2 ${
         date
           ? isToday
-            ? "border-amber-700/60 bg-[#1a1510]"
+            ? "border-amber-700/60 bg-surface-2"
             : isHovered
-            ? "border-[#6050c0] bg-[#111328] shadow-lg shadow-black/50"
-            : "border-[#2a3570]/50 bg-[#0d0f1e]"
+            ? "border-border-hover bg-surface shadow-lg shadow-black/50"
+            : "border-border/50 bg-surface"
           : "border-transparent"
       }`}
     >
       {date && (
         <>
           <p className={`mb-1 text-right text-[11px] font-bold ${
-            isToday ? "text-amber-400" : isHovered ? "text-[#9080e0]" : "text-[#3a3a7a]"
+            isToday ? "text-amber-400" : isHovered ? "text-text-dim" : "text-text-faint"
           }`}>
             {date.getDate()}
           </p>
@@ -233,7 +233,7 @@ function GridView({ days, calendarEntries, isLoading }) {
     <>
       <div className="grid grid-cols-7 gap-1 mb-2">
         {DAY_LABELS.map((d, i) => (
-          <div key={d} className="rounded-xl border border-[#2a3570]/50 py-2 text-center text-xs font-bold text-[#8383e7]">
+          <div key={d} className="rounded-xl border border-border/50 py-2 text-center text-xs font-bold text-text-dim">
             <span className="hidden lg:inline">{d}</span>
             <span className="lg:hidden">{DAY_SHORT[i]}</span>
           </div>
@@ -244,7 +244,7 @@ function GridView({ days, calendarEntries, isLoading }) {
         <div className="grid grid-cols-7 gap-1">
           {days.map((date, i) => (
             date
-              ? <div key={i} className="min-h-[90px] animate-pulse rounded-xl bg-[#1e2240] md:min-h-[100px] md:rounded-2xl" aria-hidden />
+              ? <div key={i} className="min-h-[90px] animate-pulse rounded-xl bg-surface-3 md:min-h-[100px] md:rounded-2xl" aria-hidden />
               : <div key={i} aria-hidden />
           ))}
         </div>
@@ -262,7 +262,7 @@ function AgendaView({ year, month, calendarEntries }) {
     .filter((d) => (calendarEntries[toDateKey(d)] ?? []).length > 0);
 
   if (activeDays.length === 0) {
-    return <p className="py-10 text-center text-sm text-[#4a4a7a]">No releases this month.</p>;
+    return <p className="py-10 text-center text-sm text-text-faint">No releases this month.</p>;
   }
 
   return (
@@ -277,10 +277,10 @@ function AgendaView({ year, month, calendarEntries }) {
           <div
             key={key}
             className={`rounded-2xl border p-3 ${
-              isToday ? "border-amber-700/60 bg-[#1a1510]" : "border-[#2a3570]/50 bg-[#0d0f1e]"
+              isToday ? "border-amber-700/60 bg-surface-2" : "border-border/50 bg-surface"
             }`}
           >
-            <p className={`mb-2 text-xs font-bold ${isToday ? "text-amber-400" : "text-[#8383e7]"}`}>
+            <p className={`mb-2 text-xs font-bold ${isToday ? "text-amber-400" : "text-text-dim"}`}>
               {isToday ? "Today · " : ""}{dateLabel}
             </p>
             <div className="space-y-1">
@@ -312,14 +312,14 @@ function WeekView({ weekDates, calendarEntries, currentMonth }) {
             key={key}
             className={`rounded-xl border p-2.5 ${
               isToday
-                ? "border-amber-700/60 bg-[#1a1510]"
+                ? "border-amber-700/60 bg-surface-2"
                 : inMonth
-                ? "border-[#2a3570]/50 bg-[#0d0f1e]"
-                : "border-[#1e2240]/60 bg-[#0a0b16]"
+                ? "border-border/50 bg-surface"
+                : "border-border/60 bg-bg"
             }`}
           >
             <p className={`mb-1 text-[11px] font-bold ${
-              isToday ? "text-amber-400" : inMonth ? "text-[#8383e7]" : "text-[#3a3a6a]"
+              isToday ? "text-amber-400" : inMonth ? "text-text-dim" : "text-text-faint"
             }`}>
               {isToday ? "Today · " : ""}{label}
             </p>
@@ -328,7 +328,7 @@ function WeekView({ weekDates, calendarEntries, currentMonth }) {
                 {collapsed.map((e, i) => <CalendarEntry key={i} entry={e} isToday={isToday} />)}
               </div>
             ) : (
-              <p className="text-[11px] text-[#3a3a6a]">—</p>
+              <p className="text-[11px] text-text-faint">—</p>
             )}
           </div>
         );
@@ -341,7 +341,7 @@ function SidebarSection({ label, items, renderItem }) {
   if (items.length === 0) return null;
   return (
     <div>
-      <p className="mb-2 text-[11px] font-bold uppercase tracking-widest text-[#c084fc]">{label}</p>
+      <p className="mb-2 text-[11px] font-bold first-letter:capitalize text-text-muted">{label}</p>
       <ul className="space-y-2">
         {items.map((item) => renderItem(item))}
       </ul>
@@ -361,14 +361,14 @@ function FollowCounter({ showCount, movieCount, tier }) {
     return (
       <div className="mb-4 space-y-1.5">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#5a5a78]">Combined follows</span>
-          <span className={`font-bold tabular-nums ${nearLimit ? "text-amber-400" : "text-[#8383e7]"}`}>
-            {used}<span className="font-normal text-[#3a3a6a]">/{total}</span>
+          <span className="text-text-faint">Combined follows</span>
+          <span className={`font-bold tabular-nums ${nearLimit ? "text-amber-400" : "text-text-dim"}`}>
+            {used}<span className="font-normal text-text-faint">/{total}</span>
           </span>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-[#1a1f3a]">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-3">
           <div
-            className={`h-full rounded-full transition-all ${nearLimit ? "bg-amber-500" : "bg-[#6868b8]"}`}
+            className={`h-full rounded-full transition ${nearLimit ? "bg-amber-500" : "bg-surface-4"}`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -385,24 +385,24 @@ function FollowCounter({ showCount, movieCount, tier }) {
     <div className="mb-4 space-y-2">
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#5a5a78]">Shows</span>
-          <span className={`font-bold tabular-nums ${showNear ? "text-amber-400" : "text-[#8383e7]"}`}>
-            {showCount}<span className="font-normal text-[#3a3a6a]">/{limits.shows}</span>
+          <span className="text-text-faint">Shows</span>
+          <span className={`font-bold tabular-nums ${showNear ? "text-amber-400" : "text-text-dim"}`}>
+            {showCount}<span className="font-normal text-text-faint">/{limits.shows}</span>
           </span>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-[#1a1f3a]">
-          <div className={`h-full rounded-full transition-all ${showNear ? "bg-amber-500" : "bg-[#6868b8]"}`} style={{ width: `${showPct}%` }} />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-3">
+          <div className={`h-full rounded-full transition ${showNear ? "bg-amber-500" : "bg-surface-4"}`} style={{ width: `${showPct}%` }} />
         </div>
       </div>
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="text-[#5a5a78]">Movies</span>
-          <span className={`font-bold tabular-nums ${movieNear ? "text-amber-400" : "text-[#e0c0e8]"}`}>
-            {movieCount}<span className="font-normal text-[#3a3a6a]">/{limits.movies}</span>
+          <span className="text-text-faint">Movies</span>
+          <span className={`font-bold tabular-nums ${movieNear ? "text-amber-400" : "text-text"}`}>
+            {movieCount}<span className="font-normal text-text-faint">/{limits.movies}</span>
           </span>
         </div>
-        <div className="h-1 w-full overflow-hidden rounded-full bg-[#1a1f3a]">
-          <div className={`h-full rounded-full transition-all ${movieNear ? "bg-amber-500" : "bg-[#9060a0]"}`} style={{ width: `${moviePct}%` }} />
+        <div className="h-1 w-full overflow-hidden rounded-full bg-surface-3">
+          <div className={`h-full rounded-full transition ${movieNear ? "bg-amber-500" : "bg-surface-4"}`} style={{ width: `${moviePct}%` }} />
         </div>
       </div>
     </div>
@@ -411,12 +411,12 @@ function FollowCounter({ showCount, movieCount, tier }) {
 
 function PosterThumb({ src, alt, isMovie }) {
   return (
-    <div className="h-10 w-7 flex-shrink-0 overflow-hidden rounded border border-[#2a3570] bg-[#12163a]">
+    <div className="h-10 w-7 flex-shrink-0 overflow-hidden rounded border border-border bg-surface-2">
       {src ? (
         <img src={tmdbImg(src, "w92")} alt={alt} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-[#3a3a7a]">
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <div className="flex h-full w-full items-center justify-center text-text-faint">
+          <svg aria-hidden="true" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             {isMovie ? <><path d="M2 8h20M2 16h20M8 4v16M16 4v16" /><rect x="2" y="4" width="20" height="16" rx="2" /></> : <rect x="2" y="6" width="20" height="14" rx="2" />}
           </svg>
         </div>
@@ -429,19 +429,19 @@ function FollowedSidebar({ shows, movies, onUnfollowShow, onUnfollowMovie, tier,
   const empty = shows.length === 0 && movies.length === 0;
   return (
     <aside className="order-2 flex w-full flex-col md:order-1 md:w-[230px] md:flex-shrink-0 md:sticky md:top-[4.5rem] md:self-start lg:w-[250px]">
-      <div className="flex flex-col rounded-2xl border border-[#2a3570]/50 bg-[#141728] p-4 overflow-hidden max-h-[55svh] md:max-h-[calc(100svh-5.5rem)]">
-        <h2 className="mb-3 shrink-0 text-sm font-extrabold text-[#8383e7]">Followed</h2>
+      <div className="flex flex-col rounded-2xl border border-border/50 bg-surface-2 p-4 overflow-hidden max-h-[55svh] md:max-h-[calc(100svh-5.5rem)]">
+        <h2 className="mb-3 shrink-0 text-sm font-extrabold text-text-dim">Followed</h2>
         <div className="shrink-0">
           <FollowCounter showCount={shows.length} movieCount={movies.length} tier={tier} />
         </div>
         <Link
           to="/follows"
-          className="shrink-0 mt-1 block w-full rounded-xl border border-[#3a3a7a] bg-[#1a1d35] py-2 text-center text-xs font-bold text-[#a0a0e8] transition hover:border-[#6060b0] hover:text-white"
+          className="shrink-0 mt-1 block w-full rounded-xl border border-border bg-surface-3 py-2 text-center text-xs font-bold text-text-muted transition hover:border-border-hover hover:text-white"
         >
-          Manage follows →
+          Manage follows
         </Link>
         {empty ? (
-          <p className="mt-3 text-xs text-[#4a4a7a]">Nothing followed yet.</p>
+          <p className="mt-3 text-xs text-text-faint">Nothing followed yet.</p>
         ) : (
           <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-y-contain pr-1">
             <div className="space-y-4">
@@ -455,13 +455,13 @@ function FollowedSidebar({ shows, movies, onUnfollowShow, onUnfollowMovie, tier,
                     <li key={show.id} className={`flex items-center gap-2 text-xs transition-opacity ${pending ? "opacity-50" : ""}`}>
                       <Link to={`/shows/${show.id}`} className="flex min-w-0 flex-1 items-center gap-2 transition hover:opacity-80">
                         <PosterThumb src={show.poster_path} alt={show.name} isMovie={false} />
-                        <span className="truncate font-semibold text-[#c0c0e8]">{show.name}</span>
+                        <span className="truncate font-semibold text-text">{show.name}</span>
                       </Link>
                       {pending ? (
                         <button
                           type="button"
                           onClick={() => onUndo("show", show.id)}
-                          className="flex-shrink-0 rounded-full border border-[#5a5aaa] bg-[#1a1d35] px-2 py-0.5 text-[10px] font-bold text-[#a0a0e8] transition hover:border-[#8888c8] hover:text-white"
+                          className="flex-shrink-0 rounded-full border border-border-hover bg-surface-3 px-2 py-0.5 text-xs font-bold text-text-muted transition hover:border-border-hover hover:text-white"
                         >
                           Undo
                         </button>
@@ -469,7 +469,7 @@ function FollowedSidebar({ shows, movies, onUnfollowShow, onUnfollowMovie, tier,
                         <button
                           type="button"
                           onClick={() => onUnfollowShow(show.id)}
-                          className="flex-shrink-0 rounded-full border border-[#3a3a7a] bg-[#1a1d35] p-1 text-[#6868b8] transition hover:border-red-400 hover:text-red-300"
+                          className="flex-shrink-0 rounded-full border border-border bg-surface-3 p-1 text-text-dim transition hover:border-red-400 hover:text-red-300"
                           title="Unfollow"
                         >
                           <MinusIcon />
@@ -489,13 +489,13 @@ function FollowedSidebar({ shows, movies, onUnfollowShow, onUnfollowMovie, tier,
                     <li key={movie.id} className={`flex items-center gap-2 text-xs transition-opacity ${pending ? "opacity-50" : ""}`}>
                       <Link to={`/movies/${movie.id}`} className="flex min-w-0 flex-1 items-center gap-2 transition hover:opacity-80">
                         <PosterThumb src={movie.poster_path} alt={movie.title} isMovie={true} />
-                        <span className="truncate font-semibold text-[#e0c0e8]">{movie.title}</span>
+                        <span className="truncate font-semibold text-text">{movie.title}</span>
                       </Link>
                       {pending ? (
                         <button
                           type="button"
                           onClick={() => onUndo("movie", movie.id)}
-                          className="flex-shrink-0 rounded-full border border-[#5a5aaa] bg-[#1a1d35] px-2 py-0.5 text-[10px] font-bold text-[#a0a0e8] transition hover:border-[#8888c8] hover:text-white"
+                          className="flex-shrink-0 rounded-full border border-border-hover bg-surface-3 px-2 py-0.5 text-xs font-bold text-text-muted transition hover:border-border-hover hover:text-white"
                         >
                           Undo
                         </button>
@@ -503,7 +503,7 @@ function FollowedSidebar({ shows, movies, onUnfollowShow, onUnfollowMovie, tier,
                         <button
                           type="button"
                           onClick={() => onUnfollowMovie(movie.id)}
-                          className="flex-shrink-0 rounded-full border border-[#3a3a7a] bg-[#1a1d35] p-1 text-[#6868b8] transition hover:border-red-400 hover:text-red-300"
+                          className="flex-shrink-0 rounded-full border border-border bg-surface-3 p-1 text-text-dim transition hover:border-red-400 hover:text-red-300"
                           title="Unfollow"
                         >
                           <MinusIcon />
@@ -611,7 +611,7 @@ function ReleasesCalendarPage({ session }) {
     <div className="mb-5 flex items-center justify-between gap-4">
       <button
         onClick={prevMonth}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3a7a] bg-[#1a1d35] text-[#8888c8] transition hover:border-[#6060b0] hover:text-white"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-3 text-text-dim transition hover:border-border-hover hover:text-white"
       >
         <ChevronLeft />
       </button>
@@ -623,7 +623,7 @@ function ReleasesCalendarPage({ session }) {
         <button
           onClick={goToCurrentMonth}
           disabled={isCurrentMonth}
-          className="rounded-lg border border-[#3a3a7a] bg-[#1a1d35] px-3 py-1 text-xs font-semibold text-[#a0a0e8] transition hover:border-[#5a5aaa] hover:text-white disabled:cursor-default disabled:opacity-30"
+          className="rounded-lg border border-border bg-surface-3 px-3 py-1 text-xs font-semibold text-text-muted transition hover:border-border-hover hover:text-white disabled:cursor-default disabled:opacity-30"
         >
           Today
         </button>
@@ -631,7 +631,7 @@ function ReleasesCalendarPage({ session }) {
 
       <button
         onClick={nextMonth}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3a7a] bg-[#1a1d35] text-[#8888c8] transition hover:border-[#6060b0] hover:text-white"
+        className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-3 text-text-dim transition hover:border-border-hover hover:text-white"
       >
         <ChevronRight />
       </button>
@@ -658,7 +658,7 @@ function ReleasesCalendarPage({ session }) {
         />
 
         {/* Calendar main — page scroll height follows calendar (columns align to start) */}
-        <div className="order-1 min-w-0 flex-1 rounded-2xl border border-[#2a3570]/50 bg-[#141728] p-3 sm:p-4 md:order-2 md:p-5">
+        <div className="order-1 min-w-0 flex-1 rounded-2xl border border-border/50 bg-surface-2 p-3 sm:p-4 md:order-2 md:p-5">
           {/* Month nav — desktop always; phone only in list view (week view has its own) */}
           <div className={mobileView === "week" ? "hidden md:block" : ""}>{monthNav}</div>
 
@@ -666,7 +666,7 @@ function ReleasesCalendarPage({ session }) {
           {/* Follow overage gate — blocks calendar until user trims follows */}
           {isOverFollowLimit && (
             <div className="mb-4 flex flex-col items-center justify-center gap-4 rounded-2xl border border-amber-700/50 bg-amber-900/10 px-6 py-10 text-center">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="1.6" strokeLinecap="round">
+              <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-amber-400)" strokeWidth="1.6" strokeLinecap="round">
                 <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
                 <line x1="12" y1="9" x2="12" y2="13" />
                 <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -687,7 +687,7 @@ function ReleasesCalendarPage({ session }) {
                 to="/follows"
                 className="rounded-xl border border-amber-700/60 bg-amber-900/20 px-5 py-2 text-sm font-semibold text-amber-300 transition hover:bg-amber-900/40 hover:text-amber-100"
               >
-                Manage follows →
+                Manage follows
               </Link>
             </div>
           )}
@@ -703,13 +703,13 @@ function ReleasesCalendarPage({ session }) {
           {!isOverFollowLimit && (
           <div className="md:hidden">
             <div className="mb-3 flex justify-center">
-              <div className="inline-flex rounded-xl border border-[#3a3a7a] bg-[#1a1d35] p-0.5 text-xs font-semibold">
+              <div className="inline-flex rounded-xl border border-border bg-surface-3 p-0.5 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setMobileView("list")}
                   aria-pressed={mobileView === "list"}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                    mobileView === "list" ? "bg-[#3a3a7a] text-white" : "text-[#a0a0e8]"
+                    mobileView === "list" ? "bg-surface-4 text-white" : "text-text-muted"
                   }`}
                 >
                   <ListIcon size={14} /> List
@@ -719,7 +719,7 @@ function ReleasesCalendarPage({ session }) {
                   onClick={() => setMobileView("week")}
                   aria-pressed={mobileView === "week"}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                    mobileView === "week" ? "bg-[#3a3a7a] text-white" : "text-[#a0a0e8]"
+                    mobileView === "week" ? "bg-surface-4 text-white" : "text-text-muted"
                   }`}
                 >
                   <CalendarIcon size={14} /> Week
@@ -733,7 +733,7 @@ function ReleasesCalendarPage({ session }) {
                   <button
                     onClick={prevWeek}
                     aria-label="Previous week"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3a7a] bg-[#1a1d35] text-[#8888c8] transition hover:border-[#6060b0] hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-3 text-text-dim transition hover:border-border-hover hover:text-white"
                   >
                     <ChevronLeft />
                   </button>
@@ -742,7 +742,7 @@ function ReleasesCalendarPage({ session }) {
                     <button
                       onClick={goToThisWeek}
                       disabled={showingThisWeek}
-                      className="rounded-lg border border-[#3a3a7a] bg-[#1a1d35] px-3 py-1 text-xs font-semibold text-[#a0a0e8] transition hover:border-[#5a5aaa] hover:text-white disabled:cursor-default disabled:opacity-30"
+                      className="rounded-lg border border-border bg-surface-3 px-3 py-1 text-xs font-semibold text-text-muted transition hover:border-border-hover hover:text-white disabled:cursor-default disabled:opacity-30"
                     >
                       This week
                     </button>
@@ -750,7 +750,7 @@ function ReleasesCalendarPage({ session }) {
                   <button
                     onClick={nextWeek}
                     aria-label="Next week"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#3a3a7a] bg-[#1a1d35] text-[#8888c8] transition hover:border-[#6060b0] hover:text-white"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-3 text-text-dim transition hover:border-border-hover hover:text-white"
                   >
                     <ChevronRight />
                   </button>
@@ -759,7 +759,7 @@ function ReleasesCalendarPage({ session }) {
                 {isLoading ? (
                   <div className="space-y-1.5">
                     {Array.from({ length: 7 }).map((_, i) => (
-                      <div key={i} className="h-14 animate-pulse rounded-xl bg-[#1e2240]" />
+                      <div key={i} className="h-14 animate-pulse rounded-xl bg-surface-3" />
                     ))}
                   </div>
                 ) : (
@@ -769,7 +769,7 @@ function ReleasesCalendarPage({ session }) {
             ) : isLoading ? (
               <div className="space-y-2">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-16 animate-pulse rounded-2xl bg-[#1e2240]" />
+                  <div key={i} className="h-16 animate-pulse rounded-2xl bg-surface-3" />
                 ))}
               </div>
             ) : (

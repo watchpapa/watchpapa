@@ -27,7 +27,7 @@ function CatalogStatsPage() {
             <StatCard label="Total follows" value={n(a.followedMovies + a.followedShows)} accent />
           </StatGrid>
           <div>
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-text-faint">User activity</p>
+            <p className="mb-3 text-xs font-semibold first-letter:capitalize text-text-faint">User activity</p>
             <StatGrid>
               <StatCard label="Ratings" value={n(a.ratings)} />
               <StatCard label="Watchlists" value={n(a.watchlists)} />

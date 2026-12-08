@@ -139,11 +139,11 @@ The page shows "This list is empty". *The Matrix* is gone from your watchlist. A
 watchpapa.tv uses the titles that you rated 6 or higher to suggest more titles that you may like. Your rating of 7 is enough to start.
 
 1. Select **Popular** in the top navigation to open the home page. On a phone, select the **Home** tab.
-2. Scroll to the **Suggested For You** row.
+2. Scroll to the **Suggested for you** row.
 
    <p align="center">
-     <img src="images/howto-recommend-1-row.webp" alt="The Suggested For You row with movies similar to the user&#x27;s ratings" width="720"><br>
-     <em>Figure 10. The Suggested For You row.</em>
+     <img src="images/howto-recommend-1-row.webp" alt="The Suggested for you row with movies similar to the user&#x27;s ratings" width="720"><br>
+     <em>Figure 10. The Suggested for you row.</em>
    </p>
 
 3. Select a title to open its page. From there you can follow it, rate it or add it to your watchlist.

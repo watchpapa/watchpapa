@@ -1,13 +1,12 @@
 import { cn } from "../../lib/cn.js";
 
-// Section heading with the gradient accent bar (MediaRow / MediaGrid style).
+// Section heading (MediaRow / MediaGrid): bold type is enough to open a section.
 function SectionTitle({ as: Tag = "h2", children, count, action, className, size = "md" }) {
   return (
-    <div className={cn("mb-3 flex items-center justify-between gap-3", className)}>
-      <Tag className={cn("flex min-w-0 items-center font-bold text-white", size === "lg" ? "text-lg sm:text-xl" : "text-base sm:text-lg")}>
-        <span className={cn("mr-2.5 w-1 shrink-0 rounded-full bg-gradient-to-b from-accent to-brand", size === "lg" ? "h-6" : "h-5")} aria-hidden />
+    <div className={cn("mb-3 flex items-baseline justify-between gap-3", className)}>
+      <Tag className={cn("flex min-w-0 items-baseline font-extrabold tracking-tight text-white", size === "lg" ? "text-xl sm:text-2xl" : "text-lg")}>
         <span className="truncate">{children}</span>
-        {count != null && <span className="ml-2 shrink-0 text-sm font-semibold text-text-faint">{count}</span>}
+        {count != null && <span className="ml-2 shrink-0 text-sm font-normal text-text-faint">{count}</span>}
       </Tag>
       {action && <div className="shrink-0">{action}</div>}
     </div>

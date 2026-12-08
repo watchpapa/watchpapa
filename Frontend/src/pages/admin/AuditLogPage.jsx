@@ -18,7 +18,7 @@ function Field({ label, value, mono }) {
   if (value == null || value === "") return null;
   return (
     <div>
-      <p className="mb-1 text-[10px] uppercase tracking-wider text-text-faint">{label}</p>
+      <p className="mb-1 text-xs first-letter:capitalize text-text-faint">{label}</p>
       <p className={`break-all text-sm text-text ${mono ? "font-mono" : ""}`}>{String(value)}</p>
     </div>
   );
@@ -124,7 +124,7 @@ function AuditLogPage() {
         <div className="flex items-center gap-2">
           <Button variant="outline" size="xs" onClick={() => run(applied, page - 1)} disabled={page <= 1 || loading}>← Prev</Button>
           <span className="text-text-faint">{page} / {totalPages}</span>
-          <Button variant="outline" size="xs" onClick={() => run(applied, page + 1)} disabled={page >= totalPages || loading}>Next →</Button>
+          <Button variant="outline" size="xs" onClick={() => run(applied, page + 1)} disabled={page >= totalPages || loading}>Next</Button>
         </div>
       </div>
 
@@ -151,7 +151,7 @@ function AuditLogPage() {
               const bodyStr = selected.body ? (typeof selected.body === "string" ? selected.body : JSON.stringify(selected.body, null, 2)) : null;
               return bodyStr && bodyStr !== "{}" && bodyStr !== "null" ? (
                 <div>
-                  <p className="mb-1 text-[10px] uppercase tracking-wider text-text-faint">Body</p>
+                  <p className="mb-1 text-xs first-letter:capitalize text-text-faint">Body</p>
                   <pre className="whitespace-pre-wrap break-all rounded-xl border border-border/50 bg-bg p-3 text-xs text-text">{bodyStr}</pre>
                 </div>
               ) : null;

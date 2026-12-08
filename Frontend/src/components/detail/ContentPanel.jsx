@@ -1,11 +1,9 @@
 function ContentPanel({ label, children, className = "" }) {
   return (
-    <div className={`rounded-2xl border border-[#2a3570]/50 bg-[#141728]/70 p-5 backdrop-blur-sm ${className}`}>
-      {label && (
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-[#c084fc]">{label}</p>
-      )}
+    <section className={`border-t-2 border-ink pt-3 ${className}`}>
+      {label && <h2 className="mb-3 text-xl font-extrabold tracking-tight text-white">{label}</h2>}
       {children}
-    </div>
+    </section>
   );
 }
 

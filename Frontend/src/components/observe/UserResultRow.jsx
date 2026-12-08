@@ -42,7 +42,7 @@ export function UserResultRow({ user, session }) {
   else { label = user.is_private ? "Request" : "Observe"; primary = true; }
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-[#2a3570]/50 bg-[#0d0f1e] px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-surface px-3 py-2.5">
       <Link to={`/u/${user.username}`} className="flex min-w-0 flex-1 items-center gap-3">
         <Avatar
           username={user.username}
@@ -55,13 +55,13 @@ export function UserResultRow({ user, session }) {
           <div className="flex items-center gap-1.5">
             <p className="truncate text-sm font-semibold text-white">{user.username}</p>
             {user.is_private && (
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#5050a0" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-label="Private account">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-faint)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-label="Private account">
                 <rect x="3" y="11" width="18" height="11" rx="2" />
                 <path d="M7 11V7a5 5 0 0 1 10 0v4" />
               </svg>
             )}
           </div>
-          {user.bio && <p className="truncate text-xs text-[#5050a0]">{user.bio}</p>}
+          {user.bio && <p className="truncate text-xs text-text-faint">{user.bio}</p>}
         </div>
       </Link>
 
@@ -73,8 +73,8 @@ export function UserResultRow({ user, session }) {
           onMouseLeave={() => setHover(false)}
           className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 ${
             primary
-              ? "border border-[#7070d0] bg-[#3a3a8a] text-white hover:bg-[#4a4aaa]"
-              : "border border-[#3a3a7a] bg-[#1a1d35] text-[#a0a0e8] hover:border-[#aa5a5a] hover:text-white"
+              ? "border border-border-hover bg-surface-4 text-white hover:bg-surface-4"
+              : "border border-border bg-surface-3 text-text-muted hover:border-red-700 hover:text-white"
           }`}
         >
           {label}

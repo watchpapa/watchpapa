@@ -3,7 +3,7 @@ import { avatarUploadUrl } from "../../lib/avatarUrl.js";
 import { cn } from "../../lib/cn.js";
 
 const SIZES = {
-  xs: "h-6 w-6 border text-[10px]",
+  xs: "h-6 w-6 border text-xs",
   sm: "h-9 w-9 border-2 text-sm",
   row: "h-10 w-10 border text-sm",
   lg: "h-16 w-16 border-2 text-2xl",

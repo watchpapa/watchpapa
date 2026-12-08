@@ -56,7 +56,7 @@ function NavCard({ to, label, title, dir }) {
     <Link to={to} className="flex flex-1 items-center gap-3 rounded-xl border border-border/50 bg-surface p-3 transition hover:border-border-strong hover:bg-surface-2">
       {dir === "prev" && <ChevronLeftIcon size={16} className="shrink-0 text-border-strong" />}
       <div className={`min-w-0 flex-1 ${dir === "next" ? "text-right" : ""}`}>
-        <p className="text-[10px] uppercase tracking-wider text-text-dim">{label}</p>
+        <p className="text-xs first-letter:capitalize text-text-dim">{label}</p>
         <p className="line-clamp-1 text-xs font-semibold text-white">{title}</p>
       </div>
       {dir === "next" && <ChevronRightIcon size={16} className="shrink-0 text-border-strong" />}

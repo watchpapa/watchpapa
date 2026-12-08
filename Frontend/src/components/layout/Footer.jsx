@@ -16,26 +16,24 @@ const ALL_LINKS = [
 
 function Footer() {
   return (
-    <footer className="relative border-t border-border/30 bg-[#0a0c14] px-4 py-5 pb-safe sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent" aria-hidden />
-      <div className="mx-auto max-w-[1600px] space-y-4 3xl:max-w-[1920px]">
+    <footer className="relative border-t border-border bg-bg px-4 py-5 pb-safe sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1600px] 3xl:max-w-[1920px] space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
           <Link to="/" className="shrink-0 sm:mr-2">
             <img src={watchpapaLogo} alt="watchpapa" className="h-5 w-auto" />
           </Link>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-2 xs:grid-cols-4 sm:flex sm:flex-wrap sm:gap-x-6">
             {ALL_LINKS.map((link) => (
-              <Link key={link.to} to={link.to} className="min-h-6 text-xs text-[#6a6a9a] transition hover:text-accent">
+              <Link key={link.to} to={link.to} className="min-h-6 text-xs text-text-faint transition hover:text-accent">
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-[11px] text-[#3a3c58]">&copy; 2026 watchpapa.tv</p>
-          <span className="text-[11px] text-[#1e2035]">&mdash;</span>
+          <p className="text-[11px] text-text-faint">&copy; 2026 watchpapa.tv</p>
           <a href={TMDB_ATTRIBUTION_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 opacity-50 transition hover:opacity-80" aria-label="Film and TV data provided by The Movie Database">
-            <span className="text-[10px] font-medium uppercase tracking-widest text-[#5c5f75]">Data by</span>
+            <span className="text-[11px] text-text-faint">Data by</span>
             <img src={tmdbLogo} alt="TMDB" className="h-[9px] w-auto" />
           </a>
         </div>

@@ -37,7 +37,7 @@ function Modal({ open, onClose, title, size = "md", children, footer, className,
 
   return createPortal(
     <div className={cn("fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4", className)} role="presentation">
-      <div className="absolute inset-0 animate-fade-in bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={onClose} aria-hidden />
       <div
         ref={panelRef}
         role="dialog"

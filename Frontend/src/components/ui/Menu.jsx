@@ -30,7 +30,7 @@ export function Menu({ children, className, label, ...props }) {
 export function MenuGroup({ label, children, className }) {
   return (
     <div role="group" aria-label={label} className={cn("px-2 py-1", className)}>
-      {label && <p className="px-3 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-widest text-text-faint">{label}</p>}
+      {label && <p className="px-3 pb-1 pt-1.5 text-xs font-semibold first-letter:capitalize text-text-faint">{label}</p>}
       <div className="space-y-0.5">{children}</div>
     </div>
   );
@@ -53,7 +53,7 @@ export function MenuItem({ to, href, onClick, icon: Icon, children, badge, dange
       {Icon && <Icon size={17} className="shrink-0 opacity-80" />}
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {badge != null && badge !== 0 && badge !== false && (
-        <span className="ml-auto shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1a0b2e]">
+        <span className="ml-auto shrink-0 rounded-full bg-ink px-1.5 py-0.5 text-xs font-bold leading-none text-on-ink">
           {typeof badge === "number" && badge > 99 ? "99+" : badge}
         </span>
       )}

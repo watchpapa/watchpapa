@@ -32,7 +32,7 @@ const IconButton = forwardRef(function IconButton(
     <>
       {children}
       {badge != null && badge !== 0 && badge !== false && (
-        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-[#1a0b2e]">
+        <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-xs font-bold leading-none text-on-ink">
           {typeof badge === "number" && badge > 99 ? "99+" : badge === true ? "" : badge}
         </span>
       )}

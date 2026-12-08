@@ -5,7 +5,7 @@ import { tmdbImg } from "../../lib/tmdbImage.js";
 
 function SearchIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="11" cy="11" r="8" />
       <path d="m21 21-4.35-4.35" />
     </svg>
@@ -14,7 +14,7 @@ function SearchIcon() {
 
 function SpinnerIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="animate-spin">
       <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
     </svg>
   );
@@ -22,7 +22,7 @@ function SpinnerIcon() {
 
 function FilmIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <rect x="2" y="6" width="20" height="14" rx="2" />
       <path d="M8 6V4M16 6V4M2 10h20" />
     </svg>
@@ -31,7 +31,7 @@ function FilmIcon() {
 
 function PersonIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
     </svg>
@@ -40,7 +40,7 @@ function PersonIcon() {
 
 function ArrowRightIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
@@ -57,10 +57,10 @@ function SkeletonRows({ count = 4 }) {
     <div className="py-1">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2">
-          <div className="h-[54px] w-[36px] flex-shrink-0 animate-pulse rounded-md bg-[#1e2240]" />
+          <div className="h-[54px] w-[36px] flex-shrink-0 animate-pulse rounded-md bg-surface-3" />
           <div className="flex-1 space-y-2">
-            <div className="h-3 w-3/4 animate-pulse rounded bg-[#1e2240]" />
-            <div className="h-4 w-10 animate-pulse rounded-full bg-[#1e2240]" />
+            <div className="h-3 w-3/4 animate-pulse rounded bg-surface-3" />
+            <div className="h-4 w-10 animate-pulse rounded-full bg-surface-3" />
           </div>
         </div>
       ))}
@@ -70,7 +70,7 @@ function SkeletonRows({ count = 4 }) {
 
 function GroupLabel({ label }) {
   return (
-    <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#4a4a7a]">
+    <div className="px-3 py-1.5 text-xs font-bold first-letter:capitalize text-text-faint">
       {label}
     </div>
   );
@@ -88,14 +88,14 @@ function ResultRow({ item, isActive, onSelect }) {
         onSelect(item);
       }}
       className={`flex cursor-pointer items-center gap-3 px-3 py-2 transition-colors ${
-        isActive ? "bg-[#1e2240]" : "hover:bg-[#181c35]"
+        isActive ? "bg-surface-3" : "hover:bg-surface-3"
       }`}
     >
-      <div className="h-[54px] w-[36px] flex-shrink-0 overflow-hidden rounded-md bg-[#12163a]">
+      <div className="h-[54px] w-[36px] flex-shrink-0 overflow-hidden rounded-md bg-surface-2">
         {imgSrc ? (
           <img src={imgSrc} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[#3a3a7a]">
+          <div className="flex h-full w-full items-center justify-center text-text-faint">
             {item.type === "person" ? <PersonIcon /> : <FilmIcon />}
           </div>
         )}
@@ -104,13 +104,13 @@ function ResultRow({ item, isActive, onSelect }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-white leading-tight">{item.title}</p>
         {item.year && (
-          <span className="mt-1 inline-block rounded-full bg-[#1a1d35] px-2 py-0.5 text-[10px] font-medium text-[#8888c8]">
+          <span className="mt-1 inline-block rounded-full bg-surface-3 px-2 py-0.5 text-xs font-medium text-text-dim">
             {item.year}
           </span>
         )}
       </div>
 
-      <span className="flex-shrink-0 text-[10px] font-bold uppercase tracking-widest text-[#4a4a7a]">
+      <span className="flex-shrink-0 text-xs font-bold first-letter:capitalize text-text-faint">
         {item.type === "show" ? "TV" : item.type}
       </span>
     </div>
@@ -211,7 +211,7 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
 
   return (
     <div ref={wrapperRef} className={`relative mx-auto w-full ${maxWidthClass}`}>
-      <span className={`pointer-events-none absolute inset-y-0 flex items-center text-[#5a5a9a] ${dense ? "left-3" : "left-4"}`}>
+      <span className={`pointer-events-none absolute inset-y-0 flex items-center text-text-faint ${dense ? "left-3" : "left-4"}`}>
         <SearchIcon />
       </span>
 
@@ -234,13 +234,13 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
         role="combobox"
         aria-expanded={isOpen}
         aria-autocomplete="list"
-        className={`w-full border border-[#2a3570] bg-[#141728]/90 text-sm text-white placeholder-[#5a5a9a] shadow-[0_8px_24px_-14px_rgba(0,0,0,0.8)] outline-none transition focus:border-[#6f6fdc] focus:bg-[#161a32] focus:ring-2 focus:ring-[#6f6fdc]/50 ${
+        className={`w-full border border-field bg-surface-2 text-sm text-white placeholder-text-faint outline-none transition focus:border-border-hover focus:bg-surface-2 focus:ring-2 focus:ring-ink/50 ${
           dense ? "rounded-xl py-1.5 pl-9 pr-8 text-[13px]" : "rounded-2xl py-3.5 pl-11 pr-10"
         }`}
       />
 
       {isLoading && (
-        <span className={`pointer-events-none absolute inset-y-0 flex items-center text-[#5a5a9a] ${dense ? "right-3" : "right-4"}`}>
+        <span className={`pointer-events-none absolute inset-y-0 flex items-center text-text-faint ${dense ? "right-3" : "right-4"}`}>
           <SpinnerIcon />
         </span>
       )}
@@ -248,12 +248,12 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
       {isOpen && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[480px] overflow-y-auto rounded-2xl border border-[#2a3570] bg-[#141728] shadow-2xl"
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[480px] overflow-y-auto rounded-2xl border border-border bg-surface-2 shadow-2xl"
         >
           {status === "loading" && results.length === 0 ? (
             <SkeletonRows count={4} />
           ) : status !== "loading" && results.length === 0 ? (
-            <p className="px-4 py-4 text-center text-sm text-[#4a4a7a]">
+            <p className="px-4 py-4 text-center text-sm text-text-faint">
               No results for &ldquo;{trimmed}&rdquo;
             </p>
           ) : (
@@ -270,7 +270,7 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
           )}
 
           {/* Explore more — always last */}
-          <div className="mx-3 border-t border-[#1e2240]" />
+          <div className="mx-3 border-t border-border" />
           <div
             role="option"
             aria-selected={activeIndex === exploreSlot}
@@ -280,8 +280,8 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
             }}
             className={`flex cursor-pointer items-center gap-2 px-3 py-3 text-sm font-semibold transition-colors ${
               activeIndex === exploreSlot
-                ? "bg-[#1e2240] text-white"
-                : "text-[#8888c8] hover:bg-[#181c35] hover:text-white"
+                ? "bg-surface-3 text-white"
+                : "text-text-dim hover:bg-surface-3 hover:text-white"
             }`}
           >
             <SearchIcon />

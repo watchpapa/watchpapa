@@ -20,7 +20,7 @@ const EMPTY_FORM = { tier: "premium", durationDays: 30, maxUses: 1, expiresAt: "
 function Field({ label, children }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wider text-text-faint">{label}</span>
+      <span className="text-xs first-letter:capitalize text-text-faint">{label}</span>
       {children}
     </label>
   );

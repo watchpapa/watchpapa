@@ -33,8 +33,7 @@ function EarlyAdopterBanner({ session }) {
   if (!visible) return null;
 
   return (
-    <div className="relative overflow-hidden border-b border-amber-700/60" style={{ background: "linear-gradient(135deg, #3d1c00 0%, #1f0d00 40%, #2a1500 100%)" }}>
-      <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(ellipse 60% 120% at 50% -20%, rgba(251,191,36,0.18) 0%, transparent 70%)" }} />
+    <div className="relative overflow-hidden border-b border-amber-700/60 bg-surface-2">
       <div className="relative mx-auto flex max-w-[1600px] items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8 3xl:max-w-[1920px]">
         <span className="hidden shrink-0 items-center gap-0.5 text-amber-400 sm:flex" aria-hidden>
           <StarIcon size={16} fill="currentColor" /><StarIcon size={16} fill="currentColor" /><StarIcon size={16} fill="currentColor" />

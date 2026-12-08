@@ -13,7 +13,7 @@ function Heart({ fill, size }) {
   const clipId = `hc${id.replace(/:/g, "")}`;
 
   return (
-    <svg width={px} height={px} viewBox="0 0 16 16" fill="none" className="shrink-0">
+    <svg aria-hidden="true" width={px} height={px} viewBox="0 0 16 16" fill="none" className="shrink-0">
       {fill === "half" && (
         <defs>
           <clipPath id={clipId}>
@@ -22,13 +22,13 @@ function Heart({ fill, size }) {
         </defs>
       )}
       {/* Empty outline */}
-      <path d={HEART_PATH} stroke="#4a4a8a" strokeWidth="1.2" fill="none" />
+      <path d={HEART_PATH} stroke="var(--color-border-hover)" strokeWidth="1.2" fill="none" />
       {/* Filled layer */}
       {fill === "full" && (
-        <path d={HEART_PATH} fill="#a090ff" />
+        <path d={HEART_PATH} fill="var(--color-ink)" />
       )}
       {fill === "half" && (
-        <path d={HEART_PATH} fill="#a090ff" clipPath={`url(#${clipId})`} />
+        <path d={HEART_PATH} fill="var(--color-ink)" clipPath={`url(#${clipId})`} />
       )}
     </svg>
   );

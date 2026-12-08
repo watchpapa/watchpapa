@@ -40,7 +40,7 @@ function PlansTable() {
       <div className="hidden overflow-hidden rounded-xl border border-border/50 md:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border/50 text-[11px] uppercase tracking-widest text-text-faint">
+            <tr className="border-b border-border/50 text-[11px] first-letter:capitalize text-text-faint">
               <th className="px-4 py-3 text-left">Feature</th>
               {PLANS.map((p) => <th key={p.key} className={cn("px-4 py-3 text-left", p.color)}>{p.label}</th>)}
             </tr>
@@ -90,7 +90,7 @@ function RewardsTable() {
       <div className="hidden overflow-hidden rounded-xl border border-border/50 sm:block">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border/50 text-[11px] uppercase tracking-widest text-text-faint">
+            <tr className="border-b border-border/50 text-[11px] first-letter:capitalize text-text-faint">
               <th className="px-4 py-3 text-left">Situation</th>
               <th className="px-4 py-3 text-left">You get</th>
               <th className="px-4 py-3 text-left">Your friend gets</th>

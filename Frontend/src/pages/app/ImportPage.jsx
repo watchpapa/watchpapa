@@ -123,8 +123,8 @@ function StepNumber({ n, active, done }) {
     <span
       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition
         ${done ? "border-emerald-600 bg-emerald-900/40 text-emerald-400" :
-          active ? "border-[#6868b8] bg-[#1a1d35] text-[#a0a0e8]" :
-          "border-[#2a2d50] bg-[#0d0f1e] text-[#4a4a70]"}`}
+          active ? "border-border-hover bg-surface-3 text-text-muted" :
+          "border-border bg-surface text-text-faint"}`}
     >
       {done ? "✓" : n}
     </span>
@@ -363,30 +363,29 @@ export default function ImportPage({ session }) {
       <PageHead title="Import data" path="/import" noindex />
       <div className="mx-auto max-w-xl space-y-6">
         <h1 className="flex items-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          <span className="mr-2.5 h-6 w-1 shrink-0 rounded-full bg-gradient-to-b from-[#c084fc] to-[#6f6fdc]" aria-hidden />
           Import data
         </h1>
 
         {/* ── Step 0: Choose source ─────────────────────────────────────────── */}
         {step === STEPS.SOURCE && (
           <div className="space-y-3">
-            <p className="text-sm text-[#8888c8]">
+            <p className="text-sm text-text-dim">
               Import your watch history, ratings, and watchlist from another service or from a previous watchpapa export.
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 onClick={() => { setSource("letterboxd"); setStep(STEPS.UPLOAD); }}
-                className="group rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18] p-5 text-left transition hover:border-[#4a4a8a] hover:bg-[#0d0f22]"
+                className="group rounded-2xl border border-border/50 bg-bg p-5 text-left transition hover:border-border-strong hover:bg-surface"
               >
-                <p className="mb-1 font-semibold text-white group-hover:text-[#a0a0e8]">Letterboxd</p>
-                <p className="text-xs text-[#5a5a78]">Import ratings, watchlist, and watched history from your Letterboxd data export.</p>
+                <p className="mb-1 font-semibold text-white group-hover:text-text-muted">Letterboxd</p>
+                <p className="text-xs text-text-faint">Import ratings, watchlist, and watched history from your Letterboxd data export.</p>
               </button>
               <button
                 onClick={() => { setSource("watchpapa"); setStep(STEPS.UPLOAD); }}
-                className="group rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18] p-5 text-left transition hover:border-[#4a4a8a] hover:bg-[#0d0f22]"
+                className="group rounded-2xl border border-border/50 bg-bg p-5 text-left transition hover:border-border-strong hover:bg-surface"
               >
-                <p className="mb-1 font-semibold text-white group-hover:text-[#a0a0e8]">watchpapa CSV</p>
-                <p className="text-xs text-[#5a5a78]">Re-import a previously exported watchpapa CSV file.</p>
+                <p className="mb-1 font-semibold text-white group-hover:text-text-muted">watchpapa CSV</p>
+                <p className="text-xs text-text-faint">Re-import a previously exported watchpapa CSV file.</p>
               </button>
             </div>
           </div>
@@ -395,12 +394,12 @@ export default function ImportPage({ session }) {
         {/* ── Step 1: Upload ────────────────────────────────────────────────── */}
         {step === STEPS.UPLOAD && source === "letterboxd" && (
           <div className="space-y-5">
-            <div className="rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18] p-5">
-              <h2 className="mb-4 text-sm font-semibold uppercase tracking-widest text-[#6868b8]">How to export from Letterboxd</h2>
-              <ol className="space-y-3 text-sm text-[#c0c0e8]">
+            <div className="rounded-2xl border border-border/50 bg-bg p-5">
+              <h2 className="mb-4 text-sm font-semibold first-letter:capitalize text-text-dim">How to export from Letterboxd</h2>
+              <ol className="space-y-3 text-sm text-text">
                 <li className="flex gap-3">
                   <StepNumber n={1} />
-                  <span>Go to <span className="font-mono text-[#a0a0e8]">letterboxd.com</span>.</span>
+                  <span>Go to <span className="font-mono text-text-muted">letterboxd.com</span>.</span>
                 </li>
                 <li className="flex gap-3">
                   <StepNumber n={2} />
@@ -436,7 +435,7 @@ export default function ImportPage({ session }) {
 
             <button
               onClick={() => setStep(STEPS.SOURCE)}
-              className="text-xs text-[#6868b8] underline hover:text-white"
+              className="text-xs text-text-dim underline hover:text-white"
             >
               ← Back
             </button>
@@ -445,8 +444,8 @@ export default function ImportPage({ session }) {
 
         {step === STEPS.UPLOAD && source === "watchpapa" && (
           <div className="space-y-5">
-            <p className="text-sm text-[#8888c8]">
-              Upload a <strong className="text-[#c0c0e8]">watchpapa-export-*.csv</strong> file you downloaded from Settings.
+            <p className="text-sm text-text-dim">
+              Upload a <strong className="text-text">watchpapa-export-*.csv</strong> file you downloaded from Settings.
             </p>
 
             <DropZone
@@ -460,7 +459,7 @@ export default function ImportPage({ session }) {
 
             <button
               onClick={() => setStep(STEPS.SOURCE)}
-              className="text-xs text-[#6868b8] underline hover:text-white"
+              className="text-xs text-text-dim underline hover:text-white"
             >
               ← Back
             </button>
@@ -471,48 +470,48 @@ export default function ImportPage({ session }) {
         {step === STEPS.CONFIGURE && (
           <div className="space-y-4">
             {/* Data preview */}
-            <div className="rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18]">
-              <div className="border-b border-[#2a3570]/50 px-5 py-4">
-                <h2 className="text-sm font-semibold uppercase tracking-widest text-[#6868b8]">Detected data</h2>
+            <div className="rounded-2xl border border-border/50 bg-bg">
+              <div className="border-b border-border/50 px-5 py-4">
+                <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Detected data</h2>
               </div>
-              <div className="divide-y divide-[#2a3570]/40">
+              <div className="divide-y divide-border/40">
                 <label className="flex cursor-pointer items-center justify-between px-5 py-3">
                   <div>
-                    <p className="text-sm font-medium text-[#c0c0e8]">Ratings</p>
-                    <p className="text-xs text-[#5a5a78]">{lbRatings.length} film{lbRatings.length !== 1 ? "s" : ""}</p>
+                    <p className="text-sm font-medium text-text">Ratings</p>
+                    <p className="text-xs text-text-faint">{lbRatings.length} film{lbRatings.length !== 1 ? "s" : ""}</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={includeRatings}
                     onChange={(e) => setIncludeRatings(e.target.checked)}
                     disabled={lbRatings.length === 0}
-                    className="h-4 w-4 accent-[#6868b8]"
+                    className="h-4 w-4 accent-ink"
                   />
                 </label>
                 <label className="flex cursor-pointer items-center justify-between px-5 py-3">
                   <div>
-                    <p className="text-sm font-medium text-[#c0c0e8]">Watchlist</p>
-                    <p className="text-xs text-[#5a5a78]">{lbWatchlist.length} film{lbWatchlist.length !== 1 ? "s" : ""} to watch</p>
+                    <p className="text-sm font-medium text-text">Watchlist</p>
+                    <p className="text-xs text-text-faint">{lbWatchlist.length} film{lbWatchlist.length !== 1 ? "s" : ""} to watch</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={includeWatchlist}
                     onChange={(e) => setIncludeWatchlist(e.target.checked)}
                     disabled={lbWatchlist.length === 0}
-                    className="h-4 w-4 accent-[#6868b8]"
+                    className="h-4 w-4 accent-ink"
                   />
                 </label>
                 <label className="flex cursor-pointer items-center justify-between px-5 py-3">
                   <div>
-                    <p className="text-sm font-medium text-[#c0c0e8]">Watched history</p>
-                    <p className="text-xs text-[#5a5a78]">{lbWatched.length} film{lbWatched.length !== 1 ? "s" : ""} already seen</p>
+                    <p className="text-sm font-medium text-text">Watched history</p>
+                    <p className="text-xs text-text-faint">{lbWatched.length} film{lbWatched.length !== 1 ? "s" : ""} already seen</p>
                   </div>
                   <input
                     type="checkbox"
                     checked={includeWatched}
                     onChange={(e) => setIncludeWatched(e.target.checked)}
                     disabled={lbWatched.length === 0}
-                    className="h-4 w-4 accent-[#6868b8]"
+                    className="h-4 w-4 accent-ink"
                   />
                 </label>
               </div>
@@ -520,24 +519,24 @@ export default function ImportPage({ session }) {
 
             {/* Rating conflict */}
             {includeRatings && lbRatings.length > 0 && (
-              <div className="rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18]">
-                <div className="border-b border-[#2a3570]/50 px-5 py-4">
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-[#6868b8]">Rating conflicts</h2>
+              <div className="rounded-2xl border border-border/50 bg-bg">
+                <div className="border-b border-border/50 px-5 py-4">
+                  <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Rating conflicts</h2>
                 </div>
-                <div className="space-y-0 divide-y divide-[#2a3570]/40">
+                <div className="space-y-0 divide-y divide-border/40">
                   <label className="flex cursor-pointer items-center justify-between px-5 py-3">
                     <div>
-                      <p className="text-sm font-medium text-[#c0c0e8]">Skip existing ratings</p>
-                      <p className="text-xs text-[#5a5a78]">Keep your current watchpapa ratings unchanged</p>
+                      <p className="text-sm font-medium text-text">Skip existing ratings</p>
+                      <p className="text-xs text-text-faint">Keep your current watchpapa ratings unchanged</p>
                     </div>
-                    <input type="radio" name="conflict" value="skip" checked={conflictMode === "skip"} onChange={() => setConflictMode("skip")} className="accent-[#6868b8]" />
+                    <input type="radio" name="conflict" value="skip" checked={conflictMode === "skip"} onChange={() => setConflictMode("skip")} className="accent-ink" />
                   </label>
                   <label className="flex cursor-pointer items-center justify-between px-5 py-3">
                     <div>
-                      <p className="text-sm font-medium text-[#c0c0e8]">Overwrite existing ratings</p>
-                      <p className="text-xs text-[#5a5a78]">Replace your watchpapa ratings with imported ones</p>
+                      <p className="text-sm font-medium text-text">Overwrite existing ratings</p>
+                      <p className="text-xs text-text-faint">Replace your watchpapa ratings with imported ones</p>
                     </div>
-                    <input type="radio" name="conflict" value="overwrite" checked={conflictMode === "overwrite"} onChange={() => setConflictMode("overwrite")} className="accent-[#6868b8]" />
+                    <input type="radio" name="conflict" value="overwrite" checked={conflictMode === "overwrite"} onChange={() => setConflictMode("overwrite")} className="accent-ink" />
                   </label>
                 </div>
               </div>
@@ -545,19 +544,19 @@ export default function ImportPage({ session }) {
 
             {/* Watchlist target */}
             {hasWatchlistData && (
-              <div className="rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18]">
-                <div className="border-b border-[#2a3570]/50 px-5 py-4">
-                  <h2 className="text-sm font-semibold uppercase tracking-widest text-[#6868b8]">Watchlist destination</h2>
+              <div className="rounded-2xl border border-border/50 bg-bg">
+                <div className="border-b border-border/50 px-5 py-4">
+                  <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Watchlist destination</h2>
                 </div>
                 <div className="px-5 py-4 space-y-3">
                   {watchlistsLoading ? (
-                    <span className="text-sm text-[#5a5a78]">Loading watchlists…</span>
+                    <span className="text-sm text-text-faint">Loading watchlists…</span>
                   ) : (
                     <>
                       <select
                         value={selectedWatchlistId}
                         onChange={(e) => setSelectedWatchlistId(e.target.value)}
-                        className="w-full rounded-xl border border-[#2a3570] bg-[#12163a] px-3 py-2 text-sm text-white outline-none focus:border-[#6868b8] transition"
+                        className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-white outline-none focus:border-border-hover transition"
                       >
                         {watchlists.map((w) => (
                           <option key={w.id} value={String(w.id)}>{w.name}</option>
@@ -571,10 +570,10 @@ export default function ImportPage({ session }) {
                           onChange={(e) => setNewWatchlistName(e.target.value)}
                           placeholder="Watchlist name"
                           maxLength={100}
-                          className="w-full rounded-xl border border-[#2a3570] bg-[#12163a] px-3 py-2 text-sm text-white placeholder-[#4a4a8a] outline-none focus:border-[#6868b8] transition"
+                          className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-white placeholder-text-faint outline-none focus:border-border-hover transition"
                         />
                       )}
-                      <p className="text-xs text-[#5a5a78]">
+                      <p className="text-xs text-text-faint">
                         Items already in the selected watchlist will be skipped (or upgraded to watched if applicable).
                       </p>
                     </>
@@ -589,18 +588,18 @@ export default function ImportPage({ session }) {
               <button
                 onClick={handleStart}
                 disabled={creatingJob}
-                className="rounded-xl border border-[#6868b8] bg-[#1a1d35] px-5 py-2.5 text-sm font-semibold text-[#a0a0e8] transition hover:border-[#9b9bf0] hover:text-white disabled:opacity-50"
+                className="rounded-xl border border-border-hover bg-surface-3 px-5 py-2.5 text-sm font-semibold text-text-muted transition hover:border-border-hover hover:text-white disabled:opacity-50"
               >
                 {creatingJob ? (
                   <span className="flex items-center gap-2">
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#3a3a7a] border-t-[#8383e7]" />
+                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-border-hover" />
                     Starting…
                   </span>
                 ) : "Start import"}
               </button>
               <button
                 onClick={() => { setStep(STEPS.UPLOAD); setParseError(null); }}
-                className="text-xs text-[#6868b8] underline hover:text-white"
+                className="text-xs text-text-dim underline hover:text-white"
               >
                 ← Back
               </button>
@@ -612,27 +611,27 @@ export default function ImportPage({ session }) {
         {step === STEPS.JOB && (
           <div className="space-y-4">
             {(!job || ACTIVE_STATUSES.has(job.status)) && (
-              <div className="rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18] p-5 space-y-3">
+              <div className="rounded-2xl border border-border/50 bg-bg p-5 space-y-3">
                 <div className="flex items-center gap-3">
-                  <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-[#3a3a7a] border-t-[#8383e7]" />
+                  <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-border border-t-border-hover" />
                   <p className="font-semibold text-white">
                     {job?.status === "committing" ? "Saving your import…" : "Matching your films…"}
                   </p>
                 </div>
                 {job && job.total > 0 && (
-                  <div className="h-2 overflow-hidden rounded-full bg-[#12163a]">
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-2">
                     <div
-                      className="h-full rounded-full bg-[#6868b8] transition-all"
+                      className="h-full rounded-full bg-surface-4 transition"
                       style={{ width: `${Math.min(100, (job.done / job.total) * 100)}%` }}
                     />
                   </div>
                 )}
-                <p className="text-sm text-[#8888c8]">
+                <p className="text-sm text-text-dim">
                   {job ? `${job.done}/${job.total} films matched. ` : ""}
                   Your import is running in the background — feel free to close this page. Check back here anytime to see progress.
                 </p>
                 {job?.result && (job.result.ratingsImported > 0 || job.result.watchlistAdded > 0) && (
-                  <p className="text-xs text-[#6868b8]">
+                  <p className="text-xs text-text-dim">
                     Already on your profile: {job.result.ratingsImported} rating{job.result.ratingsImported !== 1 ? "s" : ""}, {job.result.watchlistAdded} watchlist item{job.result.watchlistAdded !== 1 ? "s" : ""} so far.
                   </p>
                 )}
@@ -642,7 +641,7 @@ export default function ImportPage({ session }) {
             {job?.status === "done" && (
               <div className="rounded-2xl border border-emerald-800/40 bg-emerald-950/20 p-5 space-y-2">
                 <p className="font-semibold text-emerald-400">Import complete</p>
-                <p className="text-sm text-[#8888c8]">
+                <p className="text-sm text-text-dim">
                   {job.result ? (
                     <>
                       <span className="text-white font-medium">{job.result.ratingsImported}</span> rating{job.result.ratingsImported !== 1 ? "s" : ""} imported
@@ -654,7 +653,7 @@ export default function ImportPage({ session }) {
                   ) : "Your data has been imported."}
                 </p>
                 {job.unresolved?.length > 0 && (
-                  <details className="text-xs text-[#6868b8]">
+                  <details className="text-xs text-text-dim">
                     <summary className="cursor-pointer">
                       {job.unresolved.length} film{job.unresolved.length !== 1 ? "s" : ""} couldn&apos;t be matched on TMDB
                     </summary>
@@ -669,25 +668,25 @@ export default function ImportPage({ session }) {
             {job?.status === "failed" && (
               <div className="rounded-2xl border border-red-800/40 bg-red-950/20 p-5 space-y-2">
                 <p className="font-semibold text-red-400">Import failed</p>
-                <p className="text-sm text-[#8888c8]">{job.error || "Something went wrong. Please try again."}</p>
+                <p className="text-sm text-text-dim">{job.error || "Something went wrong. Please try again."}</p>
               </div>
             )}
 
             {job?.status === "cancelled" && (
-              <p className="text-sm text-[#8888c8]">This import was cancelled.</p>
+              <p className="text-sm text-text-dim">This import was cancelled.</p>
             )}
 
             {job && !ACTIVE_STATUSES.has(job.status) && (
               <div className="flex flex-wrap gap-3">
                 <Link
                   to="/watchlists"
-                  className="rounded-xl border border-[#3a3a7a] bg-[#1a1d35] px-4 py-2 text-sm font-semibold text-[#a0a0e8] transition hover:border-[#5a5aaa] hover:text-white"
+                  className="rounded-xl border border-border bg-surface-3 px-4 py-2 text-sm font-semibold text-text-muted transition hover:border-border-hover hover:text-white"
                 >
                   View watchlists
                 </Link>
                 <Link
                   to="/settings"
-                  className="rounded-xl border border-[#2a2d50] bg-[#0d0f1e] px-4 py-2 text-sm text-[#6868b8] transition hover:text-white"
+                  className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-text-dim transition hover:text-white"
                 >
                   Back to Settings
                 </Link>
@@ -699,7 +698,7 @@ export default function ImportPage({ session }) {
                     setCreateError(null); setJobId(null); setJob(null);
                     setParseError(null);
                   }}
-                  className="text-xs text-[#6868b8] underline hover:text-white self-center"
+                  className="text-xs text-text-dim underline hover:text-white self-center"
                 >
                   Import more
                 </button>
@@ -724,21 +723,21 @@ function DropZone({ label, folder, fileInputRef, onFiles, onDrop }) {
       onDrop={(e) => { setDragging(false); onDrop(e); }}
       onClick={() => fileInputRef.current?.click()}
       className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-10 transition
-        ${dragging ? "border-[#6868b8] bg-[#0d0f22]" : "border-[#2a2d50] bg-[#0a0c18] hover:border-[#4a4a8a]"}`}
+        ${dragging ? "border-border-hover bg-surface" : "border-border bg-bg hover:border-border-strong"}`}
     >
       {folder ? (
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#4a4a8a]">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-text-faint">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
         </svg>
       ) : (
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#4a4a8a]">
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-text-faint">
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
           <polyline points="17 8 12 3 7 8" />
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
       )}
-      <p className="text-center text-sm text-[#8888c8]">{label}</p>
-      <p className="text-xs text-[#5a5a78]">{folder ? "Drag & drop the folder or click to browse" : "Drag & drop or click to browse"}</p>
+      <p className="text-center text-sm text-text-dim">{label}</p>
+      <p className="text-xs text-text-faint">{folder ? "Drag & drop the folder or click to browse" : "Drag & drop or click to browse"}</p>
       <input
         ref={fileInputRef}
         type="file"

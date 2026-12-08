@@ -5,7 +5,7 @@
 // scoped everywhere by the user's watchProviders + effectiveWatchRegions
 // (usePreferences()). Modeled on the "on my services" half of
 // features/home/hooks/useHomeData.js (provider-filtered discover,
-// recommendations pagination) — this hook merges movie+show, adds a Top Rated
+// recommendations pagination) — this hook merges movie+show, adds a Top rated
 // row, and adds one "Popular on <service>" row per provider the user picked.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";

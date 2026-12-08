@@ -59,7 +59,7 @@ function NavCard({ to, label, ep, dir }) {
       {dir === "prev" && <ChevronLeftIcon size={16} className="shrink-0 text-border-strong" />}
       {dir === "prev" && <Still path={ep.poster_path} alt={ep.name} className="hidden h-14 w-24 sm:block" />}
       <div className={`min-w-0 flex-1 ${dir === "next" ? "text-right" : ""}`}>
-        <p className="text-[10px] uppercase tracking-wider text-text-dim">{label}</p>
+        <p className="text-xs first-letter:capitalize text-text-dim">{label}</p>
         <p className="line-clamp-2 text-xs font-semibold text-white">Ep. {ep.episode_number}: {ep.name}</p>
       </div>
       {dir === "next" && <Still path={ep.poster_path} alt={ep.name} className="hidden h-14 w-24 sm:block" />}
@@ -108,11 +108,11 @@ function EpisodePage({ session }) {
   ];
 
   const still = (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-4">
       {episode.poster_path ? (
         <img src={tmdbImg(episode.poster_path, "w300")} alt={episode.name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#181d40] to-[#0e1128] text-border-strong">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-surface-3 to-surface text-border-strong">
           <TvIcon size={32} />
         </div>
       )}
@@ -134,7 +134,7 @@ function EpisodePage({ session }) {
         subtitle={
           <>
             <Link to={`/shows/${showId}`} className="hover:text-white">{show.name}</Link>
-            <span className="mx-1.5 text-text-faint">·</span>
+            <span className="mx-1.5 text-text-faint">/</span>
             <Link to={`/shows/${showId}/seasons/${seasonNumber}`} className="hover:text-white">{season.name}</Link>
           </>
         }

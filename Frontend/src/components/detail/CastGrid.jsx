@@ -1,31 +1,39 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import Button from "../ui/Button.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 
-// Cast avatars scale with the column count so a 6-up desktop grid doesn't
-// leave 64px faces floating in wide cells.
+// Portraits are tall, so a long cast would bury everything after it.
+const FIRST_SHOWN = 12;
+
 function CastGrid({ credits = [] }) {
+  const [showAll, setShowAll] = useState(false);
   if (!credits.length) return null;
+  const visible = showAll ? credits : credits.slice(0, FIRST_SHOWN);
 
   return (
-    <div className="grid grid-cols-3 gap-2 xs:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8">
-      {credits.map((credit) => (
-        <Link
-          key={credit.id}
-          to={`/people/${credit.personId}`}
-          className="group flex flex-col items-center gap-1.5 rounded-xl p-2 transition hover:-translate-y-0.5 hover:bg-surface-3/60"
-        >
-          <div className="h-14 w-14 overflow-hidden rounded-full border border-border bg-surface-4 transition group-hover:border-brand sm:h-16 sm:w-16 lg:h-20 lg:w-20">
-            {credit.profilePath ? (
-              <img src={tmdbImg(credit.profilePath, "w185")} alt={credit.name} className="h-full w-full object-cover" loading="lazy" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-lg font-bold text-border-strong">{credit.name?.[0] ?? "?"}</div>
-            )}
-          </div>
-          <p className="line-clamp-2 text-center text-[11px] font-semibold leading-tight text-white sm:text-xs">{credit.name}</p>
-          {credit.character && <p className="line-clamp-2 text-center text-[10px] leading-tight text-text-dim sm:text-[11px]">{credit.character}</p>}
-        </Link>
-      ))}
-    </div>
+    <>
+      <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:grid-cols-4 xl:grid-cols-6">
+        {visible.map((credit) => (
+          <Link key={credit.id} to={`/people/${credit.personId}`} className="group min-w-0">
+            <div className="aspect-[2/3] overflow-hidden rounded-md bg-surface-3">
+              {credit.profilePath ? (
+                <img src={tmdbImg(credit.profilePath, "w185")} alt={credit.name} className="h-full w-full object-cover" loading="lazy" />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-2xl font-bold text-text-faint">{credit.name?.[0] ?? "?"}</div>
+              )}
+            </div>
+            <p className="mt-2 break-words text-sm font-semibold leading-tight text-white underline-offset-4 group-hover:underline">{credit.name}</p>
+            {credit.character && <p className="line-clamp-2 text-xs leading-snug text-text-muted">{credit.character}</p>}
+          </Link>
+        ))}
+      </div>
+      {credits.length > FIRST_SHOWN && (
+        <Button variant="outline" size="sm" className="mt-4" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? "Show fewer" : `Show all ${credits.length}`}
+        </Button>
+      )}
+    </>
   );
 }
 

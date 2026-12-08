@@ -31,7 +31,7 @@ function PostCard({ post, canPost, onEdit, onArchive }) {
   };
 
   return (
-    <article className="rounded-2xl border border-[#1e2240] bg-[#0e1028] overflow-hidden">
+    <article className="rounded-2xl border border-border bg-surface overflow-hidden">
       {post.image_url && (
         <img
           src={post.image_url}
@@ -42,21 +42,21 @@ function PostCard({ post, canPost, onEdit, onArchive }) {
       )}
       <div className="p-5 sm:p-6">
         <div className="mb-2 flex items-center justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#4a4a8a]">
+          <p className="text-[11px] font-semibold first-letter:capitalize text-text-faint">
             watchpapa &mdash; {formatDate(post.created_at)}
           </p>
           {canPost && (
             <div className="flex items-center gap-3">
               <button
                 onClick={() => onEdit(post)}
-                className="text-[11px] font-semibold text-[#5a5a78] transition hover:text-[#8383e7]"
+                className="text-[11px] font-semibold text-text-faint transition hover:text-text-dim"
               >
                 Edit
               </button>
               <button
                 onClick={handleArchive}
                 disabled={archiving}
-                className="text-[11px] font-semibold text-[#5a5a78] transition hover:text-amber-400 disabled:opacity-50"
+                className="text-[11px] font-semibold text-text-faint transition hover:text-amber-400 disabled:opacity-50"
               >
                 {archiving ? "…" : "Archive"}
               </button>
@@ -129,16 +129,16 @@ function PostModal({ post, onClose, onSaved }) {
 
   return (
     <div
-      className="fixed inset-0 z-[9500] flex flex-col bg-[#111320]"
+      className="fixed inset-0 z-[9500] flex flex-col bg-surface"
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-modal-title"
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-[#2a3570]/50 bg-[#0d0f1e] px-4 py-3 sm:px-6 sm:py-4">
+      <div className="flex shrink-0 items-center justify-between border-b border-border/50 bg-surface px-4 py-3 sm:px-6 sm:py-4">
         <h2 id="post-modal-title" className="text-lg font-extrabold text-white sm:text-xl">
           {isEdit ? "Edit post" : "New post"}
         </h2>
-        <button type="button" onClick={onClose} className="text-[#5a5a78] transition hover:text-white" aria-label="Close">
+        <button type="button" onClick={onClose} className="text-text-faint transition hover:text-white" aria-label="Close">
           ✕
         </button>
       </div>
@@ -146,18 +146,18 @@ function PostModal({ post, onClose, onSaved }) {
       <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
           <label className="flex shrink-0 flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5a5a78]">Title *</span>
+            <span className="text-[11px] font-semibold first-letter:capitalize text-text-faint">Title *</span>
             <input
               autoFocus
               value={form.title}
               onChange={(e) => set("title", e.target.value)}
               placeholder="What's new?"
-              className="rounded-lg border border-[#2a3570] bg-[#12163a] px-3 py-2 text-sm text-white placeholder-[#4a4a8a] outline-none focus:border-[#6868b8]"
+              className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-white placeholder-text-faint outline-none focus:border-border-hover"
             />
           </label>
 
           <div className="flex min-h-0 flex-1 flex-col gap-1">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#5a5a78]">Body *</span>
+            <span className="shrink-0 text-[11px] font-semibold first-letter:capitalize text-text-faint">Body *</span>
             <RichTextEditor
               fill
               value={form.body}
@@ -167,33 +167,33 @@ function PostModal({ post, onClose, onSaved }) {
           </div>
 
           <label className="flex shrink-0 flex-col gap-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5a5a78]">
-              Image URL <span className="normal-case text-[#3a3a58]">(optional)</span>
+            <span className="text-[11px] font-semibold first-letter:capitalize text-text-faint">
+              Image URL <span className="normal-case text-text-faint">(optional)</span>
             </span>
             <input
               value={form.image_url}
               onChange={(e) => set("image_url", e.target.value)}
               placeholder="https://..."
               type="url"
-              className="rounded-lg border border-[#2a3570] bg-[#12163a] px-3 py-2 text-sm text-white placeholder-[#4a4a8a] outline-none focus:border-[#6868b8]"
+              className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm text-white placeholder-text-faint outline-none focus:border-border-hover"
             />
           </label>
 
           {error && <p className="shrink-0 text-[13px] font-semibold text-pink-300">{error}</p>}
         </div>
 
-        <div className="flex shrink-0 justify-end gap-3 border-t border-[#2a3570]/50 bg-[#0d0f1e] px-4 py-3 sm:px-6 sm:py-4">
+        <div className="flex shrink-0 justify-end gap-3 border-t border-border/50 bg-surface px-4 py-3 sm:px-6 sm:py-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl px-4 py-2 text-sm font-semibold text-[#8080a8] transition hover:text-white"
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-text-dim transition hover:text-white"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-xl border border-[#6f6fdc] bg-gradient-to-b from-[rgba(12,16,66,0.5)] to-[rgba(20,27,95,0.5)] px-5 py-2 text-sm font-extrabold text-[#8383e7] transition hover:text-[#a0a0f7] disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-xl border border-border-strong bg-surface-2 px-5 py-2 text-sm font-extrabold text-text-dim transition hover:text-text-muted disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? "Saving..." : isEdit ? "Save changes" : "Publish"}
             </button>
@@ -232,7 +232,7 @@ function UpdatesPage({ session }) {
 
         {isLoading && <div className="space-y-5">
           {[1, 2].map((i) => (
-            <div key={i} className="space-y-3 rounded-2xl border border-[#1e2240] bg-[#0e1028] p-5 sm:p-6" aria-hidden>
+            <div key={i} className="space-y-3 rounded-2xl border border-border bg-surface p-5 sm:p-6" aria-hidden>
               <Skeleton className="h-3 w-40" />
               <Skeleton className="h-6 w-2/3" />
               <SkeletonLines lines={4} />

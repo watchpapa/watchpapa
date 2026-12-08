@@ -26,12 +26,12 @@ function SetTierForm({ userId, onSet, state }) {
   return (
     <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-2 border-t border-border/40 pt-3 sm:flex-row sm:flex-wrap sm:items-end">
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-faint">Tier</span>
+        <span className="text-xs first-letter:capitalize text-text-faint">Tier</span>
         <Select size="sm" value={tier} onChange={setTierVal} options={TIERS.map((t) => ({ value: t, label: tierLabel(t) }))} className="w-full sm:w-36" />
       </label>
       {showDuration && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-faint">Days (blank = lifetime)</span>
+          <span className="text-xs first-letter:capitalize text-text-faint">Days (blank = lifetime)</span>
           <Input size="md" type="number" min="1" placeholder="lifetime" value={days} onChange={(e) => setDays(e.target.value)} className="h-9 sm:w-36" />
         </label>
       )}

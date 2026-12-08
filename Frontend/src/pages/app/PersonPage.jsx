@@ -26,11 +26,11 @@ function fmtDate(val) {
 function ProfilePicture({ name, profilePath }) {
   const imgSrc = tmdbImg(profilePath, "w342");
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-4 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]">
+    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-4">
       {imgSrc ? (
         <img src={imgSrc} alt={name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#181d40] to-[#0e1128] px-4 text-border-strong">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface-3 to-surface px-4 text-border-strong">
           <UserIcon size={40} />
           <span className="line-clamp-4 text-center text-sm font-medium leading-tight">{name}</span>
         </div>
@@ -62,13 +62,13 @@ function FilmographyCard({ credit }) {
           {credit.year && <span className="ml-1.5 font-normal text-text-dim">({credit.year})</span>}
         </p>
         <p className="line-clamp-1 text-xs text-text-dim">{subtitle}</p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-          <span className={credit.type === "movie" ? "text-text-muted" : "text-[#a088c8]"}>{credit.type === "movie" ? "Movie" : "Show"}</span>
+        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <span className={credit.type === "movie" ? "text-text-muted" : "text-text-muted"}>{credit.type === "movie" ? "Movie" : "Show"}</span>
           {credit.type === "show" && credit.episodeCount ? <span className="text-text-faint">· {credit.episodeCount} eps</span> : null}
         </p>
       </div>
       {showRating && (
-        <span className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-[10px] font-bold text-[#e8c04a]">★ {credit.voteAverage.toFixed(1)}</span>
+        <span className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-xs font-bold text-white">★ {credit.voteAverage.toFixed(1)}</span>
       )}
     </Link>
   );

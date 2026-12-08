@@ -8,7 +8,7 @@ function slugify(s) {
 
 function DownloadIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M12 3v12m0 0l-4-4m4 4l4-4" />
       <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
     </svg>
@@ -17,7 +17,7 @@ function DownloadIcon() {
 
 function CloseIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
       <line x1="18" y1="6" x2="6" y2="18" />
       <line x1="6" y1="6" x2="18" y2="18" />
     </svg>
@@ -65,26 +65,26 @@ function PosterPreviewModal({ title, posterPath, onClose }) {
   // loses, so the "modal" rendered behind the page instead of above it.
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4"
       onClick={onClose}
     >
       <div className="relative max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
         <img
           src={tmdbImg(posterPath, "w780")}
           alt={title}
-          className="max-h-[90vh] w-auto rounded-2xl border border-[#2a3570] shadow-2xl"
+          className="max-h-[90vh] w-auto rounded-2xl border border-border shadow-2xl"
         />
         <button
           onClick={onClose}
           aria-label="Close preview"
-          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur transition hover:border-white/40 hover:bg-black/80"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white transition hover:border-white/40 hover:bg-black/80"
         >
           <CloseIcon />
         </button>
         <button
           onClick={handleDownload}
           disabled={downloading}
-          className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:border-white/40 hover:bg-black/80 disabled:opacity-50"
+          className="absolute bottom-3 right-3 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 px-4 py-2 text-sm font-semibold text-white transition hover:border-white/40 hover:bg-black/80 disabled:opacity-50"
         >
           <DownloadIcon />
           {downloading ? "Downloading…" : "Download"}
@@ -104,7 +104,7 @@ function PosterCard({ title, posterPath }) {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#2a3570] bg-[#12163a] aspect-[2/3] w-full shadow-[0_18px_40px_-16px_rgba(0,0,0,0.7)]">
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-2 aspect-[2/3] w-full">
       {imgSrc ? (
         <button
           onClick={() => setPreviewOpen(true)}
@@ -114,12 +114,12 @@ function PosterCard({ title, posterPath }) {
           <img src={imgSrc} alt={title} className="h-full w-full object-cover" loading="lazy" />
         </button>
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-[#181d40] to-[#0e1128] px-4">
-          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#3a3a7a" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface-3 to-surface px-4">
+          <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-border-hover)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="6" width="20" height="14" rx="2" />
             <path d="M8 6V4M16 6V4M2 10h20" />
           </svg>
-          <span className="text-center text-sm font-medium leading-tight text-[#3a3a7a] line-clamp-4">{title}</span>
+          <span className="text-center text-sm font-medium leading-tight text-text-faint line-clamp-4">{title}</span>
         </div>
       )}
       {previewOpen && (

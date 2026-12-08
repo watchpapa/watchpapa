@@ -76,7 +76,7 @@ Congratulations. You can now see where a title streams in your countries. The da
 
 ## Getting recommendations
 
-The **Suggested For You** row on the home page shows titles that match your taste. This guide shows you how to make the row appear and how to improve it. It does not cover the **Popular** row, which shows trending titles.
+The **Suggested for you** row on the home page shows titles that match your taste. This guide shows you how to make the row appear and how to improve it. It does not cover the **Popular** row, which shows trending titles.
 
 ### Before you begin
 
@@ -94,11 +94,11 @@ The **Suggested For You** row on the home page shows titles that match your tast
 > <sub>A title that you marked as watched on a watchlist, without a rating, also counts as a starting point. watchpapa.tv uses up to 10 of them.</sub>
 
 2. Select **Popular** in the top navigation to open the home page. On a phone, select the **Home** tab.
-3. Scroll to the **Suggested For You** row.
+3. Scroll to the **Suggested for you** row.
 
    <p align="center">
-     <img src="../images/howto-recommend-1-row.webp" alt="The Suggested For You row with movies similar to the user&#x27;s ratings" width="720"><br>
-     <em>Figure 2. The Suggested For You row.</em>
+     <img src="../images/howto-recommend-1-row.webp" alt="The Suggested for you row with movies similar to the user&#x27;s ratings" width="720"><br>
+     <em>Figure 2. The Suggested for you row.</em>
    </p>
 
 4. Scroll the row sideways. Select the arrow at the right end to load more titles.
@@ -108,10 +108,10 @@ The **Suggested For You** row on the home page shows titles that match your tast
 > <sub>watchpapa.tv never suggests a title that you already rated, put on a watchlist or followed.</sub>
 
 > [!NOTE]
-> <sub>If the row does not appear, you have not rated any title with 6 out of 10 or more yet. The row also disappears when you hide it. To bring it back, select **Hidden** next to **Suggested For You** in the **Home page** section of Settings.</sub>
+> <sub>If the row does not appear, you have not rated any title with 6 out of 10 or more yet. The row also disappears when you hide it. To bring it back, select **Hidden** next to **Suggested for you** in the **Home page** section of Settings.</sub>
 
 > [!NOTE]
-> <sub>With a Pro plan and chosen streaming services, a second row named **Suggested For You · On Your Services** shows only titles on your services.</sub>
+> <sub>With a Pro plan and chosen streaming services, a second row named **Suggested on your services** shows only titles on your services.</sub>
 
 > [!NOTE]
 > <sub>If you turned on **Show adult content** in Settings, suggestions can include adult titles.</sub>
@@ -193,7 +193,7 @@ You can change the order of the rows on your home page and hide rows that you do
    watchpapa.tv saves each change at once.
 
 > [!NOTE]
-> <sub>The rows **Popular · On Your Services** and **Suggested For You · On Your Services** need a Pro plan and chosen streaming services. Without them, these rows have nothing to show.</sub>
+> <sub>The rows **Popular on your services** and **Suggested on your services** need a Pro plan and chosen streaming services. Without them, these rows have nothing to show.</sub>
 
 > [!NOTE]
 > <sub>When watchpapa.tv adds a new row, it appears at the end of your list.</sub>

@@ -18,7 +18,7 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
   const chips = [watched, watchlist, onShare].filter(Boolean).length;
 
   return (
-    <section aria-label="Your activity" className={cn("rounded-2xl border border-border/50 bg-surface/70 p-4 backdrop-blur-sm", className)}>
+    <section aria-label="Your activity" className={cn("border-t-2 border-ink pt-3", className)}>
       <RatingSidebar
         mediaType={rating.mediaType}
         entityId={rating.entityId}

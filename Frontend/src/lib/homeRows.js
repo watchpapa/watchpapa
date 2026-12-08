@@ -4,10 +4,10 @@
 // (renders in this order) and SettingsPage.jsx (lets the user reorder/hide).
 export const HOME_ROW_LABELS = {
   popular: "Popular",
-  suggested: "Suggested For You",
-  popularOnServices: "Popular · On Your Services",
-  suggestedOnServices: "Suggested For You · On Your Services",
-  comingSoon: "Coming Soon",
+  suggested: "Suggested for you",
+  popularOnServices: "Popular on your services",
+  suggestedOnServices: "Suggested on your services",
+  comingSoon: "Coming soon",
   movies: "Movies",
   shows: "Shows",
 };

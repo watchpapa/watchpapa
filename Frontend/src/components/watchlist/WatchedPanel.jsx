@@ -51,7 +51,7 @@ function WatchedPanel({ entries, count, loading, impliedWatched, busy, onLogWatc
         }}
         className="space-y-2"
       >
-        <p className="text-xs font-semibold uppercase tracking-wider text-text-faint">Log another watch</p>
+        <p className="text-xs font-semibold first-letter:capitalize text-text-faint">Log another watch</p>
         <div className="flex gap-2">
           <input
             type="date"
@@ -67,7 +67,7 @@ function WatchedPanel({ entries, count, loading, impliedWatched, busy, onLogWatc
 
       {entries.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-text-faint">History</p>
+          <p className="mb-1 text-xs font-semibold first-letter:capitalize text-text-faint">History</p>
           <ul className="divide-y divide-border/40">
             {entries.map((e) => (
               <li key={e.id} className="flex min-h-10 items-center justify-between gap-2 text-sm text-text">

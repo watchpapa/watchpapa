@@ -20,13 +20,13 @@ function Switch({ checked = false, onChange, disabled = false, label, className,
       <span
         className={cn(
           "relative h-6 w-11 rounded-full border transition-colors group-focus-visible:ring-2 group-focus-visible:ring-brand-light group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg",
-          checked ? "border-brand bg-brand" : "border-border-strong bg-surface-3",
+          checked ? "border-ink bg-ink" : "border-border-strong bg-surface-3",
         )}
       >
         <span
           className={cn(
-            "absolute left-0 top-1/2 h-[18px] w-[18px] -translate-y-1/2 rounded-full bg-white shadow transition-transform",
-            checked ? "translate-x-[22px]" : "translate-x-[2px]",
+            "absolute left-0 top-1/2 h-[18px] w-[18px] -translate-y-1/2 rounded-full shadow transition-transform",
+            checked ? "translate-x-[22px] bg-on-ink" : "translate-x-[2px] bg-white",
           )}
         />
       </span>

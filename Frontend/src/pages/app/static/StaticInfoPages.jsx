@@ -322,7 +322,7 @@ function HelpPage({ session }) {
           watchlisted or followed is left out. The row keeps loading as you scroll. If it’s empty or
           thin, rate a handful of titles you love and it fills in.
         </p>
-        <h3>What is “Suggested For You · On Your Services”?</h3>
+        <h3>What is “Suggested on your services”?</h3>
         <p>
           The same list, narrowed to titles available on the streaming services you picked in
           Settings. Picking services is a Pro feature — see “Where to watch” below.
@@ -339,7 +339,7 @@ function HelpPage({ session }) {
         </p>
         <h3>What does Country change?</h3>
         <p>
-          Release dates, the Coming Soon rows, and which certification badge you see. If you’re not
+          Release dates, the Coming soon rows, and which certification badge you see. If you’re not
           signed in, a country you pick is remembered in your browser only.
         </p>
 
@@ -357,9 +357,9 @@ function HelpPage({ session }) {
         <p>
           It personalises watchpapa around the services you actually pay for: an{" "}
           <strong>Available on your services</strong> row on Movies and Shows,{" "}
-          <strong>Popular · On Your Services</strong> and{" "}
-          <strong>Suggested For You · On Your Services</strong> on the home page, and the{" "}
-          <Link to="/my-services">My Services</Link> page — Popular, Top Rated and Suggested
+          <strong>Popular on your services</strong> and{" "}
+          <strong>Suggested on your services</strong> on the home page, and the{" "}
+          <Link to="/my-services">My Services</Link> page — Popular, Top rated and Suggested
           across your services, plus a “Popular on…” row for each one. Picking services requires Pro
           or higher; watch regions alone work on every plan.
         </p>
@@ -716,25 +716,21 @@ function ContactPage({ session }) {
         lead="Bug report, feature idea, privacy request, or just want to say hello — we read everything."
       >
         <ContentPanel label="Email us">
-          <p className="text-sm text-[#8080a8]">The fastest way to reach the team is by email.</p>
+          <p className="text-sm text-text-dim">The fastest way to reach the team is by email.</p>
           <a
             href="mailto:support@watchpapa.tv"
-            className="mt-3 inline-block break-all text-xl font-semibold tracking-tight text-white !no-underline underline-offset-[5px] transition hover:text-[#e4e4ff] hover:!underline sm:text-2xl"
+            className="mt-3 inline-block break-all text-xl font-semibold tracking-tight text-white !no-underline underline-offset-[5px] transition hover:text-white hover:!underline sm:text-2xl"
           >
             support@watchpapa.tv
           </a>
         </ContentPanel>
 
-        <div className="flex gap-4 rounded-2xl border border-[#2a3570]/50 bg-[#0f1225] p-5 sm:gap-5 sm:p-6">
-          <div
-            className="w-0.5 shrink-0 self-stretch rounded-full bg-gradient-to-b from-[#6f6fdc] to-[#4a4a9e]"
-            aria-hidden
-          />
+        <div className="flex gap-4 rounded-2xl border border-border/50 bg-surface p-5 sm:gap-5 sm:p-6">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-[#8383e7]">
+            <p className="text-xs font-semibold first-letter:capitalize text-text-dim">
               Before you write
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-[#8888b0]">
+            <p className="mt-2 text-sm leading-relaxed text-text-dim">
               Titles, cast, release dates and posters come live from{" "}
               <Ext href="https://www.themoviedb.org/">TMDB</Ext>, and streaming availability from
               JustWatch via TMDB. If something looks wrong, correcting it on themoviedb.org fixes it
@@ -1047,20 +1043,20 @@ function CertificationTable({ rows }) {
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-[#2a3570]/50 text-xs font-semibold uppercase tracking-widest text-[#8383e7]">
+          <tr className="border-b border-border/50 text-xs font-semibold first-letter:capitalize text-text-dim">
             <th className="py-2 pr-4">Certification</th>
             <th className="py-2">Meaning</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.certification} className="border-b border-[#2a3570]/20 last:border-0">
+            <tr key={r.certification} className="border-b border-border/20 last:border-0">
               <td className="py-2 pr-4 align-top">
-                <span className="rounded-full border border-[#5a5a9a] bg-[#1e2140] px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
+                <span className="rounded-full border border-border-strong bg-surface-3 px-2.5 py-0.5 text-xs font-bold first-letter:capitalize text-white">
                   {r.certification}
                 </span>
               </td>
-              <td className="py-2 align-top text-[#c0c0e8]">{r.meaning}</td>
+              <td className="py-2 align-top text-text">{r.meaning}</td>
             </tr>
           ))}
         </tbody>
@@ -1118,7 +1114,7 @@ function CertificationsInfoPage({ session }) {
             <select
               value={region ?? ""}
               onChange={(e) => setRegion(e.target.value)}
-              className="rounded-lg border border-[#2a3570] bg-[#141728] px-3 py-2 text-sm font-semibold text-white outline-none focus:border-[#6f6fdc]"
+              className="rounded-lg border border-border bg-surface-2 px-3 py-2 text-sm font-semibold text-white outline-none focus:border-border-hover"
             >
               {regionCodes.map((code) => (
                 <option key={code} value={code}>
@@ -1142,7 +1138,7 @@ function CertificationsInfoPage({ session }) {
         )}
 
         {region && movieCerts.length === 0 && tvCerts.length === 0 && (
-          <p className="text-sm text-[#8080a8]">No certification data available for {region}.</p>
+          <p className="text-sm text-text-dim">No certification data available for {region}.</p>
         )}
       </InfoPageShell>
     </>

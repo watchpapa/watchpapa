@@ -12,7 +12,7 @@ function BarTip({ children }) {
   );
 }
 
-const Label = ({ children }) => <p className="text-[11px] font-semibold uppercase tracking-widest text-text-faint">{children}</p>;
+const Label = ({ children }) => <p className="text-[11px] font-semibold first-letter:capitalize text-text-faint">{children}</p>;
 
 // Community rating distribution. Below MIN_RATINGS it falls back to TMDB's
 // average (when available) instead of an empty chart.
@@ -27,9 +27,9 @@ export function RatingHistogram({ mediaType, entityId, tmdbVoteAvg }) {
           <Label>Community</Label>
           <div className="mt-1.5 flex items-center gap-2">
             <HeartDisplay value={Math.round(tmdbVoteAvg)} size="sm" />
-            <span className="text-xs font-semibold text-[#a090ff]">{tmdbVoteAvg.toFixed(1)}/10</span>
+            <span className="text-xs font-semibold text-text-muted">{tmdbVoteAvg.toFixed(1)}/10</span>
           </div>
-          <p className="mt-1 text-[10px] text-text-faint">TMDB average · {total} watchpapa rating{total !== 1 ? "s" : ""} so far</p>
+          <p className="mt-1 text-xs text-text-faint">TMDB average, {total} watchpapa rating{total !== 1 ? "s" : ""} so far</p>
         </div>
       );
     }
@@ -51,7 +51,7 @@ export function RatingHistogram({ mediaType, entityId, tmdbVoteAvg }) {
       </div>
       <div className="mt-2 flex items-center gap-2">
         <HeartDisplay value={Math.round(avg)} size="sm" />
-        <span className="text-xs font-semibold text-[#a090ff]">{avg}/10</span>
+        <span className="text-xs font-semibold text-text-muted">{avg}/10</span>
       </div>
       <div className="mt-3 flex h-10 items-end gap-[3px]">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => {
@@ -61,10 +61,10 @@ export function RatingHistogram({ mediaType, entityId, tmdbVoteAvg }) {
           return (
             <div key={v} className="group relative h-full flex-1">
               <div
-                className="absolute bottom-0 w-full rounded-t-sm bg-[#3a3070] transition-colors group-hover:bg-[#6050c0]"
+                className="absolute bottom-0 w-full rounded-t-sm bg-surface-4 transition-colors group-hover:bg-surface-4"
                 style={{ height: `${Math.max(heightPct, count > 0 ? 8 : 2)}%` }}
               />
-              {count > 0 && <BarTip>{v}/10 · {count} rating{count !== 1 ? "s" : ""} ({p}%)</BarTip>}
+              {count > 0 && <BarTip>{v}/10, {count} rating{count !== 1 ? "s" : ""} ({p}%)</BarTip>}
             </div>
           );
         })}

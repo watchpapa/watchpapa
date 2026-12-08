@@ -16,7 +16,7 @@ function CertBadge({ kind, region, value }) {
       title={meaning ? `${meaning} — see all certifications` : "See all certifications"}
       onPointerEnter={() => setWanted(true)}
       onFocus={() => setWanted(true)}
-      className="rounded-md border border-border-hover bg-surface-4 px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white transition hover:border-brand-light hover:text-[#c8c8ff]"
+      className="rounded-md border border-border-hover bg-surface-4 px-1.5 py-0.5 text-[11px] font-bold first-letter:capitalize text-white transition hover:border-brand-light hover:text-text"
     >
       {value}
     </Link>

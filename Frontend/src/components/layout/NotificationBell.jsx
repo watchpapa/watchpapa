@@ -74,7 +74,7 @@ function NotificationBell() {
                     {Icon ? <Icon size={15} /> : (n.actor_username?.[0] ?? "?").toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm text-text">{text}</span>
-                  <span className="shrink-0 text-[10px] text-text-faint">{timeAgo(n.created_at)}</span>
+                  <span className="shrink-0 text-xs text-text-faint">{timeAgo(n.created_at)}</span>
                 </button>
               );
             })

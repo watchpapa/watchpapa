@@ -91,7 +91,7 @@ function BannerPicker({ favourites, banner, saving, onSave }) {
             )}
           >
             Auto
-            <span className="text-[10px] font-normal text-text-faint">first favourite</span>
+            <span className="text-xs font-normal text-text-faint">first favourite</span>
           </button>
           {slots.map((fav, i) => {
             const pos = i + 1;
@@ -114,7 +114,7 @@ function BannerPicker({ favourites, banner, saving, onSave }) {
                   <div className="flex h-full w-full items-center justify-center text-border-strong"><FilmIcon size={18} /></div>
                 )}
                 {active && (
-                  <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white"><CheckIcon size={12} strokeWidth={3} /></span>
+                  <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-on-ink"><CheckIcon size={12} strokeWidth={3} /></span>
                 )}
               </button>
             );

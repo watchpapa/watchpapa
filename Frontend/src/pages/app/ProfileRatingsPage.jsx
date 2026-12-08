@@ -40,7 +40,7 @@ function ProfileRatingsPage({ session }) {
       <AppLayout session={session}>
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <p className="text-lg font-semibold text-white">Profile not found</p>
-          <p className="mt-1 text-sm text-[#5050a0]">@{username} doesn't exist.</p>
+          <p className="mt-1 text-sm text-text-faint">@{username} doesn't exist.</p>
         </div>
       </AppLayout>
     );
@@ -61,19 +61,19 @@ function ProfileRatingsPage({ session }) {
           <h1 className="text-xl font-bold text-white">
             {isOwn ? "Your" : `@${username}'s`} Ratings
           </h1>
-          <p className="text-sm text-[#5050a0]">
+          <p className="text-sm text-text-faint">
             {ratings.length === 0 && !ratingsLoading ? "No ratings yet." : `${ratings.length} rating${ratings.length !== 1 ? "s" : ""}`}
           </p>
         </div>
 
         {!canViewRatings ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#2a3570]/50 bg-[#0a0c18] py-16 text-center">
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#5050a0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-border/50 bg-bg py-16 text-center">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-text-faint)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <rect x="3" y="11" width="18" height="11" rx="2" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
             <p className="mt-3 text-sm font-semibold text-white">This account is private</p>
-            <p className="mt-1 text-xs text-[#5050a0]">
+            <p className="mt-1 text-xs text-text-faint">
               Observe @{profile.username} to see their ratings once your request is accepted.
             </p>
           </div>
@@ -81,12 +81,12 @@ function ProfileRatingsPage({ session }) {
           <>
             {/* Sort controls */}
             <div className="flex items-center gap-3">
-              <label htmlFor="sort-select" className="text-xs font-semibold text-[#8888c8] uppercase tracking-widest">Sort by</label>
+              <label htmlFor="sort-select" className="text-xs font-semibold text-text-dim first-letter:capitalize">Sort by</label>
               <select
                 id="sort-select"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="rounded-lg border border-[#3a3a7a] bg-[#1a1d35] px-3 py-2 text-sm text-white transition hover:border-[#5a5aaa]"
+                className="rounded-lg border border-border bg-surface-3 px-3 py-2 text-sm text-white transition hover:border-border-hover"
               >
                 <option value="newest">Newest first</option>
                 <option value="oldest">Oldest first</option>
@@ -99,7 +99,7 @@ function ProfileRatingsPage({ session }) {
 
             {/* Ratings grid */}
             {ratings.length === 0 && !ratingsLoading && (
-              <p className="text-sm text-[#4a4a7a]">No ratings yet.</p>
+              <p className="text-sm text-text-faint">No ratings yet.</p>
             )}
 
             {ratings.length === 0 && ratingsLoading && (
@@ -117,7 +117,7 @@ function ProfileRatingsPage({ session }) {
                   <button
                     onClick={loadMore}
                     disabled={ratingsLoading}
-                    className="mx-auto block rounded-xl border border-[#3a3a7a] bg-[#1a1d35] px-5 py-2 text-sm font-semibold text-[#8888c8] transition hover:border-[#5a5aaa] hover:text-white disabled:opacity-50"
+                    className="mx-auto block rounded-xl border border-border bg-surface-3 px-5 py-2 text-sm font-semibold text-text-dim transition hover:border-border-hover hover:text-white disabled:opacity-50"
                   >
                     {ratingsLoading ? "Loading…" : "Load more"}
                   </button>

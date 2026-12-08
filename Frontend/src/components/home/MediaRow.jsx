@@ -12,6 +12,10 @@ const MOBILE_LOAD_DEBOUNCE_MS = 400;
 // Card slot width per breakpoint — MediaCard itself is fluid (w-full).
 export const ROW_SLOT_CLASS = "w-[104px] shrink-0 snap-start xs:w-[112px] sm:w-[132px] lg:w-[150px] 2xl:w-[168px] 3xl:w-[190px]";
 
+// Middle of the 2:3 poster: the row's top padding plus 0.75 of the slot width
+// above. Keep in step with ROW_SLOT_CLASS.
+const ARROW_TOP_CLASS = "top-[calc(0.5rem+150px*0.75)] 2xl:top-[calc(0.5rem+168px*0.75)] 3xl:top-[calc(0.5rem+190px*0.75)]";
+
 // Horizontal poster strip. Touch: swipe with scroll-snap, loads more at the
 // end. Pointer devices (lg+): hover chevrons; the right one also loads more.
 function MediaRow({ title, items, session, onLoadMore, hasMore = false, isLoadingMore = false, action, rowKey }) {
@@ -97,7 +101,7 @@ function MediaRow({ title, items, session, onLoadMore, hasMore = false, isLoadin
     el.scrollBy({ left: delta(), behavior: "smooth" });
   };
 
-  const arrowClass = "absolute top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface-2/90 text-[#a78bfa] shadow-lg backdrop-blur-sm transition hover:border-brand hover:text-white active:scale-95 disabled:pointer-events-none disabled:opacity-0 lg:flex";
+  const arrowClass = "absolute z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-md border border-border-hover bg-bg text-white transition-opacity hover:border-ink disabled:pointer-events-none disabled:opacity-0 lg:flex " + ARROW_TOP_CLASS;
 
   return (
     <section className="group/row">
@@ -109,7 +113,7 @@ function MediaRow({ title, items, session, onLoadMore, hasMore = false, isLoadin
 
         <div
           ref={scrollRef}
-          className="scrollbar-none -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden px-3 pb-3 pt-2 sm:-mx-5 sm:px-5 lg:mx-0 lg:snap-none lg:px-1"
+          className="scrollbar-none -mx-3 flex snap-x snap-mandatory gap-3 overflow-x-auto overflow-y-hidden scroll-px-3 px-3 pb-3 pt-2 sm:-mx-5 sm:scroll-px-5 sm:px-5 lg:mx-0 lg:snap-none lg:px-1"
         >
           {items.map((item) => (
             <div key={`${item.type}-${item.id}`} className={ROW_SLOT_CLASS}>

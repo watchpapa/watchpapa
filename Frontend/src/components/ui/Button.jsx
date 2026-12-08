@@ -4,25 +4,19 @@ import { cn } from "../../lib/cn.js";
 import { SpinnerIcon } from "../icons/index.jsx";
 
 const VARIANTS = {
-  primary:
-    "border border-brand bg-gradient-to-b from-brand to-brand-deep text-white shadow-glow-sm hover:from-[#8585ef] hover:to-brand",
-  secondary:
-    "border border-border-strong bg-surface-3 text-text-link hover:border-border-hover hover:text-white",
-  outline:
-    "border border-border bg-transparent text-text-dim hover:border-border-strong hover:text-white",
-  ghost:
-    "border border-transparent bg-transparent text-text-muted hover:bg-surface-2 hover:text-white",
-  danger:
-    "border border-red-900/60 bg-red-950/40 text-red-300 hover:border-red-700 hover:bg-red-900/50 hover:text-white",
-  success:
-    "border border-emerald-800/60 bg-emerald-950/40 text-emerald-300 hover:border-emerald-600 hover:text-white",
+  primary: "border border-ink bg-ink text-on-ink hover:bg-brand-deep hover:border-brand-deep",
+  secondary: "border border-border-strong bg-surface-2 text-white hover:border-border-hover",
+  outline: "border border-border-strong bg-transparent text-text hover:border-border-hover hover:text-white",
+  ghost: "border border-transparent bg-transparent text-text-muted hover:bg-surface-3 hover:text-white",
+  danger: "border border-red-800 bg-transparent text-red-300 hover:border-red-600 hover:bg-red-950/50",
+  success: "border border-emerald-800 bg-transparent text-emerald-300 hover:border-emerald-600",
 };
 
 const SIZES = {
-  xs: "h-8 px-2.5 text-xs gap-1.5 rounded-lg",
-  sm: "h-9 px-3 text-xs gap-1.5 rounded-xl",
-  md: "h-10 px-4 text-sm gap-2 rounded-xl",
-  lg: "h-12 px-5 text-base gap-2 rounded-2xl",
+  xs: "h-8 px-2.5 text-xs gap-1.5 rounded-md",
+  sm: "h-9 px-3.5 text-sm gap-1.5 rounded-md",
+  md: "h-10 px-4 text-sm gap-2 rounded-md",
+  lg: "h-12 px-6 text-base gap-2 rounded-md",
 };
 
 // The one button. `variant`/`size` cover every hand-rolled button style in the

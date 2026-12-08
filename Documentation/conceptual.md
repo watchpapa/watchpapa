@@ -42,7 +42,7 @@ The community rating of a title appears after 10 people rate it. Until then, the
 
 ### Recommendations
 
-The titles that you rate 6 out of 10 or higher become the starting point for the **Suggested For You** row. The row never suggests a title that you already rated, listed or followed, because a suggestion should show you something new.
+The titles that you rate 6 out of 10 or higher become the starting point for the **Suggested for you** row. The row never suggests a title that you already rated, listed or followed, because a suggestion should show you something new.
 
 ## The path of a title
 

@@ -36,7 +36,7 @@ function PostRow({ post, onRestore, onDelete }) {
             {post.updated_at !== post.created_at && <span>updated: <span className="text-text-dim">{fmt(post.updated_at)}</span></span>}
             {post.archived_at && <span>archived: <span className="text-text-dim">{fmt(post.archived_at)}</span></span>}
           </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-0.5 break-all font-mono text-[10px] text-text-faint">
+          <div className="flex flex-wrap gap-x-4 gap-y-0.5 break-all text-xs text-text-faint">
             {post.author_id && <span>author {post.author_id}</span>}
             {post.archived_by && <span>archived by {post.archived_by}</span>}
           </div>

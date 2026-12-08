@@ -9,6 +9,8 @@ import FollowButton from "../../components/detail/FollowButton.jsx";
 import MediaActionPanel from "../../components/detail/MediaActionPanel.jsx";
 import CastGrid from "../../components/detail/CastGrid.jsx";
 import CrewSection from "../../components/detail/CrewSection.jsx";
+import Story from "../../components/detail/Story.jsx";
+import FactList from "../../components/detail/FactList.jsx";
 import AuthPromptModal from "../../components/AuthPromptModal.jsx";
 import { useShowData } from "../../features/show/hooks/useShowData.js";
 import { showFollowBlock } from "../../lib/followGate.js";
@@ -24,7 +26,7 @@ import { tvSeriesJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 import CertBadge from "../../components/detail/CertBadge.jsx";
 import { useRating } from "../../features/rating/hooks/useRating.js";
 import { useShowCompletion } from "../../features/rating/hooks/useShowCompletion.js";
-import { ChevronRightIcon, TvIcon } from "../../components/icons/index.jsx";
+import { TvIcon } from "../../components/icons/index.jsx";
 
 function fmt(val, fallback = "—") {
   return val ?? fallback;
@@ -35,29 +37,26 @@ function fmtDate(val) {
   return new Date(val).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-function SeasonCard({ season, showId }) {
+function SeasonRow({ season, showId }) {
   const episodeCount = season.episode_count ?? 0;
   const imgSrc = tmdbImg(season.poster_path, "w185");
   return (
     <Link
       to={`/shows/${showId}/seasons/${season.season_number}`}
-      className="flex min-h-[4.5rem] items-center gap-3 rounded-xl border border-border/50 bg-surface p-3 transition hover:border-border-strong hover:bg-surface-2"
+      className="group flex items-center gap-4 border-b border-border py-3 transition-colors hover:bg-surface-2"
     >
-      <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-4">
+      <div className="h-[72px] w-12 shrink-0 overflow-hidden rounded-sm bg-surface-3">
         {imgSrc ? (
           <img src={imgSrc} alt={season.name} className="h-full w-full object-cover" loading="lazy" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-border-strong"><TvIcon size={16} /></div>
+          <div className="flex h-full w-full items-center justify-center text-text-faint"><TvIcon size={16} /></div>
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-semibold text-white">{season.name}</p>
-        <p className="text-xs text-text-dim">
-          {episodeCount} episode{episodeCount !== 1 ? "s" : ""}
-          {season.air_date ? ` · ${new Date(season.air_date).getFullYear()}` : ""}
-        </p>
-      </div>
-      <ChevronRightIcon size={16} className="shrink-0 text-border-strong" />
+      <p className="min-w-0 flex-1 font-bold text-white underline-offset-4 group-hover:underline">{season.name}</p>
+      <p className="shrink-0 text-right text-sm text-text-muted">
+        <span className="block">{episodeCount} episode{episodeCount !== 1 ? "s" : ""}</span>
+        {season.air_date && <span className="block">{new Date(season.air_date).getFullYear()}</span>}
+      </p>
     </Link>
   );
 }
@@ -97,14 +96,14 @@ function ShowPage({ session, showAdult }) {
     ["Episodes", fmt(show.number_of_episodes)],
     ["Original title", fmt(show.original_name)],
     ["Original language", fmt(show.original_language)],
-    ["Tagline", fmt(show.tagline)],
     ["Type", fmt(show.type_label)],
   ];
 
   const meta = [
     yearRange && <span key="y">{yearRange}</span>,
     show.number_of_seasons && <span key="s">{show.number_of_seasons} season{show.number_of_seasons !== 1 ? "s" : ""}</span>,
-    show.status && <span key="st" className={show.status === "Ended" || show.status === "Canceled" ? "text-text-faint" : "text-emerald-300"}>{show.status}</span>,
+    show.status && show.status !== showFollowBlock(show) && <span key="st">{show.status}</span>,
+    genres.length > 0 && <span key="g">{genres.map((g) => g.name).join(", ")}</span>,
     show.certification && <CertBadge key="c" kind="tv" region={show.certification_region} value={show.certification} />,
   ];
 
@@ -147,61 +146,45 @@ function ShowPage({ session, showAdult }) {
             tmdbVoteAvg={show.tmdb_vote_avg}
           />
         }
+        aside={
+          <>
+            {show.watch_providers && (
+              <ContentPanel label="Where to watch">
+                <WhereToWatch data={show.watch_providers} />
+              </ContentPanel>
+            )}
+            <ContentPanel label="Details">
+              <FactList facts={details} />
+            </ContentPanel>
+          </>
+        }
+        after={
+          <>
+            {cast.length > 0 && (
+              <ContentPanel label="Cast">
+                <CastGrid credits={cast} />
+              </ContentPanel>
+            )}
+            {crew.length > 0 && (
+              <ContentPanel label="Crew">
+                <CrewSection crew={crew} />
+              </ContentPanel>
+            )}
+          </>
+        }
       >
-        {show.overview && (
-          <ContentPanel label="Overview">
-            <p className="text-sm leading-relaxed text-text">{show.overview}</p>
-          </ContentPanel>
-        )}
-
-        {genres.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 px-1">
-            <span className="text-sm font-semibold text-heading">Genres:</span>
-            {genres.map((g) => (
-              <span key={g.id} className="rounded-full border border-border-strong bg-surface-3 px-3 py-1 text-xs font-semibold text-text-link">{g.name}</span>
-            ))}
-          </div>
-        )}
+        <Story tagline={show.tagline} overview={show.overview} />
 
         {seasons.length > 0 && (
-          <ContentPanel label="Seasons and Episodes">
-            <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              {visibleSeasons.map((s) => <SeasonCard key={s.id} season={s} showId={id} />)}
+          <ContentPanel label="Seasons and episodes">
+            <div>
+              {visibleSeasons.map((s) => <SeasonRow key={s.id} season={s} showId={id} />)}
             </div>
             {seasons.length > 5 && (
-              <Button variant="ghost" size="sm" className="mt-3" onClick={() => setShowAllSeasons((v) => !v)}>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAllSeasons((v) => !v)}>
                 {showAllSeasons ? "Show less" : `Show all ${seasons.length} seasons`}
               </Button>
             )}
-          </ContentPanel>
-        )}
-
-        {show.watch_providers && (
-          <ContentPanel label="Where to watch">
-            <WhereToWatch data={show.watch_providers} />
-          </ContentPanel>
-        )}
-
-        <ContentPanel label="Details">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            {details.map(([k, v]) => (
-              <div key={k} className="flex gap-2">
-                <dt className="shrink-0 font-semibold text-heading">{k}:</dt>
-                <dd className="min-w-0 break-words text-text">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </ContentPanel>
-
-        {cast.length > 0 && (
-          <ContentPanel label="Cast">
-            <CastGrid credits={cast} />
-          </ContentPanel>
-        )}
-
-        {crew.length > 0 && (
-          <ContentPanel label="Crew">
-            <CrewSection crew={crew} />
           </ContentPanel>
         )}
       </DetailPageLayout>

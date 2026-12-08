@@ -8,7 +8,7 @@ function AuthCard({ title, subtitle, children, footer, width = "sm", className, 
     <Tag
       noValidate={formProps.onSubmit ? true : undefined}
       className={cn(
-        "w-full rounded-2xl border border-border bg-surface/85 p-5 shadow-2xl shadow-black/50 backdrop-blur-md sm:p-7",
+        "w-full rounded-2xl border border-border bg-surface/85 p-5 shadow-2xl shadow-black/50 sm:p-7",
         width === "md" ? "max-w-[520px]" : "max-w-[440px]",
         className,
       )}

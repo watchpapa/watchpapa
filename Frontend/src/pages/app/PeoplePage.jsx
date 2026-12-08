@@ -24,16 +24,16 @@ function PersonCard({ person, rank }) {
   return (
     <Link
       to={`/people/${person.id}`}
-      className="group flex flex-col gap-2 rounded-2xl border border-border/50 bg-surface/70 p-2 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-[0_14px_30px_-16px_rgba(111,111,220,0.5)] sm:p-3"
+      className="group flex flex-col gap-2 rounded-2xl border border-border/50 bg-surface/70 p-2 transition hover:border-brand sm:p-3"
     >
       <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-border bg-surface-4">
         {person.profile_path ? (
-          <img src={tmdbImg(person.profile_path, "w342")} alt={person.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" loading="lazy" />
+          <img src={tmdbImg(person.profile_path, "w342")} alt={person.name} className="h-full w-full object-cover transition-transform duration-500" loading="lazy" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-border-strong"><UserIcon size={36} /></div>
         )}
         {rank != null && (
-          <span className="absolute left-2 top-2 rounded-md bg-[#0a0c23]/85 px-1.5 py-0.5 text-[10px] font-bold text-text-muted backdrop-blur-sm">#{rank}</span>
+          <span className="absolute left-2 top-2 rounded-md bg-bg/85 px-1.5 py-0.5 text-xs font-bold text-text-muted">#{rank}</span>
         )}
       </div>
       <div className="min-w-0 px-0.5">

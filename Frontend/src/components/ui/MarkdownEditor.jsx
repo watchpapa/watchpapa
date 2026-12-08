@@ -104,13 +104,13 @@ function MarkdownEditor({ value, onChange, placeholder = "Write something…", r
   };
 
   return (
-    <div className="rounded-lg border border-[#2a3570] bg-[#12163a] focus-within:border-[#6868b8]">
+    <div className="rounded-lg border border-border bg-surface-2 focus-within:border-border-hover">
       {/* Toolbar */}
-      <div className="flex flex-wrap gap-0.5 border-b border-[#1e2450] px-2 py-1.5">
+      <div className="flex flex-wrap gap-0.5 border-b border-border px-2 py-1.5">
         {TOOLBAR.map((group, gi) => (
           <span key={gi} className="contents">
             {gi > 0 && (
-              <span className="mx-1 self-stretch w-px bg-[#1e2450]" aria-hidden />
+              <span className="mx-1 self-stretch w-px bg-surface-4" aria-hidden />
             )}
             {group.map(({ type, label, title, className = "" }) => (
               <button
@@ -121,7 +121,7 @@ function MarkdownEditor({ value, onChange, placeholder = "Write something…", r
                   e.preventDefault();
                   handleFormat(type);
                 }}
-                className={`min-w-[28px] rounded px-1.5 py-1 text-[12px] font-semibold text-[#8080a8] transition hover:bg-[#1e2450] hover:text-white ${className}`}
+                className={`min-w-[28px] rounded px-1.5 py-1 text-[12px] font-semibold text-text-dim transition hover:bg-surface-4 hover:text-white ${className}`}
               >
                 {label}
               </button>
@@ -137,7 +137,7 @@ function MarkdownEditor({ value, onChange, placeholder = "Write something…", r
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         rows={rows}
-        className="w-full resize-y bg-transparent px-3 py-2.5 text-sm text-white placeholder-[#4a4a8a] outline-none font-mono"
+        className="w-full resize-y bg-transparent px-3 py-2.5 text-sm text-white placeholder-text-faint outline-none font-mono"
       />
     </div>
   );

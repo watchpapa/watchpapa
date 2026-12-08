@@ -13,7 +13,7 @@ function AuthLayout({ children }) {
           <img
             src={watchpapaBanner}
             alt="watchpapa"
-            className="w-[200px] drop-shadow-[0_8px_10px_rgba(0,0,0,0.35)] sm:w-[260px] lg:w-[300px] landscape-short:w-[160px]"
+            className="w-[200px] sm:w-[260px] lg:w-[300px] landscape-short:w-[160px]"
           />
         </Link>
         <div className="flex w-full animate-auth-form-in justify-center [animation-delay:80ms]">{children}</div>

@@ -20,7 +20,7 @@ const ActionChip = forwardRef(function ActionChip(
       ref={ref}
       type="button"
       className={cn(
-        "flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11px] font-semibold leading-none transition active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50",
+        "flex h-13 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11px] font-semibold leading-none transition active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light disabled:opacity-50",
         TONES[tone] ?? TONES.neutral,
         className,
       )}
@@ -28,7 +28,7 @@ const ActionChip = forwardRef(function ActionChip(
     >
       {loading ? <SpinnerIcon size={18} /> : Icon ? <Icon size={18} /> : null}
       <span className="max-w-full truncate">{label}</span>
-      {sublabel && <span className="text-[9px] font-medium opacity-70">{sublabel}</span>}
+      {sublabel && <span className="text-[11px] font-medium opacity-70">{sublabel}</span>}
       {children}
     </button>
   );

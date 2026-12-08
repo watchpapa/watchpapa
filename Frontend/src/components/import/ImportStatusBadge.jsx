@@ -59,12 +59,12 @@ function ImportStatusBadge({ session }) {
   if (!label) return null;
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border border-[#2a3570]/60 bg-[#0d0f1e]/95 px-4 py-2 text-xs font-medium text-[#c0c0e8] shadow-lg backdrop-blur">
+    <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border border-border/60 bg-surface/95 px-4 py-2 text-xs font-medium text-text shadow-lg">
       <Link to="/import" className="hover:text-white">{label}</Link>
       <button
         onClick={() => setDismissed(true)}
         aria-label="Dismiss"
-        className="text-[#5a5a78] hover:text-white"
+        className="text-text-faint hover:text-white"
       >
         ✕
       </button>

@@ -4,6 +4,8 @@ import AppLayout from "../../layouts/AppLayout.jsx";
 import HeroBanner from "../../components/home/HeroBanner.jsx";
 import ContentHero from "../../components/home/ContentHero.jsx";
 import SearchBar from "../../components/home/SearchBar.jsx";
+import ComingSoonList from "../../components/home/ComingSoonList.jsx";
+import { cn } from "../../lib/cn.js";
 import MediaRow from "../../components/home/MediaRow.jsx";
 import { useHomeData } from "../../features/home/hooks/useHomeData.js";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
@@ -35,6 +37,7 @@ function AppHomePage({ session, showAdult }) {
   const sections = effectiveHomeRowOrder(homeRowOrder)
     .filter((key) => !homeHiddenRows.includes(key))
     .map((key) => ({ key, title: HOME_ROW_LABELS[key], ...sectionsByKey[key] }));
+  const comingSoon = sections.find((s) => s.key === "comingSoon" && s.items.length > 0);
 
   return (
     <AppLayout session={session}>
@@ -45,9 +48,28 @@ function AppHomePage({ session, showAdult }) {
         jsonLd={[organizationJsonLd(), websiteJsonLd()]}
       />
       {d.followLimitError && <UpgradePromptToast message={d.followLimitError} onDismiss={d.clearFollowLimitError} session={session} />}
-      {!d.isLoading && d.popular.length > 0 ? <ContentHero items={d.popular} isAuthenticated={!!session} /> : <HeroBanner />}
-      <PageContainer width="wide" className="space-y-8">
-        <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
+      <PageContainer width="wide" className="space-y-12">
+        {!session && (
+          <p className="max-w-[80ch] text-sm text-text-muted">
+            Welcome to watchpapa, your home for films and shows: rate what you&rsquo;ve watched, build watchlists,
+            follow the titles and people you love, and never miss a release.
+          </p>
+        )}
+        {/* Wide screens have the search field in the header. */}
+        <div className="lg:hidden">
+          <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+        {!d.isLoading && d.popular.length > 0 ? (
+          <ContentHero
+            items={d.popular}
+            isAuthenticated={!!session}
+            aside={comingSoon && (
+              <ComingSoonList title={comingSoon.title} items={comingSoon.items} isAuthenticated={!!session} />
+            )}
+          />
+        ) : (
+          <HeroBanner />
+        )}
         {d.error && <ErrorNote>Failed to load content: {d.error}</ErrorNote>}
         {d.isLoading ? (
           <><SkeletonPosterRow /><SkeletonPosterRow /><SkeletonPosterRow /></>
@@ -57,7 +79,8 @@ function AppHomePage({ session, showAdult }) {
             .map(({ key, title, items, hasMore, onLoadMore, isLoadingMore }, index) => (
               <div
                 key={key}
-                className={isBack ? undefined : "animate-slide-up"}
+                // On wide screens "Coming soon" is the list beside the lead.
+                className={cn(!isBack && "animate-slide-up", key === "comingSoon" && "lg:hidden")}
                 style={isBack ? undefined : { animationDelay: `${index * 0.06}s`, animationFillMode: "both" }}
               >
                 <MediaRow rowKey={key} title={title} items={items} session={session} hasMore={hasMore} onLoadMore={onLoadMore} isLoadingMore={isLoadingMore} />

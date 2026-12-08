@@ -23,6 +23,8 @@ function cardToItem(c, followedSet) {
     type: c.type,
     title: c.title,
     posterPath: c.poster_path ?? null,
+    backdropPath: c.backdrop_path ?? null,
+    overview: c.overview ?? "",
     tmdbPopularity: c.tmdb_popularity ?? 0,
     genreIds: c.genre_ids ?? [],
     isFollowing: followedSet.has(c.id),

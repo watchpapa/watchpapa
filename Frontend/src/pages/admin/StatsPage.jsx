@@ -23,7 +23,7 @@ function TierRow({ tier, count, total }) {
     <div className="flex items-center gap-3">
       <span className={`w-16 shrink-0 text-right text-sm font-medium ${colors.text}`}>{tierLabel(tier)}</span>
       <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-3">
-        <div className={`h-full rounded-full transition-all duration-500 ${colors.bar}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full rounded-full transition duration-500 ${colors.bar}`} style={{ width: `${pct}%` }} />
       </div>
       <span className="w-24 shrink-0 text-right text-sm tabular-nums text-text-muted">
         {count.toLocaleString()}<span className="ml-1.5 text-xs text-text-faint">({pct.toFixed(1)}%)</span>
@@ -55,7 +55,7 @@ function StatsPage() {
             <StatCard label="Pro & Pro+" value={((tierMap.pro ?? 0) + (tierMap.pro_plus ?? 0)).toLocaleString()} />
           </StatGrid>
           <div className="rounded-2xl border border-border/50 bg-surface p-4 sm:p-6">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-widest text-text-faint">Tier breakdown</p>
+            <p className="mb-5 text-xs font-semibold first-letter:capitalize text-text-faint">Tier breakdown</p>
             <div className="space-y-4">
               {TIER_ORDER.map((t) => <TierRow key={t} tier={t} count={tierMap[t] ?? 0} total={stats.total} />)}
             </div>

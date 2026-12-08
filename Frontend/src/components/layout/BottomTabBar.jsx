@@ -39,13 +39,13 @@ function BottomTabBar({ onOpenBrowse, onOpenAccount, onAuthPrompt }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/50 bg-surface/95 backdrop-blur-md pb-safe md:hidden landscape-short:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border/50 bg-surface/95 pb-safe md:hidden landscape-short:hidden"
     >
       <ul className="grid h-16 grid-cols-5">
         {tabs.map((t) => {
           const Icon = t.icon;
           const cls = cn(
-            "flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] font-semibold transition focus-visible:outline-none focus-visible:bg-surface-2",
+            "flex h-full w-full flex-col items-center justify-center gap-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:bg-surface-2",
             t.active ? "text-white" : "text-text-muted active:text-white",
           );
           const inner = (
@@ -58,13 +58,13 @@ function BottomTabBar({ onOpenBrowse, onOpenAccount, onAuthPrompt }) {
                     avatarPosterPath={me.avatar.posterPath}
                     avatarUploadPath={me.avatar.uploadPath}
                     size="xs"
-                    className={cn("h-6 w-6 text-[10px]", t.active && "ring-2 ring-brand")}
+                    className={cn("h-6 w-6 text-xs", t.active && "ring-2 ring-brand")}
                   />
                 ) : (
                   <Icon size={21} strokeWidth={t.active ? 2.2 : 1.8} />
                 )}
                 {t.badge > 0 && (
-                  <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold text-[#1a0b2e]">
+                  <span className="absolute -right-1.5 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[11px] font-bold text-on-ink">
                     {t.badge > 99 ? "99+" : t.badge}
                   </span>
                 )}

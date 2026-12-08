@@ -13,8 +13,8 @@ function ToolbarBtn({ onClick, active, title, children, className = "" }) {
       onMouseDown={(e) => { e.preventDefault(); onClick(); }}
       className={`min-w-[28px] rounded px-1.5 py-1 text-[12px] font-semibold transition
         ${active
-          ? "bg-[#2a3570] text-white"
-          : "text-[#8080a8] hover:bg-[#1e2450] hover:text-white"}
+          ? "bg-surface-4 text-white"
+          : "text-text-dim hover:bg-surface-4 hover:text-white"}
         ${className}`}
     >
       {children}
@@ -23,7 +23,7 @@ function ToolbarBtn({ onClick, active, title, children, className = "" }) {
 }
 
 function Divider() {
-  return <span className="mx-1 self-stretch w-px bg-[#1e2450]" aria-hidden />;
+  return <span className="mx-1 self-stretch w-px bg-surface-4" aria-hidden />;
 }
 
 function LinkButton({ editor }) {
@@ -45,7 +45,7 @@ function Toolbar({ editor }) {
   if (!editor) return null;
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-[#1e2450] px-2 py-1.5">
+    <div className="flex flex-wrap items-center gap-0.5 border-b border-border px-2 py-1.5">
       {/* Text style */}
       <ToolbarBtn onClick={() => editor.chain().focus().toggleBold().run()}
         active={editor.isActive("bold")} title="Bold (⌘B)" className="font-bold">B</ToolbarBtn>
@@ -118,7 +118,7 @@ function RichTextEditor({ value, onChange, placeholder = "Write something…", f
 
   return (
     <div
-      className={`rich-editor flex min-h-0 flex-col overflow-hidden rounded-lg border border-[#2a3570] bg-[#12163a] focus-within:border-[#6868b8] ${fill ? "rich-editor--fill" : ""}`}
+      className={`rich-editor flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface-2 focus-within:border-border-hover ${fill ? "rich-editor--fill" : ""}`}
     >
       <Toolbar editor={editor} />
       <div className="rich-editor__scroll min-h-0 overflow-y-auto overscroll-contain">

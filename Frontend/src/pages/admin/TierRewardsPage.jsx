@@ -22,7 +22,7 @@ function durationLabel(days) {
 function Field({ label, hint, children }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wider text-text-faint">{label}</span>
+      <span className="text-xs first-letter:capitalize text-text-faint">{label}</span>
       {children}
       {hint && <span className="text-[11px] text-text-faint">{hint}</span>}
     </label>
@@ -231,7 +231,7 @@ function TierRewardsPage() {
         </div>
 
         <div className="mt-4">
-          <span className="mb-1.5 block text-[10px] uppercase tracking-wider text-text-faint">Who gets it</span>
+          <span className="mb-1.5 block text-xs first-letter:capitalize text-text-faint">Who gets it</span>
           <PillTabs
             size="sm"
             aria-label="Reward target"

@@ -33,10 +33,10 @@ function FollowCard({ title, poster, year, to, onUnfollow, unfollowing, chip }) 
         </div>
       </Link>
       <div className="min-w-0 flex-1">
-        <Link to={to} className="block truncate font-semibold text-white transition hover:text-[#a090ff]">{title}</Link>
+        <Link to={to} className="block truncate font-semibold text-white transition hover:text-text-muted">{title}</Link>
         <div className="flex items-center gap-2">
           {year && <p className="text-xs text-text-dim">{year}</p>}
-          {chip && <span className={`text-[10px] font-bold uppercase tracking-wide ${chip.color}`}>{chip.text}</span>}
+          {chip && <span className={`text-xs font-bold first-letter:capitalize ${chip.color}`}>{chip.text}</span>}
         </div>
       </div>
       <Button variant="outline" size="sm" icon={XIcon} onClick={onUnfollow} loading={unfollowing} className="hover:border-red-800/60 hover:text-red-300" aria-label={`Unfollow ${title}`}>

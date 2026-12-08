@@ -200,7 +200,7 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
           </div>
           <div className="mt-1.5 flex gap-2">
             {decades.map((d) => (
-              <span key={d.decade} className="flex-1 text-center text-[10px] text-text-muted">{d.decade}s</span>
+              <span key={d.decade} className="flex-1 text-center text-xs text-text-muted">{d.decade}s</span>
             ))}
           </div>
         </StatPanel>

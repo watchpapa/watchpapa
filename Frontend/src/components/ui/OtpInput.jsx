@@ -65,7 +65,7 @@ function OtpInput({ value, onChange, className, disabled = false }) {
           onKeyDown={handleKeyDown(index)}
           onPaste={handlePaste}
           disabled={disabled}
-          className="h-[44px] w-[40px] rounded-[14px] border-[0.833px] border-[#6f6fdc] bg-gradient-to-b from-[rgba(12,16,66,0.2)] to-[rgba(20,27,95,0.2)] text-center text-[20px] font-extrabold text-[#b2b2f6] shadow-[0_3.333px_3.333px_rgba(0,0,0,0.25)] outline-none transition focus:border-[#8b8bff] focus:ring-1 focus:ring-[#6f6fdc] disabled:opacity-60 sm:h-[60px] sm:w-[58px] sm:rounded-[16px] sm:text-[28px]"
+          className="h-[44px] w-[40px] rounded-lg border-[0.833px] border-border-hover bg-surface-2 text-center text-[20px] font-extrabold text-text outline-none transition focus:border-border-hover focus:ring-1 focus:ring-ink disabled:opacity-60 sm:h-[60px] sm:w-[58px] sm:text-[28px]"
           aria-label={`Digit ${index + 1}`}
         />
       ))}

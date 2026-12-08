@@ -25,14 +25,14 @@ function RatingHistoryPanel({ mediaType, entityId, session }) {
         aria-expanded={expanded}
         className="flex min-h-10 w-full items-center justify-between gap-2 px-3 py-2 text-left text-xs font-semibold text-text-muted transition hover:text-white"
       >
-        <span>Rating history <span className="text-text-faint">· {entries.length}</span></span>
+        <span>Rating history <span className="text-text-faint">({entries.length})</span></span>
         <ChevronDownIcon size={14} className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </button>
       {expanded && (
         <ul className="border-t border-border/40 px-3 py-1">
           {entries.map((e) => (
             <li key={e.id} className="flex min-h-9 items-center justify-between gap-2 text-xs text-text">
-              <span className="font-semibold text-[#a090ff]">{e.value}/10</span>
+              <span className="font-semibold text-text-muted">{e.value}/10</span>
               <span className="ml-auto text-text-faint">{fmtDate(e.changed_at)}</span>
               <IconButton label="Remove this entry" size="sm" variant="ghost" onClick={() => removeEntry(e.id)} disabled={busy} className="-mr-2 h-8 w-8 text-text-faint hover:text-red-300">
                 <TrashIcon size={14} />

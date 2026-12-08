@@ -70,7 +70,7 @@ function PillTabs({ tabs, value, onChange, size = "md", className, fill = false,
               sizeClass,
               fill && "flex-1",
               active
-                ? "bg-gradient-to-b from-brand to-brand-deep text-white shadow-glow-sm"
+                ? "bg-ink text-on-ink"
                 : "text-text-muted hover:bg-surface-2 hover:text-white",
               t.className,
             )}
@@ -78,12 +78,12 @@ function PillTabs({ tabs, value, onChange, size = "md", className, fill = false,
             {Icon && <Icon size={15} />}
             {t.label}
             {t.count != null && (
-              <span className={cn("rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none", active ? "bg-white/20 text-white" : "bg-surface-3 text-text-dim")}>
+              <span className={cn("rounded-full px-1.5 py-0.5 text-xs font-bold leading-none", active ? "bg-black/15 text-on-ink" : "bg-surface-3 text-text-dim")}>
                 {t.count}
               </span>
             )}
             {t.badge != null && t.badge !== 0 && (
-              <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold leading-none text-[#1a0b2e]">{t.badge}</span>
+              <span className="rounded-full bg-surface-4 px-1.5 py-0.5 text-xs font-bold leading-none text-white">{t.badge}</span>
             )}
           </button>
         );

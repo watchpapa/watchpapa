@@ -97,9 +97,9 @@ export function ProfileRatingCard({ rating }) {
       <div className="p-2">
         <p className="truncate text-xs font-semibold leading-tight text-text-strong">{meta.title}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
-          {ratedOn && <span className="text-[10px] text-text-muted">{ratedOn}</span>}
-          {meta.year && <span className="text-[10px] text-text-muted">{meta.year}</span>}
-          <span className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold ${badge.color}`}>
+          {ratedOn && <span className="text-xs text-text-muted">{ratedOn}</span>}
+          {meta.year && <span className="text-xs text-text-muted">{meta.year}</span>}
+          <span className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${badge.color}`}>
             {badge.label}
           </span>
         </div>

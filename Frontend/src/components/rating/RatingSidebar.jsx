@@ -19,7 +19,7 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
   if (isUnreleased) {
     return (
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">Your rating</p>
+        <p className="text-[11px] font-semibold first-letter:capitalize text-accent">Your rating</p>
         <p className="mt-1 text-sm italic text-text-faint">Not yet released</p>
       </div>
     );
@@ -50,11 +50,11 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
   return (
     <div>
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-accent">
+        <p className="text-[11px] font-semibold first-letter:capitalize text-accent">
           {value != null ? "Your rating" : `Rate this ${mediaType}`}
         </p>
         {(preview ?? value) != null && (
-          <span className="text-sm font-bold text-[#a090ff]" aria-live="polite">{preview ?? value}/10</span>
+          <span className="text-sm font-bold text-text-muted" aria-live="polite">{preview ?? value}/10</span>
         )}
       </div>
 
@@ -86,9 +86,9 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
                     <clipPath id={`rsc-${mediaType}-${i}`}><rect x="0" y="0" width="8" height="16" /></clipPath>
                   </defs>
                 )}
-                <path d={HEART_PATH} stroke={fill === "empty" ? (previewing ? "#6a6ab0" : "#3a3a7a") : "#a090ff"} strokeWidth="1.2" fill="none" />
-                {fill === "full" && <path d={HEART_PATH} fill="#a090ff" />}
-                {fill === "half" && <path d={HEART_PATH} fill="#a090ff" clipPath={`url(#rsc-${mediaType}-${i})`} />}
+                <path d={HEART_PATH} stroke={fill === "empty" ? (previewing ? "var(--color-text-muted)" : "var(--color-border-hover)") : "var(--color-ink)"} strokeWidth="1.2" fill="none" />
+                {fill === "full" && <path d={HEART_PATH} fill="var(--color-ink)" />}
+                {fill === "half" && <path d={HEART_PATH} fill="var(--color-ink)" clipPath={`url(#rsc-${mediaType}-${i})`} />}
               </svg>
             </button>
           );

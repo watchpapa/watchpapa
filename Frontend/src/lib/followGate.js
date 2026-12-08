@@ -60,9 +60,9 @@ export const FOLLOW_BLOCK_TOOLTIP = {
 
 export function movieLifecycleLabel(movie) {
   const date = movie?.release_date_effective ?? movie?.date ?? movie?.release_date ?? null;
-  if (!date) return { text: "Date TBD", color: "text-[#8888c8]" };
+  if (!date) return { text: "Date TBD", color: "text-text-dim" };
   return date.slice(0, 10) < todayKey()
-    ? { text: "Released", color: "text-[#8888c8]" }
+    ? { text: "Released", color: "text-text-dim" }
     : { text: "Upcoming", color: "text-green-400" };
 }
 
@@ -70,10 +70,10 @@ export function showStatusInfo(status) {
   if (!status) return null;
   const s = status.toLowerCase();
   if (s.includes("return")) return { text: "Returning Series", color: "text-green-400" };
-  if (s.includes("ended")) return { text: "Ended", color: "text-[#8888c8]" };
+  if (s.includes("ended")) return { text: "Ended", color: "text-text-dim" };
   if (s.includes("cancel")) return { text: "Cancelled", color: "text-red-400" };
   if (s.includes("production")) return { text: "In Production", color: "text-amber-400" };
   if (s.includes("pilot")) return { text: "Pilot", color: "text-amber-400" };
-  if (s.includes("plan")) return { text: "Planned", color: "text-[#8888c8]" };
-  return { text: status, color: "text-[#8888c8]" };
+  if (s.includes("plan")) return { text: "Planned", color: "text-text-dim" };
+  return { text: status, color: "text-text-dim" };
 }

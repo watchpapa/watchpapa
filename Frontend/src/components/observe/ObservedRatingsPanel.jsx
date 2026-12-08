@@ -31,7 +31,7 @@ export function ObservedRatingsPanel({ mediaType, entityId, session }) {
                 <span className="truncate text-sm font-medium text-text">{r.username}</span>
                 <span className="flex shrink-0 items-center gap-1.5">
                   <HeartDisplay value={r.value} size="sm" />
-                  <span className="text-xs font-semibold text-[#a090ff]">{r.value}</span>
+                  <span className="text-xs font-semibold text-text-muted">{r.value}</span>
                 </span>
               </Link>
             </li>

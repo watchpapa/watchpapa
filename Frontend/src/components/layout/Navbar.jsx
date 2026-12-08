@@ -17,10 +17,10 @@ import { isPathActive, useNavModel } from "./navigation.js";
 
 const navLinkClass = ({ isActive }, adult = false) =>
   cn(
-    "inline-flex h-9 items-center whitespace-nowrap rounded-lg px-2 text-[13px] font-semibold tracking-wide transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light lg:px-3 lg:text-sm",
+    "inline-flex h-9 items-center whitespace-nowrap rounded-sm px-2 text-sm underline-offset-8 transition-colors lg:px-2.5 lg:text-[15px]",
     adult
-      ? isActive ? "bg-red-950/40 text-red-400" : "text-red-500/80 hover:bg-red-950/30 hover:text-red-400"
-      : isActive ? "bg-surface-2 text-white" : "text-text-muted hover:bg-surface-2/60 hover:text-white",
+      ? "text-red-400 hover:text-red-300"
+      : isActive ? "font-semibold text-white underline decoration-ink decoration-2" : "text-text-muted hover:text-white",
   );
 
 // "More ▾" — the overflow for secondary browse destinations (Collections,
@@ -46,7 +46,7 @@ function MoreMenu({ items }) {
       <Popover open={open} anchorRef={ref} onClose={() => setOpen(false)} align="start" width={224} role="menu" className="p-1">
         <Menu label="More">
           {items.map((l) => (
-            <MenuItem key={l.to} to={l.to} icon={l.icon} onClick={() => setOpen(false)} className={cn(l.adult && "text-red-400 hover:text-red-300", isPathActive(pathname, l.to) && "bg-surface-2 text-white")}>
+            <MenuItem key={l.to} to={l.to} icon={l.icon} onClick={() => setOpen(false)} className={cn(l.adult && "text-red-400 hover:text-red-300", isPathActive(pathname, l.to) && "bg-surface-3 text-white")}>
               {l.label}
             </MenuItem>
           ))}
@@ -82,9 +82,9 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-50 border-b border-border/40 bg-surface/85 pt-safe backdrop-blur-md"
+      className="sticky top-0 z-50 border-b border-border bg-bg pt-safe"
     >
-      <div className="flex h-14 items-center gap-1 px-2 sm:gap-2 sm:px-4 lg:px-6 xl:px-8 landscape-short:h-12">
+      <div className="mx-auto flex h-14 max-w-[1664px] 3xl:max-w-[1984px] items-center gap-1 px-2 sm:gap-2 sm:px-4 lg:px-8 landscape-short:h-12">
         {/* Left: hamburger (<md) + logo + text nav (md+) */}
         <IconButton label="Open menu" onClick={onOpenDrawer} className="h-9 w-9 md:hidden">
           <MenuIcon size={22} />
@@ -93,7 +93,7 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
         {/* Wordmark is 7.6:1 — below `xs` (400px) only the icon mark fits. */}
         <Link to="/" className="flex shrink-0 items-center rounded-lg px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light" aria-label="watchpapa home">
           <img src="/logo_v3.1.svg" alt="" className="h-8 w-8 xs:hidden" aria-hidden />
-          <img src={watchpapaBanner} alt="watchpapa" className="hidden h-6 w-auto drop-shadow-md xs:block sm:h-7 md:h-6 lg:h-8 landscape-short:h-6" />
+          <img src={watchpapaBanner} alt="watchpapa" className="hidden h-5 w-auto xs:block sm:h-6 md:h-5 lg:h-6 landscape-short:h-5" />
         </Link>
 
         {/* md–lg is the tightest range (768–1023px with the text nav visible):

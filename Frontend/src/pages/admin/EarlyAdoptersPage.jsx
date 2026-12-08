@@ -57,7 +57,7 @@ function EarlyAdoptersPage() {
               <span className={`mb-1 ml-auto text-sm font-semibold ${isFull ? "text-rose-400" : "text-text-muted"}`}>{isFull ? "Pool full" : `${stats.remaining.toLocaleString()} remaining`}</span>
             </div>
             <div className="h-3 w-full overflow-hidden rounded-full bg-surface-3">
-              <div className={`h-full rounded-full transition-all duration-500 ${isFull ? "bg-rose-500" : "bg-brand"}`} style={{ width: `${pct}%` }} />
+              <div className={`h-full rounded-full transition duration-500 ${isFull ? "bg-rose-500" : "bg-brand"}`} style={{ width: `${pct}%` }} />
             </div>
             <div className="grid grid-cols-3 gap-3">
               <StatCard label="Claimed" value={stats.count.toLocaleString()} />
@@ -70,7 +70,7 @@ function EarlyAdoptersPage() {
       </div>
 
       <section>
-        <p className="mb-3 text-[10px] font-semibold uppercase tracking-widest text-text-faint">All early adopters — {listTotal.toLocaleString()}</p>
+        <p className="mb-3 text-xs font-semibold first-letter:capitalize text-text-faint">All early adopters — {listTotal.toLocaleString()}</p>
         {listError && <ErrorNote className="mb-3">{listError}</ErrorNote>}
         <DataTable columns={columns} rows={rows} rowKey={(u) => u.id} loading={listLoading} emptyTitle="No early adopters yet." dense />
         <Pager page={listPage} totalPages={totalPages} onPage={fetchList} loading={listLoading} />

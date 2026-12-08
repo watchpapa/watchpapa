@@ -51,7 +51,7 @@ function FeedRow({ item }) {
         <Link to={entityLink(item)} className="mt-0.5 block truncate text-sm font-bold text-white hover:text-text-link">{item.title ?? "Untitled"}</Link>
         <div className="mt-1 flex items-center gap-1.5">
           <HeartDisplay value={item.value} size="sm" />
-          <span className="text-xs font-semibold text-[#a090ff]">{item.value}/10</span>
+          <span className="text-xs font-semibold text-text-muted">{item.value}/10</span>
         </div>
       </div>
     </div>

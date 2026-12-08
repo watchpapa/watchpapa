@@ -37,7 +37,7 @@ function StaffRow({ member, currentUserId, onRoleChange }) {
           </div>
           <p className="mt-0.5 text-xs text-text-dim">{member.email}</p>
           <p className="mt-0.5 break-all font-mono text-[10px] text-text-faint">{member.id}</p>
-          <p className="mt-0.5 text-[10px] text-text-faint">Joined {new Date(member.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+          <p className="mt-0.5 text-xs text-text-faint">Joined {new Date(member.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
         </div>
         {!isSelf && (
           <div className="flex flex-wrap gap-2 sm:shrink-0">
@@ -75,7 +75,7 @@ function StaffPage() {
         <div className="space-y-6">
           {[["Admins", admins], ["Moderators", moderators]].map(([label, list]) => list.length > 0 && (
             <section key={label}>
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-text-faint">{label} — {list.length}</p>
+              <p className="mb-2 text-xs font-semibold first-letter:capitalize text-text-faint">{label} — {list.length}</p>
               <div className="space-y-3">
                 {list.map((m) => <StaffRow key={m.id} member={m} currentUserId={userId} onRoleChange={handleRoleChange} />)}
               </div>

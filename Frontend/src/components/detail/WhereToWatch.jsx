@@ -30,33 +30,23 @@ const BUCKETS = [
   { key: "buy", label: "Buy" },
 ];
 
-function ProviderTile({ provider, mine }) {
+function ProviderLogo({ provider, mine }) {
   const imgSrc = tmdbImg(provider.logo_path, "w92");
   return (
-    <div
-      title={provider.name}
-      className={`flex flex-col items-center gap-1 rounded-lg border p-1.5 ${
-        mine ? "border-[#c084fc] ring-2 ring-[#c084fc]/50" : "border-[#2a3570]/50"
-      }`}
-    >
-      <div className="h-10 w-10 overflow-hidden rounded-lg bg-[#12163a]">
-        {imgSrc ? (
-          <img src={imgSrc} alt={provider.name} className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-[10px] text-[#6868b8]">
-            {provider.name.slice(0, 2)}
-          </div>
-        )}
-      </div>
-      <span className="line-clamp-1 max-w-[4.5rem] text-center text-[10px] text-[#8888c8]">{provider.name}</span>
-    </div>
+    <li title={provider.name} className={`h-9 w-9 overflow-hidden rounded-md bg-surface-3 ${mine ? "outline outline-2 outline-offset-2 outline-ink" : ""}`}>
+      {imgSrc ? (
+        <img src={imgSrc} alt={provider.name} className="h-full w-full object-cover" loading="lazy" />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center text-xs text-text-muted">{provider.name.slice(0, 2)}</span>
+      )}
+    </li>
   );
 }
 
 // The Stream/Free/Rent/Buy buckets for one region. Shared by the main panel
 // and the other-countries popup so both render identically.
 function RegionBuckets({ regionData, data, watchProviders }) {
-  if (!regionData) return <p className="text-sm text-[#5a5a78]">No streaming data for this region.</p>;
+  if (!regionData) return <p className="text-sm text-text-faint">No streaming data for this region.</p>;
   const providerName = (id) => data.providers[id]?.name ?? String(id);
   const providerLogo = (id) => data.providers[id]?.logo_path ?? null;
   return (
@@ -66,22 +56,22 @@ function RegionBuckets({ regionData, data, watchProviders }) {
         if (!ids || ids.length === 0) return null;
         const sorted = [...ids].sort((a, b) => (watchProviders.includes(b) ? 1 : 0) - (watchProviders.includes(a) ? 1 : 0));
         return (
-          <div key={key}>
-            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#5a5a78]">{label}</p>
-            <div className="flex flex-wrap gap-2">
+          <div key={key} className="flex gap-3">
+            <p className="w-16 shrink-0 pt-2 text-sm text-text-muted">{label}</p>
+            <ul className="flex min-w-0 flex-wrap gap-2">
               {sorted.map((id) => (
-                <ProviderTile
+                <ProviderLogo
                   key={id}
                   provider={{ name: providerName(id), logo_path: providerLogo(id) }}
                   mine={watchProviders.includes(id)}
                 />
               ))}
-            </div>
+            </ul>
           </div>
         );
       })}
       {watchProviders.some((id) => Object.values(regionData).flat().includes(id)) && (
-        <p className="text-xs text-[#8383e7]">Highlighted: services you have in Settings.</p>
+        <p className="text-xs text-text-dim">Outlined: services you have in Settings.</p>
       )}
     </div>
   );
@@ -89,14 +79,14 @@ function RegionBuckets({ regionData, data, watchProviders }) {
 
 function ChevronLeft() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="m15 18-6-6 6-6" />
     </svg>
   );
 }
 function ChevronRight() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="m9 18 6-6-6-6" />
     </svg>
   );
@@ -105,7 +95,7 @@ function ChevronRight() {
 // Popup over every region the title has data for: ←/→ (buttons or arrow keys)
 // step through them, the search box jumps to a specific country by name/code.
 // Portaled to <body>: the panel it's opened from sits inside a ContentPanel
-// with backdrop-blur, which makes that panel the containing block for
+// with, which makes that panel the containing block for
 // position:fixed — rendered in place, the overlay was clipped to the panel and
 // sat underneath the sections below it.
 function OtherCountriesModal(props) {
@@ -139,19 +129,19 @@ function OtherCountriesDialog({ regions, regionName, data, watchProviders, onClo
   }, [onClose, regions.length]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4" onClick={onClose}>
       <div
-        className="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl border border-[#2a2d60] bg-[#0d0f1e] shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-md flex-col rounded-2xl border border-border bg-surface shadow-2xl"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Availability in other countries"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-[#2a3570]/50 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-border/50 px-5 py-4">
           <div>
             <h2 className="text-base font-extrabold text-white">Available in other countries</h2>
-            <p className="text-[11px] text-[#5a5a78]">{regions.length} countries have streaming options</p>
+            <p className="text-[11px] text-text-faint">{regions.length} countries have streaming options</p>
           </div>
-          <button type="button" onClick={onClose} className="text-xs text-[#6868b8] transition hover:text-white" aria-label="Close">
+          <button type="button" onClick={onClose} className="text-xs text-text-dim transition hover:text-white" aria-label="Close">
             Close
           </button>
         </div>
@@ -164,38 +154,38 @@ function OtherCountriesDialog({ regions, regionName, data, watchProviders, onClo
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search a country…"
               autoFocus
-              className="w-full rounded-xl border border-[#2a3570] bg-[#12163a] px-3 py-2 text-sm text-white placeholder-[#4a4a8a] outline-none transition focus:border-[#6868b8]"
+              className="w-full rounded-md border border-field bg-surface-2 px-3 py-2 text-sm text-white placeholder-text-faint outline-none transition focus:border-border-hover"
             />
             {matches.length > 0 && (
-              <div className="absolute left-0 right-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-[#2a3570] bg-[#141728] shadow-2xl">
+              <div className="absolute left-0 right-0 top-full z-10 mt-1 overflow-hidden rounded-xl border border-border bg-surface-2 shadow-2xl">
                 {matches.map((r) => (
                   <button
                     key={r}
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => { setIndex(regions.indexOf(r)); setQuery(""); }}
-                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-white transition hover:bg-[#1e2240]"
+                    className="flex w-full items-center justify-between px-3 py-2 text-left text-sm text-white transition hover:bg-surface-3"
                   >
                     <span>{regionName(r)}</span>
-                    <span className="text-[10px] font-bold tracking-widest text-[#4a4a7a]">{r}</span>
+                    <span className="text-xs font-bold text-text-faint">{r}</span>
                   </button>
                 ))}
               </div>
             )}
             {query.trim() && matches.length === 0 && (
-              <p className="mt-1.5 text-[11px] text-[#5a5a78]">No country matching &ldquo;{query.trim()}&rdquo; has this title.</p>
+              <p className="mt-1.5 text-[11px] text-text-faint">No country matching &ldquo;{query.trim()}&rdquo; has this title.</p>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-xl border border-[#2a3570]/50 bg-[#0a0c18] p-1">
-            <button type="button" onClick={prev} className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8888c8] transition hover:bg-[#1a1d35] hover:text-white" aria-label="Previous country">
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-border/50 bg-bg p-1">
+            <button type="button" onClick={prev} className="flex h-8 w-8 items-center justify-center rounded-lg text-text-dim transition hover:bg-surface-3 hover:text-white" aria-label="Previous country">
               <ChevronLeft />
             </button>
             <div className="min-w-0 text-center">
               <p className="truncate text-sm font-semibold text-white">{regionName(code)}</p>
-              <p className="text-[10px] tracking-widest text-[#4a4a7a]">{code} · {index + 1} / {regions.length}</p>
+              <p className="text-xs text-text-faint">{code}, {index + 1} of {regions.length}</p>
             </div>
-            <button type="button" onClick={next} className="flex h-8 w-8 items-center justify-center rounded-lg text-[#8888c8] transition hover:bg-[#1a1d35] hover:text-white" aria-label="Next country">
+            <button type="button" onClick={next} className="flex h-8 w-8 items-center justify-center rounded-lg text-text-dim transition hover:bg-surface-3 hover:text-white" aria-label="Next country">
               <ChevronRight />
             </button>
           </div>
@@ -203,7 +193,7 @@ function OtherCountriesDialog({ regions, regionName, data, watchProviders, onClo
           <RegionBuckets regionData={data.regions[code]} data={data} watchProviders={watchProviders} />
 
           {data.regions[code]?.link && (
-            <a href={data.regions[code].link} target="_blank" rel="noopener noreferrer" className="block text-[10px] text-[#5a5a78] underline hover:text-white">
+            <a href={data.regions[code].link} target="_blank" rel="noopener noreferrer" className="block text-xs text-text-faint underline hover:text-white">
               All options for {regionName(code)} on {new URL(TMDB_ATTRIBUTION_URL).hostname}
             </a>
           )}
@@ -239,13 +229,13 @@ function WhereToWatch({ data }) {
           <p className="text-sm font-semibold text-amber-300">
             Not available in {chosenRegions.map(regionName).join(", ")}
           </p>
-          <p className="mt-0.5 text-xs text-[#8888c8]">
+          <p className="mt-0.5 text-xs text-text-dim">
             It is streaming in {availableRegions.length} other {availableRegions.length === 1 ? "country" : "countries"}.
           </p>
           <button
             type="button"
             onClick={() => setShowOthers(true)}
-            className="mt-2 rounded-lg border border-amber-500/50 bg-[#141728] px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:border-amber-400 hover:text-white"
+            className="mt-2 rounded-lg border border-amber-500/50 bg-surface-2 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:border-amber-400 hover:text-white"
           >
             See where it&rsquo;s available
           </button>
@@ -265,11 +255,11 @@ function WhereToWatch({ data }) {
 
           {preferredRegions.length === 0 && (
             <div className="mb-3 flex items-center gap-2">
-              <label className="text-xs text-[#6868b8]">Region:</label>
+              <label className="text-xs text-text-dim">Region:</label>
               <select
                 value={active ?? ""}
                 onChange={(e) => { setManualRegion(e.target.value); if (!isAuthenticated) setAnonRegion(e.target.value); }}
-                className="rounded-lg border border-[#3a3a7a] bg-[#1a1d35] px-2 py-1 text-xs text-white"
+                className="h-8 rounded-md border border-field bg-surface-3 px-2 text-xs text-white"
               >
                 {availableRegions.map((r) => (
                   <option key={r} value={r}>{regionName(r)} ({r})</option>
@@ -282,13 +272,12 @@ function WhereToWatch({ data }) {
 
       {!unavailableInChosen && <RegionBuckets regionData={regionData} data={data} watchProviders={watchProviders} />}
 
-      <p className="mt-3 flex flex-wrap items-center gap-x-1.5 text-[10px] text-[#5a5a78]">
+      <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-faint">
         {!unavailableInChosen && otherRegions.length > 0 && (
           <>
-            <button type="button" onClick={() => setShowOthers(true)} className="underline hover:text-white">
+            <button type="button" onClick={() => setShowOthers(true)} className="min-h-8 underline hover:text-white">
               Other countries ({otherRegions.length})
             </button>
-            <span>·</span>
           </>
         )}
         {!unavailableInChosen && regionData?.link && (
@@ -296,7 +285,6 @@ function WhereToWatch({ data }) {
             <a href={regionData.link} target="_blank" rel="noopener noreferrer" className="underline hover:text-white">
               All options on {new URL(TMDB_ATTRIBUTION_URL).hostname}
             </a>
-            <span>·</span>
           </>
         )}
         <span>

@@ -32,8 +32,8 @@ export function ObserveButton({ targetId, targetIsPrivate, session, onChange, on
 
   const base = "rounded-xl px-4 py-1.5 text-xs font-semibold transition disabled:opacity-50";
   const styles = primary
-    ? "border border-[#7070d0] bg-[#3a3a8a] text-white hover:bg-[#4a4aaa]"
-    : "border border-[#3a3a7a] bg-[#1a1d35] text-[#a0a0e8] hover:border-[#aa5a5a] hover:text-white";
+    ? "border border-border-hover bg-surface-4 text-white hover:bg-surface-4"
+    : "border border-border bg-surface-3 text-text-muted hover:border-red-700 hover:text-white";
 
   return (
     <button

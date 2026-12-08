@@ -16,7 +16,7 @@ function Select({ value, onChange, options, disabled = false, size = "md", class
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className={cn(
-          "w-full cursor-pointer appearance-none rounded-xl border border-border-strong bg-surface-3 font-medium text-white transition hover:border-border-hover focus:border-brand-light focus:outline-none focus:ring-1 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50",
+          "w-full cursor-pointer appearance-none rounded-xl border border-field bg-surface-3 font-medium text-white transition hover:border-border-hover focus:border-brand-light focus:outline-none focus:ring-1 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-50",
           SIZES[size] ?? SIZES.md,
         )}
         {...props}

@@ -29,7 +29,7 @@ function AdminPage({ session }) {
         <nav aria-label="Admin sections" className="scrollbar-none -mx-3 flex gap-1 overflow-x-auto px-3 pb-1 sm:-mx-5 sm:px-5 lg:hidden">
           {NAV.map(({ section, links }) => (
             <div key={section} className="flex shrink-0 items-center gap-1 rounded-xl border border-border/40 bg-surface p-1">
-              <span className="px-2 text-[10px] font-semibold uppercase tracking-widest text-text-faint">{section}</span>
+              <span className="px-2 text-xs font-semibold first-letter:capitalize text-text-faint">{section}</span>
               {links.map(({ to, label, end }) => (
                 <NavLink key={to} to={to} end={end} className={linkClass}>{label}</NavLink>
               ))}
@@ -42,7 +42,7 @@ function AdminPage({ session }) {
           <div className="sticky top-20 space-y-5">
             {NAV.map(({ section, links }) => (
               <div key={section}>
-                <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-text-faint">{section}</p>
+                <p className="mb-1.5 px-3 text-xs font-semibold first-letter:capitalize text-text-faint">{section}</p>
                 <ul className="space-y-0.5">
                   {links.map(({ to, label, end }) => (
                     <li key={to}><NavLink to={to} end={end} className={linkClass}>{label}</NavLink></li>

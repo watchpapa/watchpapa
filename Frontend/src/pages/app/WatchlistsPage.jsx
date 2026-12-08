@@ -46,18 +46,18 @@ function ItemGridCard({ item, onRemove, onMarkWatched, session, onMembershipChan
   return (
     <article className="group flex w-full min-w-0 flex-col gap-2">
       <div className="relative">
-        <Link to={detailPath} className="relative block aspect-[2/3] overflow-hidden rounded-2xl border border-border bg-surface-4 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.7)] transition duration-300 hover:-translate-y-1 hover:border-brand">
+        <Link to={detailPath} className="relative block aspect-[2/3] overflow-hidden rounded-2xl border border-border bg-surface-4 transition duration-300 hover:border-brand">
           {posterSrc ? (
             <img src={posterSrc} alt={title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-[#181d40] to-[#0e1128] px-3 text-border-strong">
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-surface-3 to-surface px-3 text-border-strong">
               {item.media_type === "movie" ? <FilmIcon size={18} /> : <TvIcon size={18} />}
               <span className="line-clamp-3 text-center text-[11px] font-medium leading-tight">{title}</span>
             </div>
           )}
-          <span className={`absolute left-2 top-2 rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest ${item.media_type === "movie" ? "bg-[#1a2050]/90 text-[#6090e0]" : "bg-[#1a3020]/90 text-[#60b070]"}`}>{item.media_type}</span>
+          <span className={`absolute left-2 top-2 rounded px-1.5 py-0.5 text-[11px] font-bold first-letter:capitalize ${item.media_type === "movie" ? "bg-surface-3/90 text-text-dim" : "bg-surface-4/90 text-green-400"}`}>{item.media_type}</span>
           {tmdbVote != null && tmdbVote > 0 && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-bg/90 px-2 py-0.5 text-[10px] font-bold text-[#e8c04a]">★ {Number(tmdbVote).toFixed(1)}</span>
+            <span className="absolute bottom-2 left-2 rounded-full bg-bg/90 px-2 py-0.5 text-xs font-bold text-white">★ {Number(tmdbVote).toFixed(1)}</span>
           )}
         </Link>
 
@@ -74,8 +74,8 @@ function ItemGridCard({ item, onRemove, onMarkWatched, session, onMembershipChan
       </div>
 
       <div className="min-w-0 px-0.5">
-        <Link to={detailPath} className="block truncate text-center text-xs font-semibold leading-tight text-white transition hover:text-[#a090ff]">{title}</Link>
-        {displayYear && <p className="mt-0.5 text-center text-[10px] text-text-faint">{displayYear}</p>}
+        <Link to={detailPath} className="block truncate text-center text-xs font-semibold leading-tight text-white transition hover:text-text-muted">{title}</Link>
+        {displayYear && <p className="mt-0.5 text-center text-xs text-text-faint">{displayYear}</p>}
       </div>
 
       <div className="flex items-center justify-center gap-1">

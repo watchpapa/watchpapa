@@ -121,7 +121,7 @@ export function MediaShareModal({ mediaType, mediaData, session, onClose }) {
         {/* Options & actions */}
         <div className="flex flex-col gap-5">
           <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-text-faint">Details</p>
+            <p className="mb-2 text-[11px] font-semibold first-letter:capitalize text-text-faint">Details</p>
             <PillTabs
               aria-label="Detail level"
               tabs={LEVELS}
@@ -133,7 +133,7 @@ export function MediaShareModal({ mediaType, mediaData, session, onClose }) {
           </div>
 
           <div>
-            <label htmlFor="share-caption" className="mb-1.5 block text-[11px] font-semibold uppercase tracking-widest text-text-faint">
+            <label htmlFor="share-caption" className="mb-1.5 block text-[11px] font-semibold first-letter:capitalize text-text-faint">
               Add a thought <span className="normal-case text-text-faint/70">(optional)</span>
             </label>
             <textarea

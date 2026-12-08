@@ -41,7 +41,7 @@ function DataTable({
       {/* md+: table */}
       <div className="hidden overflow-hidden rounded-2xl border border-border/50 bg-surface md:block">
         <table className="w-full table-auto border-collapse text-sm">
-          <thead className={cn("bg-surface-2 text-left text-[11px] font-semibold uppercase tracking-wider text-text-faint", stickyHeader && "sticky top-14 z-10")}>
+          <thead className={cn("bg-surface-2 text-left text-[11px] font-semibold first-letter:capitalize text-text-faint", stickyHeader && "sticky top-14 z-10")}>
             <tr>
               {columns.map((c) => (
                 <th

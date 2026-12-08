@@ -89,7 +89,7 @@ function ForgotPasswordForm() {
       <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-surface-2/60 px-3.5 py-3">
         <MailIcon size={18} className="shrink-0 text-accent" />
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-text-faint">Sent to</p>
+          <p className="text-[11px] font-semibold first-letter:capitalize text-text-faint">Sent to</p>
           <p className="truncate text-sm font-semibold text-white">{email.trim()}</p>
         </div>
         <Button type="button" variant="ghost" size="xs" onClick={() => { setSent(false); setCode(""); setSubmitError(null); }}>Change</Button>

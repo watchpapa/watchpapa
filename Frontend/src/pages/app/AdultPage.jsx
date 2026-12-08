@@ -65,7 +65,7 @@ function Warning({ onConfirm }) {
       </p>
       <div className="mt-2 grid w-full grid-cols-1 gap-2 xs:grid-cols-2">
         <Button to="/" variant="secondary" size="lg">Take me back</Button>
-        <Button onClick={onConfirm} size="lg" className="border-red-500 from-red-500 to-red-700 shadow-[0_4px_14px_-6px_rgba(220,38,38,0.8)] hover:from-red-400 hover:to-red-600">
+        <Button onClick={onConfirm} size="lg" className="border-red-600 bg-red-600 text-white hover:bg-red-500">
           I understand, continue
         </Button>
       </div>
