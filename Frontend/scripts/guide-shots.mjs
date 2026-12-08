@@ -37,8 +37,6 @@ const alex = {
   referral_code: "ALEX7Q2K",
   setting_allow_profile_share: true,
   setting_watch_regions: ["US", "GB"],
-  // With a country set, "Coming soon" also lists re-releases under their old dates.
-  setting_region: null,
 };
 const jo = { ...demoProfile, id: "00000000-0000-4000-8000-00000000d3a1", username: "cinephile_jo", bio: "Slow cinema and long shows." };
 

@@ -203,3 +203,79 @@ describe("browsing", () => {
     });
   });
 });
+
+// Contract for upcoming movies in a region. TMDB also lists films whose first cinema date
+// there has passed (re-releases, and limited releases going wide), under that old date.
+// Each is dated by the rule of the title page: the first wide cinema release in the region.
+// It stays, under that date, only if the date is still to come.
+describe("upcoming movies in a region", () => {
+  // The route reads the real clock: dates far on either side of it.
+  const PAST = "1977-05-25";
+  const SOON = "2999-01-01";
+  const LATER = "2999-02-01";
+  const LIMITED = 2;
+  const WIDE = 3;
+
+  const release = (type, date) => ({
+    type,
+    release_date: `${date}T00:00:00.000Z`,
+  });
+  const releasedIn = (region, ...releases) => ({
+    results: [{ iso_3166_1: region, release_dates: releases }],
+  });
+  const upcoming = (...rows) => ({ "/3/discover/movie": { results: rows } });
+
+  const ask = async (query = "?upcoming=1&region=FR") => {
+    const res = await get(`/discover/movie${query}`);
+    const { results } = await res.json();
+    return results.map((card) => [card.id, card.date]);
+  };
+
+  it("leaves out a film that is only coming back", async () => {
+    fakeTmdb({
+      ...upcoming({ id: 1, release_date: PAST }, { id: 2, release_date: SOON }),
+      "/3/movie/1/release_dates": releasedIn(
+        "FR",
+        release(WIDE, PAST),
+        release(WIDE, SOON),
+      ),
+    });
+
+    expect(await ask()).toEqual([[2, SOON]]);
+  });
+
+  it("keeps a limited release that goes wide later, under that date", async () => {
+    fakeTmdb({
+      ...upcoming({ id: 1, release_date: PAST }),
+      "/3/movie/1/release_dates": releasedIn(
+        "FR",
+        release(LIMITED, PAST),
+        release(WIDE, LATER),
+      ),
+    });
+
+    expect(await ask()).toEqual([[1, LATER]]);
+  });
+
+  it("leaves out an old film whose dates cannot be read", async () => {
+    fakeTmdb(upcoming({ id: 1, release_date: PAST }));
+
+    expect(await ask()).toEqual([]);
+  });
+
+  it("asks for dates only where the listed one has passed", async () => {
+    const tmdb = fakeTmdb(upcoming({ id: 1, release_date: SOON }));
+
+    expect(await ask()).toEqual([[1, SOON]]);
+    expect(tmdb.asked).toHaveLength(1);
+  });
+
+  it.each([
+    { when: "without a region", query: "?upcoming=1" },
+    { when: "outside Coming soon", query: "?region=FR" },
+  ])("keeps old films $when", async ({ query }) => {
+    fakeTmdb(upcoming({ id: 1, release_date: PAST }));
+
+    expect(await ask(query)).toEqual([[1, PAST]]);
+  });
+});

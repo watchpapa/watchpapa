@@ -237,3 +237,12 @@ watchpapa has a new look: black and white, laid out like a film magazine, so the
 #### Deleting your account
 
 We changed how this works, and our privacy policy with it. Your account still closes at once. 29 days later a daily job erases it, with your ratings, watch history, lists and log entries. Our encrypted backups expire up to 30 days after that. If you joined through an invite that earned a reward, we keep that record without anything that identifies you. Accounts deleted earlier are erased too.
+
+---
+
+## v3.0.1
+
+### Coming soon shows only what is coming (December 2026)
+
+- With a country set, old films returning to cinemas no longer appear in Coming soon under their original dates.
+- A film that opened in a few cinemas and goes wide later shows the date it goes wide.

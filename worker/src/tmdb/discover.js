@@ -8,6 +8,8 @@ import { filterNsfw, withKeywordsParam, withoutKeywordsParam } from "./nsfw.js";
 import { TTL } from "./lists.js";
 import { tmdbFetch } from "./client.js";
 import { toCard } from "./cards.js";
+import { yearOf } from "./fields.js";
+import { pickRegionalRelease } from "./regional.js";
 import { config } from "../env.js";
 
 const PROVIDER_ID_RE = /^\d+(\|\d+)*$/;
@@ -156,6 +158,43 @@ export async function backfillShowStatus(env, cards, options) {
   }
 }
 
+// A discover page holds 20 films. No retries, so the lookups stay within the budget.
+const MAX_RELEASE_CHECKS = 20;
+
+// The date the title page would show, or null if TMDB cannot say.
+const regionalDate = (env, movieId, region) =>
+  tmdbFetch(
+    env,
+    `/movie/${movieId}/release_dates`,
+    {},
+    { ttl: TTL.movie, retries: 0 },
+  )
+    .then((dates) => pickRegionalRelease(dates, region)?.date ?? null)
+    .catch(() => null);
+
+// TMDB's regional "upcoming" also matches films released there before, and lists them
+// under that old date: re-releases, and limited releases that go wide later. Only the
+// latter are still to come.
+// `today` is set only for such a request; every other list passes through.
+async function stillToCome(env, cards, { region, today }) {
+  if (!today) {
+    return cards;
+  }
+  const hasPassed = (card) => Boolean(card.date) && card.date < today;
+  const targets = cards.filter(hasPassed).slice(0, MAX_RELEASE_CHECKS);
+  const dates = await Promise.all(
+    targets.map((card) => regionalDate(env, card.id, region)),
+  );
+  const byId = new Map(targets.map((card, i) => [card.id, dates[i]]));
+  return cards.flatMap((card) => {
+    if (!hasPassed(card)) {
+      return [card];
+    }
+    const date = byId.get(card.id);
+    return date && date >= today ? [{ ...card, date, year: yearOf(date) }] : [];
+  });
+}
+
 // A discover call in the shape /list/:kind and /discover/:type answer.
 export async function runDiscover(env, { type, params, locale }) {
   const raw = await tmdbFetch(env, `/discover/${type}`, params, {
@@ -164,11 +203,14 @@ export async function runDiscover(env, { type, params, locale }) {
   });
   const cardType = type === "tv" ? "show" : "movie";
   const { native, region } = locale;
-  const results = filterNsfw(
+  const cards = filterNsfw(
     raw.results ?? [],
     locale.includeAdult,
     type === "tv" ? "tv" : "movie",
   ).map((row) => toCard(cardType, row, { native, region }));
+  // Only a request for upcoming movies in a region sends this date.
+  const today = params["release_date.gte"];
+  const results = await stillToCome(env, cards, { region, today });
   if (cardType === "show") {
     await backfillShowStatus(env, results, {
       language: locale.language,
