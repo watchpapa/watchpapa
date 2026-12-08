@@ -46,9 +46,7 @@ function InfoPageShell({ session, breadcrumbs, title, lead, children }) {
         <div className={cn(hasIndex && "gap-12 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]")}>
           {hasIndex && (
             <div className="mb-6 lg:mb-0">
-              <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
-                <SectionNav label={`${title} sections`} sections={sections} />
-              </div>
+              <SectionNav label={`${title} sections`} sections={sections} />
             </div>
           )}
           <div className={BODY_STYLES}>{body}</div>

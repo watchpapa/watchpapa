@@ -709,6 +709,8 @@ where they mention a colour or effect, `design.md` wins.
 - **Footer pages**: `static/InfoPageShell` gives each direct `h2` child an anchor and, from three
   sections up, lists them beside the text with `ui/SectionNav` (also used by Settings). The anchors
   come from `lib/infoSections.js`, tested by `npm test` in `Frontend/`.
+  `SectionNav` marks the section being read on every scroll (rule in `lib/currentSection.js`, tested
+  the same way) and, when the list is taller than the window, scrolls itself to keep the mark in sight.
 - **People**: `observe/UserResultRow` exports `UserList` (Find people, observer lists). Find people
   shows the people you observe until you type.
 - **Share cards**: drawn with `lib/shareCanvas.js`, handed over by `lib/shareImage.js`.
