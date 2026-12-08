@@ -210,16 +210,24 @@ Use this for a show that you are already well into, so that you do not log each 
 2. Look down the **Seasons and episodes** list. Each season has its own bar.
 
 > [!NOTE]
-> <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub> A mark on a season or a show stands for the episodes that were out on that day: later ones stay unwatched.
+> <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub> A mark on a season or a show stands for the episodes that were out on that day: later ones stay unwatched. If you had seen everything and more came out, the button of the show and of the season reads **Watched** with the number of new episodes.
 
 ### Continuing a show
 
-1. Sign in and open the home page. **Continue watching** lists the shows you have started that have more episodes out, the one you watched most recently first.
+1. Sign in and open the home page. **Continue watching** shows up to 10 shows you have started that have more episodes out, the one you watched most recently first. Swipe the row, or use the arrows on a computer.
 2. Choose **Watched** when you have seen the episode shown. The card moves on to the next one. **Undo** takes it back.
 3. To give up on a show, choose **Stopped watching**. It leaves the list and its notifications stop. Logging any episode of it brings it back.
 
 > [!NOTE]
-> <sub>The next episode is the one after the furthest you have seen, so episodes you skipped are not offered. The list looks at the 12 shows you watched most recently. To move or hide it, go to **Settings** and then **Home page**.</sub>
+> <sub>The next episode is the one after the furthest you have seen, so episodes you skipped are not offered. The row looks at your 20 most recent shows. To move or hide it, go to **Settings** and then **Home page**.</sub>
+
+### Finding shows with new episodes
+
+1. Open the menu and select **New episodes**, or select **All new episodes** above **Continue watching** on the home page.
+2. Each show lists how many episodes are new, with the next one. **Watched** and **Stopped watching** work as on the home page.
+
+> [!NOTE]
+> <sub>A show appears once you have seen everything that was out and more has come out since. It stays until you have seen them all.</sub>
 
 ### Looking back at your activity
 

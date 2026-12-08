@@ -288,7 +288,8 @@ We changed how this works, and our privacy policy with it. Your account still cl
 
 ### Continue watching (December 2026)
 
-- The home page has **Continue watching**: every show you are part way through, with its next episode and how many are left.
+- The home page has **Continue watching**: a sideways row of up to 10 shows you were last watching, each with its next episode and how many are left.
 - **Watched** logs that episode and moves on to the next, without opening the show.
 - Given up on one? **Stopped watching** takes it off the list and stops its notifications, until you log an episode of it again.
+- Seen everything and then more came out? The button of the show now reads **Watched** with the number of new episodes, and the **New episodes** page lists every such show.
 

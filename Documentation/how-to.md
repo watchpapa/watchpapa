@@ -39,6 +39,7 @@ Screenshots show a demo account with real titles from The Movie Database (TMDB).
 - [Marking where you are up to in a show](How-Tos/how-to-tracking.md#marking-where-you-are-up-to-in-a-show)
 - [Seeing how far through a show you are](How-Tos/how-to-tracking.md#seeing-how-far-through-a-show-you-are)
 - [Continuing a show](How-Tos/how-to-tracking.md#continuing-a-show)
+- [Finding shows with new episodes](How-Tos/how-to-tracking.md#finding-shows-with-new-episodes)
 - [Looking back at your activity](How-Tos/how-to-tracking.md#looking-back-at-your-activity)
 - [Getting notified](How-Tos/how-to-tracking.md#getting-notified)
 - [Creating and using watchlists](How-Tos/how-to-tracking.md#creating-and-using-watchlists)

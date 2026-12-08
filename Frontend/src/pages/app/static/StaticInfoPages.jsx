@@ -328,7 +328,7 @@ function HelpPage({ session }) {
         </p>
         <h3>What is “Continue watching”?</h3>
         <p>
-          On the home page, the shows you have started, each with the next episode.{" "}
+          On the home page, up to ten shows you have started, each with the next episode.{" "}
           <strong>Watched</strong> logs it and moves on to the following one.{" "}
           <strong>Stopped watching</strong> takes a show off the list and silences its
           notifications until you log an episode of it again.
@@ -338,7 +338,9 @@ function HelpPage({ session }) {
           Rating something logs a watch of it. Once every episode of a season is logged, the
           season shows as watched, and once every season is, so does the show. Specials don’t
           count. A single episode or season leaves the show on your watchlists; a watched movie or
-          show comes off them.
+          show comes off them. If you were up to date on a show and more episodes come out, its
+          button reads <strong>Watched</strong> with the number of new ones. The <strong>New
+          episodes</strong> page in the menu lists every such show.
         </p>
 
         <h2>Watchlists</h2>

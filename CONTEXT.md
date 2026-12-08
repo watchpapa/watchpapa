@@ -837,10 +837,15 @@ where they mention a colour or effect, `design.md` wins.
   next episode is the first one out after the furthest seen (an earlier gap is not offered); "left" counts from
   there; new for a week after it airs. `watchProgress.js` gained `highestSeen`.
 - `features/home/hooks/useContinueWatching.js` reads the diary and `stopped_show`, then a show page and a season
-  list for each of the 12 most recent shows (the API's existing endpoints). `components/home/ContinueWatching.jsx`
-  draws it; it is the home row `continueWatching`, first by default and also for orders saved before it existed.
+  list per show (the API's existing endpoints), ten shows at a time until ten have something left, at most 20.
+  `components/home/ContinueWatching.jsx` draws it as a sideways strip (`components/ui/ScrollStrip.jsx`, shared
+  with the poster rows); it is the home row `continueWatching`, first by default and also for orders saved before it existed.
 - **Stopped watching** writes `stopped_show` (migration 054). The notification job leaves that show out for that
   person, and logging a watch of it removes the row.
+- **New episodes** (v3.3): `newEpisodes` in `watchProgress.js` counts the unseen episodes of a viewer who was
+  once up to date. The Watched button of a show or season then reads "Watched, N new episodes", and `/new-episodes`
+  (`NewEpisodesPage.jsx`, in the Library menu) lists every such show: the same hook and card as Continue watching,
+  looking at up to 150 shows.
 
 ### Title notifications (2026-12-08, live)
 
