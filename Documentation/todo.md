@@ -6,11 +6,9 @@ Work that is known and not done yet. Remove an item once it is finished.
 
 These need a signed-in browser. The public endpoints were already checked.
 
-- [ ] Sign in.
 - [ ] Open the admin pages, and bulk disable a test reward code.
 - [ ] Claim a reward code.
 - [ ] Run a small import. It should move forward within a minute or two.
-- [ ] Open a movie page and a show page.
 
 ## Redesign (branch `redesign/hallmark`)
 
@@ -35,9 +33,7 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] After 2026-12-09 02:30 UTC, check that the first account purge ran (`cron.job_run_details`), then mark it fixed in security.md.
 - [ ] Remove the photos nobody uses from the `avatars` bucket (Supabase dashboard, Storage).
 - [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
-- [ ] After the push: publish the v3.0 post from [releases.md](releases.md) on /updates. It announces the privacy policy change.
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
-- [ ] With a country set, "Coming soon" movies include old films that return to cinemas and shows their first release date (for example 1977). Show the coming date or leave them out. Found 2026-12-08, also on the live site.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
 - [ ] The title share card is downloaded at three times its size, which may be too large a canvas for iPhones. Check on a device.
 
