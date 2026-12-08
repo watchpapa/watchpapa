@@ -42,6 +42,7 @@ const KNOWN_ROUTES = [
   /^\/calendar$/,
   /^\/(about|help|terms|contact|privacy|certifications|updates|subscription)$/,
   /^\/settings$/,
+  /^\/settings\/delete-account$/,
   /^\/watchlists$/,
   /^\/follows$/,
   /^\/users$/,

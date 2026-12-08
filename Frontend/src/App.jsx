@@ -43,6 +43,7 @@ const AdultPage = lazy(() => import("./pages/app/AdultPage.jsx"));
 const ReleasesCalendarPage = lazy(() => import("./pages/app/ReleasesCalendarPage.jsx"));
 const SubscriptionPage = lazy(() => import("./pages/app/SubscriptionPage.jsx"));
 const SettingsPage = lazy(() => import("./pages/app/SettingsPage.jsx"));
+const DeleteAccountPage = lazy(() => import("./pages/app/DeleteAccountPage.jsx"));
 const UpdatesPage = lazy(() => import("./pages/app/UpdatesPage.jsx"));
 const AdminPage = lazy(() => import("./pages/admin/AdminPage.jsx"));
 const RewardCodesPage = lazy(() => import("./pages/admin/RewardCodesPage.jsx"));
@@ -551,6 +552,10 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
             <SettingsPage session={session} />
           </ProtectedRoute>
         }
+      />
+      <Route
+        path="/settings/delete-account"
+        element={<DeleteAccountPage session={session} />}
       />
       <Route
         path="/watchlists"
