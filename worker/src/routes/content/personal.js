@@ -6,22 +6,19 @@ import { loadReleases } from "../../content/releases.js";
 import { parseRecommendationRequest } from "../../content/recommendationRequest.js";
 import { recommend } from "../../content/recommendations.js";
 import { withJsonBody } from "../../requestBody.js";
-import { publicCache } from "../../cacheHeaders.js";
 import { BAD_REQUEST, OK } from "../../httpStatus.js";
 
 // The routes whose input is the user's own lists, so they are POSTs.
 
+import { cached } from "./cached.js";
+
 export const personal = new Hono();
 
-const BROWSER_SECONDS = 60;
 const SECONDS_PER_HOUR = 3600;
 const BATCH_CACHE_SECONDS = SECONDS_PER_HOUR;
 const RELEASES_CACHE_HOURS = 6;
 const RELEASES_CACHE_SECONDS = RELEASES_CACHE_HOURS * SECONDS_PER_HOUR;
 const MONTHS_IN_YEAR = 12;
-
-const cached = (c, body, ttl) =>
-  c.json(body, OK, publicCache(ttl, BROWSER_SECONDS));
 
 // { items: [{ type, id, showId?, seasonNumber?, episodeNumber? }] }
 personal.post(

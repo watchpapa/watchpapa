@@ -4,16 +4,13 @@ import { TTL } from "../../tmdb/lists.js";
 import { readLocale } from "../../tmdb/locale.js";
 import { isValidRegion } from "../../tmdb/discover.js";
 import { mergeProviders, sortedCountries } from "../../content/reference.js";
-import { publicCache } from "../../cacheHeaders.js";
-import { BAD_REQUEST, OK } from "../../httpStatus.js";
+import { BAD_REQUEST } from "../../httpStatus.js";
 
 // Genres, countries, streaming services, certifications: they rarely change.
 
-export const reference = new Hono();
+import { cached } from "./cached.js";
 
-const BROWSER_SECONDS = 60;
-const cached = (c, body, ttl) =>
-  c.json(body, OK, publicCache(ttl, BROWSER_SECONDS));
+export const reference = new Hono();
 
 // The same list for movies and for TV; a half that fails is left empty.
 const both = (c, paths, opts) =>

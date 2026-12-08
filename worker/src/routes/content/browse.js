@@ -18,14 +18,10 @@ import {
   parseNsfwKeywordIds,
 } from "../../tmdb/nsfw.js";
 import { toCard } from "../../tmdb/cards.js";
-import { publicCache } from "../../cacheHeaders.js";
-import { BAD_REQUEST, NOT_FOUND, OK } from "../../httpStatus.js";
+import { BAD_REQUEST, NOT_FOUND } from "../../httpStatus.js";
+import { cached } from "./cached.js";
 
 export const browse = new Hono();
-
-const BROWSER_SECONDS = 60;
-const cached = (c, body, ttl) =>
-  c.json(body, OK, publicCache(ttl, BROWSER_SECONDS));
 
 // A list served by TMDB's own list endpoint.
 async function plainList(env, spec, { page, locale }) {

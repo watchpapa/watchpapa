@@ -13,15 +13,12 @@ import {
 import { loadTitle } from "../../content/titleDetail.js";
 import { loadCollection } from "../../content/collection.js";
 import { positiveInt } from "../../env.js";
-import { publicCache } from "../../cacheHeaders.js";
 import { withSearchQuery } from "../../searchQuery.js";
-import { BAD_REQUEST, OK } from "../../httpStatus.js";
+import { BAD_REQUEST } from "../../httpStatus.js";
+import { cached } from "./cached.js";
 
 export const details = new Hono();
 
-const BROWSER_SECONDS = 60;
-const cached = (c, body, ttl) =>
-  c.json(body, OK, publicCache(ttl, BROWSER_SECONDS));
 const badId = (c) => c.json({ error: "Bad id" }, BAD_REQUEST);
 
 const idOf = (c, name) => positiveInt(c.req.param(name), null);
