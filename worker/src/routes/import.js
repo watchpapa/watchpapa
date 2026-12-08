@@ -7,9 +7,9 @@ import { kickstartJob } from "../cron.js";
 import { withJsonBody } from "../requestBody.js";
 import { BAD_REQUEST, FORBIDDEN, NOT_FOUND } from "../httpStatus.js";
 import { isPositiveInteger, parseJobRequest } from "../import/validateJob.js";
+import { exportRows } from "../export/repo.js";
 import {
   cancelJob,
-  exportRows,
   findJob,
   insertJob,
   ownsWatchlist,
@@ -100,8 +100,10 @@ importRoutes.delete("/jobs/:id", (c) =>
   ),
 );
 
-// Returns JSON rows keyed by tmdb_id; the frontend hydrates Name/Year via
-// /api/content/batch and composes the watchpapa CSV client-side.
+// Returns { rows } keyed by tmdb_id; the frontend adds names via /api/content/batch
+// and writes the watchpapa CSV.
 importRoutes.get("/export", (c) =>
-  withSql(c, async (sql) => c.json(await exportRows(sql, c.get("user").id))),
+  withSql(c, async (sql) =>
+    c.json({ rows: await exportRows(sql, c.get("user")) }),
+  ),
 );

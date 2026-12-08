@@ -12,55 +12,11 @@ import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons/index.
 import { cn } from "../../lib/cn.js";
 import { supabase } from "../../lib/supabase.js";
 import { apiFetch } from "../../lib/api.js";
+import { parseCsv } from "../../lib/csv.js";
+import { parseWatchpapaCsv } from "../../lib/watchpapaImport.js";
 import { readStoredImportJob, writeStoredImportJob, clearStoredImportJob, ACTIVE_STATUSES } from "../../lib/importJob.js";
 
 const filmKey = (i) => i.uri?.trim().toLowerCase() || `${i.name.toLowerCase()}|||${i.year}`;
-
-// ── CSV parser ────────────────────────────────────────────────────────────────
-
-function parseCsvLine(line) {
-  const fields = [];
-  let i = 0;
-  while (i < line.length) {
-    if (line[i] === '"') {
-      let field = "";
-      i++;
-      while (i < line.length) {
-        if (line[i] === '"' && line[i + 1] === '"') {
-          field += '"';
-          i += 2;
-        } else if (line[i] === '"') {
-          i++;
-          break;
-        } else {
-          field += line[i++];
-        }
-      }
-      fields.push(field);
-      if (line[i] === ",") i++;
-    } else {
-      const end = line.indexOf(",", i);
-      if (end === -1) {
-        fields.push(line.slice(i));
-        break;
-      }
-      fields.push(line.slice(i, end));
-      i = end + 1;
-    }
-  }
-  return fields;
-}
-
-function parseCsv(text) {
-  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
-  const nonEmpty = lines.filter((l) => l.trim());
-  if (nonEmpty.length < 2) return [];
-  const headers = parseCsvLine(nonEmpty[0]).map((h) => h.trim());
-  return nonEmpty.slice(1).map((line) => {
-    const values = parseCsvLine(line);
-    return Object.fromEntries(headers.map((h, i) => [h, (values[i] ?? "").trim()]));
-  });
-}
 
 // ── Format detection ──────────────────────────────────────────────────────────
 
@@ -96,32 +52,6 @@ function parseLetterboxdList(rows) {
       year: r.Year.slice(0, 4),
       uri: r["Letterboxd URI"]?.trim() || null,
     }));
-}
-
-function parseWatchpapaCsv(rows) {
-  const ratings = [];
-  const watchlistItems = [];
-  for (const r of rows) {
-    if (!r.Name || !r.Year) continue;
-    const hasRating = r.Rating !== "" && r.Rating !== undefined;
-    const hasWatchlist = r.WatchlistName !== "" && r.WatchlistName !== undefined;
-    const isWatched = r.Watched === "true";
-    if (hasRating) {
-      const val = parseInt(r.Rating, 10);
-      if (!isNaN(val) && val >= 1 && val <= 10) {
-        ratings.push({ name: r.Name, year: r.Year.slice(0, 4), rating: val });
-      }
-    }
-    if (hasWatchlist) {
-      watchlistItems.push({
-        name: r.Name,
-        year: r.Year.slice(0, 4),
-        watchlistName: r.WatchlistName,
-        watched: isWatched,
-      });
-    }
-  }
-  return { ratings, watchlistItems };
 }
 
 // ── Step UI helpers ───────────────────────────────────────────────────────────
@@ -400,7 +330,7 @@ export default function ImportPage({ session }) {
             ) : (
               <>
                 <p className="text-sm text-text-muted">
-                  Upload a <strong className="text-text">watchpapa-export-*.csv</strong> file you downloaded from Settings.
+                  Upload a <strong className="text-text">watchpapa-export-*.csv</strong> file you downloaded from Settings. Movie ratings and movie watchlists are imported; the rest of the file is not.
                 </p>
                 <DropZone label="Select your watchpapa CSV file" fileInputRef={fileInputRef} onFiles={handleFiles} onDrop={handleDrop} />
               </>
@@ -563,7 +493,7 @@ export default function ImportPage({ session }) {
 
 const SOURCES = [
   { value: "letterboxd", label: "Letterboxd", hint: "Import ratings, watchlist and watched history from your Letterboxd data export." },
-  { value: "watchpapa", label: "watchpapa CSV", hint: "Re-import a previously exported watchpapa CSV file." },
+  { value: "watchpapa", label: "watchpapa CSV", hint: "Bring back the movie ratings and watchlists from an earlier export." },
 ];
 
 const LETTERBOXD_STEPS = [

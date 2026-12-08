@@ -225,18 +225,29 @@ describe("DELETE /jobs/:id", () => {
 });
 
 describe("GET /export", () => {
-  it("returns the user's movie ratings and watchlist items", async () => {
-    database.on("FROM public.user_rating", [{ tmdb_id: 1, value: 8 }]);
-    database.on("FROM public.watchlist_item", [{ tmdb_id: 2 }]);
+  it("answers one list of rows, the account's address among them", async () => {
+    database.on("from public.user_rating where", [
+      { record: "rating", rating: 8 },
+    ]);
 
     const res = await send(importRoutes, "/export");
 
-    expect(await res.json()).toEqual({
-      ratings: [{ tmdb_id: 1, value: 8 }],
-      watchlistItems: [{ tmdb_id: 2 }],
+    const { rows } = await res.json();
+    expect(rows).toContainEqual({ record: "rating", rating: 8 });
+    expect(rows).toContainEqual({
+      record: "account",
+      title: "email",
+      detail: "a@b.test",
     });
+  });
+
+  // The Worker's database role bypasses row level security.
+  it("reads only the signed-in user's rows", async () => {
+    await send(importRoutes, "/export");
+
+    expect(statements().length).toBeGreaterThan(0);
     for (const query of statements()) {
-      expect(query.values).toEqual(["user-1"]);
+      expect(new Set(query.values)).toEqual(new Set(["user-1"]));
     }
   });
 });

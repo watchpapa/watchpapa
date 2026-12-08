@@ -97,20 +97,3 @@ export async function cancelJob(sql, jobId, profileId) {
   `;
   return rows.length > 0;
 }
-
-export async function exportRows(sql, profileId) {
-  const ratings = await sql`
-    SELECT tmdb_id, value, created_at
-    FROM public.user_rating
-    WHERE profile_id = ${profileId} AND media_type = 'movie'
-    ORDER BY created_at DESC
-  `;
-  const watchlistItems = await sql`
-    SELECT wi.tmdb_id, wi.watched, wi.added_at, w.name AS watchlist_name
-    FROM public.watchlist_item wi
-    JOIN public.watchlist w ON w.id = wi.watchlist_id
-    WHERE w.profile_id = ${profileId} AND wi.media_type = 'movie'
-    ORDER BY wi.added_at DESC
-  `;
-  return { ratings, watchlistItems };
-}
