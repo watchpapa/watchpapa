@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { requireAuth, requireAdmin } from "../../auth.js";
-import { rateLimit } from "../../ratelimit.js";
+import { globalRateLimit } from "../../ratelimit.js";
 import { users } from "./users.js";
 import { stats } from "./stats.js";
 import { rewardCodes } from "./rewardCodes.js";
@@ -13,10 +13,7 @@ import { announcementsAdmin } from "./announcements.js";
 
 export const admin = new Hono();
 
-admin.use(
-  "*",
-  rateLimit("RL_GLOBAL", (c) => c.req.header("cf-connecting-ip") ?? "0.0.0.0"),
-);
+admin.use("*", globalRateLimit);
 admin.use("*", requireAuth, requireAdmin);
 
 admin.route("/users", users);

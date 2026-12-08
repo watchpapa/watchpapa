@@ -8,6 +8,12 @@ import { insertUser } from "./helpers/fixtures.js";
 import { findRecipients } from "../../src/admin/tierRewardRepo.js";
 import { setSubscription } from "../../src/admin/userRepo.js";
 import { applyBulkAction } from "../../src/admin/rewardCodes.js";
+import {
+  countAuthEvents,
+  countEvents,
+  listAuthEvents,
+  listEvents,
+} from "../../src/admin/auditLogRepo.js";
 
 // The admin statements that are put together from parts, against the real
 // subscription tables and functions (migrations 004 and 005):
@@ -23,6 +29,7 @@ let database;
 
 before(async () => {
   database = await startTestDatabase({
+    schemas: ["importSchema.sql"],
     migrations: [
       "004_subscription_tables.sql",
       "005_subscription_functions.sql",
@@ -104,6 +111,58 @@ describe("bulk actions on reward codes", () => {
         [],
       );
       assert.deepEqual(await codesIn(sql), [["KEPT", true]]);
+    });
+  });
+});
+
+describe("audit log filters", () => {
+  const paging = { limit: 10, offset: 0 };
+
+  test("each filter narrows the events, alone and together", async () => {
+    await inRolledBackTransaction(database.sql, async (sql) => {
+      await sql`
+        insert into public.audit_events (action, source, user_id, email, method, path)
+        values ('rewards', 'worker', ${ADA}, 'ada@x.test', 'POST', '/api/rewards/claim'),
+               ('rewards', 'worker', ${BEN}, 'ben@x.test', 'POST', '/api/rewards/claim')`;
+      const all = {
+        action: "rewards",
+        email: "ada",
+        userId: ADA,
+        path: "claim",
+        source: "worker",
+        from: "2000-01-01",
+        to: "2999-01-01",
+      };
+
+      const [[{ total }], events] = [
+        await countEvents(sql, {}),
+        await listEvents(sql, all, paging),
+      ];
+
+      assert.equal(total, 2);
+      assert.deepEqual(
+        events.map((event) => event.email),
+        ["ada@x.test"],
+      );
+    });
+  });
+
+  test("Supabase's log can be filtered the same way", async () => {
+    await inRolledBackTransaction(database.sql, async (sql) => {
+      await sql`
+        create table auth.audit_log_entries (
+          id serial, created_at timestamptz default now(),
+          ip_address text, payload json)`;
+      await sql`
+        insert into auth.audit_log_entries (payload)
+        values ('{"action":"login","actor_username":"ada@x.test"}'),
+               ('{"action":"logout","actor_username":"ada@x.test"}')`;
+      const filters = { action: "login", email: "ada", from: "2000-01-01" };
+
+      const events = await listAuthEvents(sql, filters, paging);
+      const [{ total }] = await countAuthEvents(sql, filters);
+
+      assert.deepEqual([events.length, total], [1, 1]);
     });
   });
 });
