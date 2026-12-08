@@ -7,8 +7,10 @@ import { seasonsToDate, showProgress, watchRow } from "../../../lib/watchProgres
 import { episodeAfter, episodesAhead, isNewEpisode, nextPlaces, startedShows } from "../../../lib/continueWatching.js";
 import { announceWatch, leaveWatchlistsIfShowCompleted } from "../../watchlist/lib/watchLog.js";
 
-// Each show looked at costs a show page and a season list, so only the most recent ones.
-const SHOWS_TO_CHECK = 12;
+const CARDS_SHOWN = 10;
+// Each show looked at costs a show page and a season list, and a recent one can have
+// nothing left to watch: they are looked at ten at a time, at most this many.
+const SHOWS_TO_CHECK = 20;
 const COLUMNS = "media_type, tmdb_id, tmdb_show_id, season_number, episode_number, created_at";
 const OF_SHOWS = ["show", "season", "episode"];
 
@@ -59,9 +61,13 @@ async function cardFor({ showId, watches, ratings }, today) {
 
 async function loadCards(profileId, today) {
   const shows = await readShows(profileId);
-  // One show that cannot be read must not empty the row.
-  const cards = await Promise.all(shows.map((show) => cardFor(show, today).catch(() => null)));
-  return cards.filter(Boolean);
+  const cards = [];
+  for (let start = 0; start < shows.length && cards.length < CARDS_SHOWN; start += CARDS_SHOWN) {
+    // One show that cannot be read must not empty the row.
+    const batch = await Promise.all(shows.slice(start, start + CARDS_SHOWN).map((show) => cardFor(show, today).catch(() => null)));
+    cards.push(...batch.filter(Boolean));
+  }
+  return cards.slice(0, CARDS_SHOWN);
 }
 
 // The next episode of each show you are part way through, and the two things you can
