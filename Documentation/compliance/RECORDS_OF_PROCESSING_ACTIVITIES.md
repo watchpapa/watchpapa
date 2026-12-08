@@ -250,9 +250,9 @@ watchpapa ensures the following GDPR rights are implemented:
 
 | Right | GDPR Article | How Implemented | Timeline |
 |---|---|---|---|
-| **Right to Access** | Art. 15 | Export data via Settings or GDPR rights request → CSV file | 30 days |
+| **Right to Access** | Art. 15 | Settings export (everything the user added or set) → CSV file; logs and other records by rights request | 30 days |
 | **Right to Rectification** | Art. 16 | Edit profile info in Settings; contact support for historical data | 30 days |
-| **Right to Erasure** | Art. 17 | Delete Account in Settings: closed at once, erased by a daily job 29 days later |30 days |
+| **Right to Erasure** | Art. 17 | Delete my account in Settings, after a fresh sign-in: closed at once, erased by a daily job 29 days later |30 days |
 | **Right to Restrict Processing** | Art. 18 | Contact support; will disable non-essential processing (if any) | 30 days |
 | **Right to Data Portability** | Art. 20 | Export to CSV via Settings or data rights request | 30 days |
 | **Right to Object** | Art. 21 | Opt-out via Settings (marketing); contact support for other processing | 30 days |

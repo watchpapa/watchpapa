@@ -302,7 +302,7 @@ Congratulations. Your profile now shows your avatar, banner, bio and favorite ti
 
 ## Deleting your account
 
-Deleting your account removes your profile, ratings, watchlists and follows. This guide shows you how to download a copy of your data first and then delete the account. It does not cover signing out.
+Deleting your account removes your profile, ratings, watch diary, watchlists, follows and everything else you added. This guide shows you how to download a copy of your data first and then delete the account. It does not cover signing out.
 
 > [!IMPORTANT]
 > <sub>Deleting an account cannot be undone.</sub>
@@ -310,29 +310,31 @@ Deleting your account removes your profile, ratings, watchlists and follows. Thi
 ### Before you begin
 
 - Sign in to watchpapa.tv.
-- Decide whether you want a copy of your data. The copy is optional.
+- Have your password ready, or access to the Google or GitHub account you sign in with. If you forgot the password, sign out and reset it first.
 
 ### Steps
 
 1. Select your avatar and then **Settings**.
-2. Optional: download a copy of your data as a comma-separated values (CSV) file. In the **Your data** section, select **Download CSV** next to **Export**. The file holds your movie ratings and watchlist items.
+2. In the list of sections, select **Account**. It appears in red.
+3. Select **Delete my account**. A page opens that shows how many ratings, diary entries, watchlists and follows will go.
+4. Optional: under **Take a copy first**, select **Download CSV**. The comma-separated values (CSV) file holds everything you added: account details, ratings and their history, watch diary, watchlists, follows, favourites, plan and rewards, and the people you observe or blocked.
 
 > [!NOTE]
-> <sub>The export covers movies only. Ratings and watchlist entries for shows are not in the file.</sub>
+> <sub>The Import page can bring back only the movie ratings and movie watchlists from this file.</sub>
 
-3. In the list of sections, select **Account**. It appears in red.
-4. Select **Delete my account**.
-5. In the **Delete your account?** window, select **Yes, delete everything**.
+5. Under **Confirm it is you**, do one of these:
+   - If you sign in with a password, enter it.
+   - If you sign in with Google or GitHub, select **Sign in again with …** and choose the same account. You come back to this page. You have 10 minutes to finish.
+6. Select **I understand that this cannot be undone**.
+7. Select **Delete my account for good**.
 
 > [!NOTE]
-> <sub>To keep your account, select **Cancel** or close the window.</sub>
+> <sub>To keep your account, select **Keep my account** or leave the page.</sub>
 
 > [!NOTE]
-> <sub>If the deletion fails, the window shows an error message. Try again later, or write to us through the [contact page](https://watchpapa.tv/contact).</sub>
+> <sub>If the deletion fails, the page shows an error message. Try again later, or write to us through the [contact page](https://watchpapa.tv/contact).</sub>
 
-6. In the **Account deleted** message, select **OK**. The sign-in page opens.
-
-The message says "Your remaining data will be permanently removed within 30 days. Encrypted backups expire up to 30 days after that." The account is closed at once, and a daily job erases it 29 days later. Photos you uploaded are deleted right away.
+The page then says **Your account is deleted**, and you are signed out. The account is closed at once, and a daily job erases it 29 days later. Photos you uploaded are deleted right away.
 
 > [!TIP]
 > <sub>If you want fewer emails, not a deleted account, turn off **Product updates & announcements** in the **Preferences** section of Settings.</sub>

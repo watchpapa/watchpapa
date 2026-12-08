@@ -27,13 +27,15 @@
 | Worker (fallback) | `.github/workflows/deploy-worker.yml` (`npm ci && npm test && wrangler deploy`) | manual `workflow_dispatch` only |
 | Database schema | Apply the next-numbered file from `Backend/src/db/migrations/` with the Supabase MCP `apply_migration` (or the SQL editor). Migrations are one-way — never edit an applied file. The daily job of 050 permanently erases accounts closed more than 29 days ago | manual |
 
-Apply a migration **before** pushing code that needs it (052: the new bell calls `get_notifications` with a filter the old function does not take; 054: the notification job and Continue watching read `stopped_show`). The Worker imports `Frontend/src/lib/watchProgress.js`: if build watch paths are ever set for Workers Builds, include it.
+Apply a migration **before** pushing code that needs it (052: the new bell calls `get_notifications` with a filter the old function does not take; 054: the notification job and Continue watching read `stopped_show`; 055: the delete-account page calls `signed_in_recently`). The Worker imports `Frontend/src/lib/watchProgress.js`: if build watch paths are ever set for Workers Builds, include it.
 
 Do **not** add a `wrangler.toml` to `Frontend/`. With `pages_build_output_dir` set, Pages treats it as the authoritative project config and stops injecting the dashboard's Production environment variables into the build (this broke production on 2026-10-13). `Frontend/functions/_middleware.js` is picked up automatically without one.
 
 ## Configuration
 
 **Pages → Settings → Environment variables (Production):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL=https://api.watchpapa.tv`. The frontend calls the Worker cross-origin; it must be set.
+
+**Supabase → Authentication → URL configuration:** the redirect URLs must cover `https://watchpapa.tv/settings/delete-account` (for example `https://watchpapa.tv/**`), or a person signing in again to delete their account lands on the home page.
 
 **Worker:** non-secret `vars` live in `worker/wrangler.jsonc` (`ALLOWED_ORIGINS`, `SUPABASE_URL`, the `BATCH_*` / `IMPORT_*` / `RECOMMENDATIONS_*` / `SHOW_STATUS_BACKFILL_MAX` caps, `RELEASES_MAX_SHOWS`, `SITEMAP_PAGES`). Secret: `TMDB_API_KEY_SECRET` (`cd worker && npx wrangler secret put TMDB_API_KEY_SECRET`). Alert monitors: vars `CF_ZONE_ID`, `TRAFFIC_ALERT_THRESHOLD`, `QUOTA_ALERT_LEVELS`, `ERROR_ALERT_THRESHOLD` (in `wrangler.jsonc`); secrets `ALERT_WEBHOOK_URL` (Discord/Slack webhook) and `CF_ANALYTICS_TOKEN` (API token, **Zone → Analytics → Read** on watchpapa.tv) — both via `npx wrangler secret put`; the monitors do nothing until both exist. Rate limits are the `RL_GLOBAL` (240/min) and `RL_MUTATION` (30/min) bindings in the same file.
 

@@ -43,6 +43,13 @@
 | `title_offer` | Provider ids that offered a title per country, forgotten after 30 days unseen. No client access |
 | `audit_notification_mute()`, `audit_notification_settings()` | Audit triggers; no `EXECUTE` for users |
 
+## Migration 055 (`delete_account_needs_sign_in`, applied 2026-12-08)
+
+| Object | What it is |
+|---|---|
+| `signed_in_recently() → boolean` | The caller's `auth.sessions` row is less than 10 minutes old. `SECURITY DEFINER`; `authenticated` only |
+| `delete_account()` | Raises `SIGN_IN_AGAIN` (`42501`) unless the above is true; `EXECUTE` revoked from `PUBLIC` and `anon` |
+
 ## Migration 054 (`stopped_show`, applied 2026-12-08)
 
 | Object | What it is |
@@ -142,7 +149,8 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 | `get_observers`, `get_observing`, `get_observe_counts`, `search_profiles`, `respond_observe_request` | Social graph |
 | `get_notifications`, `get_unread_notification_count`, `mark_notifications_read` | Notifications |
 | `acknowledge_tier_rewards(p_ids)` | Dismiss the tier-reward popup |
-| `dismiss_banner`, `record_login_day`, `complete_profile_username`, `delete_account` | Account/onboarding helpers; `delete_account` **soft-deletes** (see CONTEXT.md) |
+| `dismiss_banner`, `record_login_day`, `complete_profile_username`, `delete_account` | Account/onboarding helpers; `delete_account` **soft-deletes** (see CONTEXT.md) and, from migration 055, only within 10 minutes of a sign-in |
+| `signed_in_recently` | Migration 055: whether the caller's session began less than 10 minutes ago; `authenticated` only |
 | `can_view_ratings(p_viewer, p_target)` | Used by the `user_rating` read policy; from 053 it answers only when `p_viewer` is the caller |
 
 **Not callable by clients** (`EXECUTE` revoked): `apply_tier_upgrade`, `_tier_rank`, `check_and_complete_referral`, `check_referral_tasks`, `audit_write`, `audit_skip`, and every trigger function — follow/watchlist limit enforcement (`enforce_follow_limit`, `enforce_watchlist_limit`), username cooldown, referral code and rewards, early-adopter grant, rating history (`log_user_rating_change`), observe/block side effects and notifications, plan guards (`guard_avatar_tier`, `guard_watch_providers_tier`, `guard_profile_sensitive_columns`), tier-reward notification, and the audit triggers (`audit_row_change`, `audit_profile_change`, `audit_user_follow_change`, `audit_notifications_cleared`).
@@ -154,7 +162,7 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 - **Extensions:** `pg_trgm`, `unaccent` (installed in `public`, included in backups), `pg_cron`.
 - **Scheduled jobs (`pg_cron`):** `audit-events-90d-cleanup` (daily 02:00 UTC, deletes `audit_events` older than 90 days) and `purge-deleted-accounts` (daily 02:30 UTC, see migration 050).
 - **Storage:** public `avatars` bucket (5 MB, jpeg/png/webp); insert/update restricted to the owner's `${uid}/` folder and Pro+ via `get_effective_tier`; read and delete restricted to the owner's folder.
-- **Not in the migrations folder:** `profile` and `handle_new_user` were first created in the dashboard; `Backend/src/db/migrations/reference/delete_account.sql` is a reference copy of `delete_account()`.
+- **Not in the migrations folder:** `profile` and `handle_new_user` were first created in the dashboard.
 
 ## Refreshing this document
 

@@ -49,6 +49,8 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] After 2026-12-09 02:30 UTC, check that the first account purge ran (`cron.job_run_details`), then mark it fixed in security.md.
 - [ ] Remove the photos nobody uses from the `avatars` bucket (Supabase dashboard, Storage).
 - [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
+- [ ] Delete account with a real Google account, up to the last button: signing in again must come back to `/settings/delete-account` (Supabase → Authentication → URL configuration).
+- [ ] Check that "Secure password change" is on in the Supabase auth settings (see security.md).
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
 - [ ] A missing file under `/assets/` answers 200 with `index.html` and may be cached for 4 hours. The app now reloads itself, but a real 404 would be better.

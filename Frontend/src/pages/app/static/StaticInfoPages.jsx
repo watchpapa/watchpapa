@@ -533,8 +533,9 @@ function HelpPage({ session }) {
         </p>
         <h3>Can I get my data out?</h3>
         <p>
-          <strong>Settings → Your data → Export my data</strong> downloads a CSV of your ratings and
-          watchlists. The same file can be re-imported on the Import page.
+          <strong>Settings → Your data → Download CSV</strong> gives you one file with everything
+          you added: ratings, diary, watchlists, follows, favourites and your account details. The
+          Import page can bring back the movie ratings and movie watchlists from it.
         </p>
 
         <h2>Plans, referrals &amp; reward codes</h2>
@@ -578,10 +579,10 @@ function HelpPage({ session }) {
         </p>
         <h3>How do I delete my account?</h3>
         <p>
-          <strong>Settings → Account → Delete account</strong>. Your account closes at once and
-          nobody can use it. Within 30 days your profile, ratings, diary, watchlists, follows and
-          everything else are erased for good. It can’t be undone, so export first if you want a
-          copy.
+          <strong>Settings → Account → Delete my account</strong>. The page shows what goes, lets you
+          download a copy, and asks you to confirm by entering your password or signing in again.
+          Your account closes at once and nobody can use it. Within 30 days your profile, ratings,
+          diary, watchlists, follows and everything else are erased for good. It can’t be undone.
         </p>
 
         <h2>Reporting a problem</h2>
@@ -1082,8 +1083,9 @@ function PrivacyPage({ session }) {
         <h2>Your rights under the GDPR</h2>
         <p>
           You have the right to access a copy of your personal data (<strong>Settings → Your data →
-          Export my data</strong>), to correct inaccurate or incomplete data, and to delete your
-          account and all associated data (<strong>Settings → Account → Delete account</strong>). You
+          Download CSV</strong> for everything you added or set; our security logs and other records
+          about your account by email), to correct inaccurate or incomplete data, and to delete your
+          account and all associated data (<strong>Settings → Account → Delete my account</strong>). You
           can also ask us to restrict how your data is used, receive it in a portable format (the CSV
           export), or object to processing based on legitimate interests.
         </p>

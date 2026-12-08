@@ -298,3 +298,12 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Fixed: a title that is not out yet, including one with no date, can no longer be rated or marked watched. If you did, you can still remove it.
 - Questions such as "Stop watching?" now use the site's own dialog, not the browser's.
 
+---
+
+## v3.4
+
+### Your account, your data (December 2026)
+
+- Deleting your account now has its own page: what you will lose, in numbers, what happens when, and a copy to download first.
+- To delete, you confirm it is you with your password or by signing in again, so being left signed in is no longer enough on its own.
+- The CSV export holds everything you added: ratings, diary, watchlists, follows, favourites and your account details, not only movie ratings and watchlists.

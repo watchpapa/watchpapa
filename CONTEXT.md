@@ -216,7 +216,7 @@ watchpapa/
 | `GET` | `/api/import/jobs/:id` | JWT (no mutation limit — polled every few seconds) | `{status, done, total, unresolvedCount, unresolved?, result?, error?}` — own jobs only |
 | `DELETE` | `/api/import/jobs/:id` | JWT + mutation limit | marks a still-running job `cancelled` |
 | `GET` | `/api/insights/streaks/:profileId` | JWT (global rate limit only, not audited: read-only) | `{current, longest, lastWatchedOn, timeZone}`, computed from `watch_log` in the profile's timezone (`profile.timezone`, fallback `Europe/Berlin`). Visible: your own always; someone else's only if their profile is public, not soft-deleted and not blocked in either direction (accepted observers of a **private** profile do not see it — deliberately stricter than `can_view_ratings`). **Every denial, an unknown profile and an invalid id answer the same `404 {error:"Not found"}`**, so nothing tells a private profile from a missing one. Built from `routes/insights.js` (HTTP) → `insights/service.js` (rule) → `insights/repo.js` (SQL); consumed by `useProfileStreak` |
-| `GET` | `/api/import/export` | JWT | **JSON** `{ratings, watchlistItems}` keyed by tmdb_id — frontend composes the CSV |
+| `GET` | `/api/import/export` | JWT | **JSON** `{rows}`: everything the user added or set (`worker/src/export/repo.js`), keyed by tmdb_id — frontend adds names and writes the CSV |
 | `*` | `/api/admin/{users,stats,reward-codes,tier-rewards,referrals,audit-log,announcements}/*` | JWT + requireAdmin (role 4) | |
 
 Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`, `/api/import/sync-status`, `/api/import/resolve`, `/api/import/commit` (replaced by `/api/import/jobs`), `/api/admin/resync*`, `/api/admin/script-logs`, `/api/admin/stats/queue`.
@@ -273,6 +273,7 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/subscription` | Public | `SubscriptionPage` | |
 | `/about`, `/help`, `/terms`, `/contact`, `/privacy`, `/certifications` | Public | `StaticInfoPages` | Footer pages, rewritten 2026-09-05 to match the current feature set (see Recent Fixes). Internal links use `<Link>`; `LAST_UPDATED` const at the top of the file is the Terms/Privacy "last updated" date — bump it whenever either changes.  `/certifications` (`CertificationsInfoPage`) explains movie/show certifications with a per-country lookup table off `/api/content/certifications`; linked from the badge on `MoviePage`/`ShowPage` and the footer |
 | `/settings` | Protected | `SettingsPage` | Requires session |
+| `/settings/delete-account` | No guard (the page redirects to `/login` without a session) | `DeleteAccountPage` | What goes, a data download, then a fresh sign-in. Unguarded so the goodbye shows after sign-out, and so a just-created account (wrong Google account picked) sees the warning instead of the username step |
 | `/users` | Protected | `UserSearchPage` | Find People |
 | `/feed` | Protected | `ActivityFeedPage` | Activity feed of people you observe |
 | `/observe-requests` | Protected | `ObserveRequestsPage` | Pending observe requests |
@@ -362,33 +363,20 @@ Added 2026-10 (custom 404 + general discoverability pass).
 
 ## watchpapa CSV format
 
-Used for both export (from Settings) and import (on `/import` page). Round-trips cleanly.
+Downloaded from Settings and from the delete-account page; read by `/import`.
 
 ```
-Date,Name,Year,MediaType,WatchlistName,Rating,Watched
-2026-01-15,Oppenheimer,2023,movie,,10,
-2026-01-20,Interstellar,2014,movie,My List,9,true
+Record,Date,Name,Year,MediaType,TmdbId,Season,Episode,WatchlistName,Rating,Watched,StartedOn,Detail
+rating,2026-01-15,Oppenheimer,2023,movie,872585,,,,10,,,
+watchlist,2026-01-20,Interstellar,2014,movie,157336,,,My List,,true,,
+account,,username,,,,,,,,,,film_fan
 ```
 
-| Column | Type | Notes |
-|---|---|---|
-| `Date` | `YYYY-MM-DD` | Date added/rated |
-| `Name` | string | Film title |
-| `Year` | 4-digit string | Release year |
-| `MediaType` | `movie` | Only movies currently (Letterboxd is movies-only) |
-| `WatchlistName` | string | Watchlist name, empty if rating-only row |
-| `Rating` | integer 1–10 | watchpapa scale; empty if not rated |
-| `Watched` | `true`/`false` | Watchlist watched status; empty if not in a watchlist |
-
-`POST /api/import/jobs` also accepts Letterboxd CSV format (auto-detected by headers: `Letterboxd URI` column). Letterboxd ratings (0.5–5) are multiplied by 2 to convert to the 1–10 scale.
-
-### Import flow (background job)
-
-`ImportPage.jsx` still parses the CSV and dedupes to a unique film list client-side, but no longer drives the resolve/commit loop itself — it hands everything to `POST /api/import/jobs` once and polls `GET /api/import/jobs/:id` (every ~2s on `/import`, every ~5s via the global `ImportStatusBadge` mounted in `AppLayout.jsx`). The job id is cached in `localStorage` (`Frontend/src/lib/importJob.js`) so progress survives a reload or the tab being closed and reopened — the import itself keeps running server-side regardless.
-
-Driven entirely by the Cron Trigger (`triggers.crons`, every minute — the Free plan's minimum, no Durable Objects/alarms available). Two earlier designs were tried and abandoned here, worth knowing before changing this again: (1) each chunk firing the next one itself via a self-fetch (`ctx.waitUntil(fetch(own url))`) so a whole import would finish in seconds — this **never actually worked in production**: confirmed via `wrangler tail` that the self-chain call landed once but never continued itself past that first hop (likely some Workers-side restriction on a same-zone self-fetch from inside `waitUntil` — not fully diagnosed), so only the periodic cron tick was ever really advancing anything; (2) processing `JOBS_PER_TICK(3) × STEPS_PER_JOB_PER_TICK(4)` chunks per tick in-process — hit Cloudflare's **50-subrequests-per-invocation** ceiling (each 10-film chunk can cost up to ~20 TMDB fetches) and, worse, treated that as a permanent job failure instead of "just stop this tick, resume next one." Current values (`worker/src/cron.js`): `JOBS_PER_TICK = 1`, `STEPS_PER_JOB_PER_TICK = 2` (worst case ~40 subrequests, safely under 50); a step that throws just breaks the tick's loop without touching the job's status — its cursor/resolved/result from every prior successful step is already durably saved, so the next tick resumes it. Only `commitImport`'s own try/catch (e.g. `WATCHLIST_LIMIT_REACHED`) marks a job genuinely `failed`.
-
-Each resolved chunk **commits its own `ratings`/`watchlistItems` immediately** via `worker/src/import/commit.js` (mapping that chunk's newly-resolved `filmKey`s through `ratingsSrc`/`watchlistSrc`) rather than waiting for a separate final commit — so the profile fills in gradually as the import progresses instead of staying empty until 100% resolved. `commitImport` returns the `watchlistId` it used/created; a chunk that creates a new watchlist persists that id onto `job.payload` so later chunks add to the same list instead of creating a duplicate one each time. `job.result` accumulates across chunks and `resolve_cursor >= total` takes status straight `resolving → done` (no separate `committing` phase for new jobs — a `committing`-status row from before this change is still handled by a legacy fallback branch in `advanceJob`). `POST /api/import/jobs` also calls `kickstartJob()` via `waitUntil` right after inserting the row — one step, in-process, no HTTP call — so the UI shows real progress immediately instead of waiting for the first cron tick. A full import still takes low minutes rather than seconds; going faster than that on the Free plan would need Durable Objects (Workers Paid).
+- `Record` says what a line is: `account`, `plan`, `rating`, `rating_history`, `watch`, `watchlist`, `follow`, `favourite`, `stopped_show`, `muted`, `observing`, `observer`, `blocked`, `reward_code`, `tier_reward`, `referral_sent`, `referral_received`. A line fills only the columns that apply to it.
+- `Name`/`Year` are the title's (a season or episode: its show's), added by the browser (`lib/dataExport.js`). For lines about no title, `Name` is the setting, username or code.
+- Text that a spreadsheet would run as a formula gets a leading `'`; the import removes it.
+- **Import takes movie ratings and movie watchlist entries only** (`lib/watchpapaImport.js`). Files from before the `Record` column still work.
+- Not in the file: security logs, notifications and import jobs (answered on request).
 
 ---
 
@@ -453,6 +441,7 @@ Each resolved chunk **commits its own `ratings`/`watchlistItems` immediately** v
 | 052 | `title_notifications` | `notification` gains title columns, `detail` and `deliver_at` (hidden until due); `get_notifications` takes `p_types`; three `setting_notify_*` switches; tables `notification_mute`, `notification_sent`, `title_check`, `title_offer`. Apply before pushing the code. |
 | 053 | `own_account_functions` | `get_limit_status`, `record_login_day` and `can_view_ratings` serve the caller only; `anon`/`authenticated` lose `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` on every table, new ones included |
 | 054 | `stopped_show` | Table `stopped_show` (own rows, RLS), emptied for a show by a trigger when a watch of it is logged; audit actions `show_stopped`/`show_resumed` |
+| 055 | `delete_account_needs_sign_in` | Applied to the live database 2026-12-08. `delete_account()` refuses (`SIGN_IN_AGAIN`) unless the caller's `auth.sessions` row is less than 10 minutes old; `signed_in_recently()` answers the same question so the browser can ask before it removes photos. `PUBLIC` loses `EXECUTE` on `delete_account()`. First copy of that function in a migration (the reference copy is removed). Tests: `worker/test/db/deleteAccount.test.js` |
 
 To add the next migration: create `Backend/src/db/migrations/055_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
 
@@ -764,7 +753,7 @@ where they mention a colour or effect, `design.md` wins.
 
 ### Settings, profile, edit profile (2026-09 redesign, phase 5)
 
-- `pages/app/SettingsPage.jsx` is now a thin composer: `features/settings/hooks/useSettingsData.js` (profile row, blocked list, expiry — tier/EA from `useCurrentUser`) + one component per section in `features/settings/sections/` (`Profile`, `Preferences`, `ContentRegion`, `Streaming`, `HomeRows`, `Privacy`, `Plan`, `Data`, `Account`), each owning its own state and writes exactly as the old 1015-line file did. Shell pieces in `components/settings/`: `SettingsSection` (anchored card, `danger` variant), `SettingsRow` (label + hint left, control right; stacks below `sm`; `stack` for wide controls), the section index is `ui/SectionNav` (sticky side rail at `lg+`, scrolling tabs below, IntersectionObserver highlight). `Switch` replaced the 176px `Toggle` everywhere (`Toggle.jsx` deleted); provider tiles are 3/4/5/6 columns with 40px logos; delete-account confirm + done are `Modal`s.
+- `pages/app/SettingsPage.jsx` is now a thin composer: `features/settings/hooks/useSettingsData.js` (profile row, blocked list, expiry — tier/EA from `useCurrentUser`) + one component per section in `features/settings/sections/` (`Profile`, `Preferences`, `ContentRegion`, `Streaming`, `HomeRows`, `Privacy`, `Plan`, `Data`, `Account`), each owning its own state and writes exactly as the old 1015-line file did. Shell pieces in `components/settings/`: `SettingsSection` (anchored card, `danger` variant), `SettingsRow` (label + hint left, control right; stacks below `sm`; `stack` for wide controls), the section index is `ui/SectionNav` (sticky side rail at `lg+`, scrolling tabs below, IntersectionObserver highlight). `Switch` replaced the 176px `Toggle` everywhere (`Toggle.jsx` deleted); provider tiles are 3/4/5/6 columns with 40px logos; deleting an account has its own page.
 - **Profile banner** (migration 043): `components/profile/ProfileBanner.jsx` renders a 3:1 band of the chosen favourite's **backdrop** (poster fallback — `useProfileData`/`useEditProfile` now put `backdrop_path` on favourite media) at the saved % crop via `lib/profileBanner.js` (`bannerSource`, `cropStyle` — background-size/position maths, no pixel export or upload). `components/profile/BannerPicker.jsx` on `/profile/edit` picks Auto / favourite 1–5 and opens a `react-easy-crop` `Modal` (aspect 3) whose `croppedArea` percentages are saved by `useEditProfile.saveBanner({position, crop})`.
 - `ProfilePage`: banner (see above) with the `xl`/`2xl` avatar overlapping it — the content block is `relative z-10` because the positioned banner would otherwise paint over it — name + tier/private badges, member-since, actions as `Button`s, counts row (Observers / Observing / Ratings). Recent ratings grid 3/4/5/6/8 columns; favourites always 5 across. `Avatar` gained `xl` (96px) and `2xl` (128px). `EditProfilePage` uses `SettingsSection` cards; `AvatarPicker` shows a 128px preview with three option cards (Initials / Poster / Photo·Pro) and a `Modal`-based crop step; tier comes from `useCurrentUser`.
 
@@ -830,6 +819,11 @@ where they mention a colour or effect, `design.md` wins.
 ---
 
 ## Recent Fixes & Features
+
+### Delete-account page and full data export (2026-12-08, migration 055 applied)
+- `/settings/delete-account` replaces the popup: the account's own counts, what happens when, a data download, then proof of who you are. Password accounts type it (a new sign-in); Google/GitHub accounts sign in again and come back (`lib/accountDeletion.js` notices if another account came back). The database enforces the fresh sign-in (055).
+- `PreferencesProvider` is keyed by user id, so signing out remounts every page: the goodbye is remembered in `sessionStorage`.
+- The export now holds everything the user added or set, not only movie ratings and watchlists (see "watchpapa CSV format").
 
 ### Black screen after a deploy (2026-12-08)
 
@@ -942,7 +936,7 @@ where they mention a colour or effect, `design.md` wins.
 Every doc was re-checked against the code and the live DB and the docs were consolidated into the single tracked `Documentation/` folder (`docs/` and `Documentation_temp/` are gone; the root `releases.md` was removed). Fixes in this file: the admin API table (non-existent `script-logs`/`resync*`/`stats` routes removed, real `stats/*`, `referrals/leaderboard` and reward-code sub-routes listed), `GET /api/meta`, the frontend route table (`/adult`, `/users`, `/feed`, `/observe-requests`, `/notifications`, `/u/:username/{observers,observing,ratings}`), migrations 042 and 048 (031 marked applied; next number is 049), worker file layout, wrangler var defaults. In `Documentation/`: `database/schema.md` is new (generated from the live DB, replaces the mirror-era model/index/query-audit docs), `security/security.md` is a full rewrite of the threat model and controls for the Worker architecture, `deployment.md` is the Cloudflare runbook (the droplet one is retired), and `compliance/` holds the corrected GDPR records of processing, breach plan and rights-request SOP. The root README was rewritten (feature tour with screenshots from `Frontend/scripts/readme-shots.mjs`, architecture diagrams, engineering highlights). While capturing it a copy bug surfaced and was fixed: `MoviePage.jsx` rendered "Part of the The Matrix Collection Collection" because TMDB collection names already end in "Collection" (`collectionLabel()` now strips a leading "The" and only appends "Collection" when missing). Pre-migration docs that described deleted code (ingestion, Express/Sequelize, MVP plans, exam notes) were moved out of the repo to the gitignored `***WORKING FILES/retired-docs/`.
 
 Findings from the check that are **not fixed** (code/data, not docs):
-- **Account deletion is a soft delete that keeps user data.** `public.delete_account()` (reference copy `Backend/src/db/migrations/reference/delete_account.sql`) removes follows and OAuth identities, sets `profile.deleted_at`, renames the username, bans the auth user and suffixes the e-mail — it does **not** delete `user_rating`, `user_rating_history`, `watch_log`, `watchlist*`, `profile_favourite`, notifications or `audit_events`, and no cron job purges them (the only `pg_cron` job is the 90-day audit cleanup). Live check 2026-10-13: 9 deleted profiles still own 195 ratings. The in-app Help/Privacy pages say deletion removes "all associated data" — that is not what happens. **Fix written 2026-12-08 (migration 050, applied 2026-12-08):** a daily job erases closed accounts after 29 days.
+- **Account deletion is a soft delete that keeps user data.** `public.delete_account()` (now in migration 055) removes follows and OAuth identities, sets `profile.deleted_at`, renames the username, bans the auth user and suffixes the e-mail — it does **not** delete `user_rating`, `user_rating_history`, `watch_log`, `watchlist*`, `profile_favourite`, notifications or `audit_events`, and no cron job purges them (the only `pg_cron` job is the 90-day audit cleanup). Live check 2026-10-13: 9 deleted profiles still own 195 ratings. The in-app Help/Privacy pages say deletion removes "all associated data" — that is not what happens. **Fix written 2026-12-08 (migration 050, applied 2026-12-08):** a daily job erases closed accounts after 29 days.
 - **JSON-LD injection isn't `<`-escaped.** `Frontend/functions/_middleware.js` appends `<script type="application/ld+json">${JSON.stringify(obj)}</script>` with `html: true`; `JSON.stringify` doesn't escape `<`, and the objects carry community-editable TMDB titles/overviews, so a `</script>` in one would break out of the tag. Escape `<` as `\u003c` before injecting.
 - Not verifiable from the repo: `Frontend/public/_redirects` still contains an `/api/* https://api.watchpapa.tv/api/:splat 200` rule, while CI/CD notes say that proxy doesn't forward (hence `VITE_API_BASE_URL`). Cloudflare dashboard settings (Pages root dir, Workers Builds, R2 bucket location/privacy) were taken from earlier notes, not re-checked.
 

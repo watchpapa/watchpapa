@@ -59,6 +59,8 @@ When a request arrives at support@watchpapa.tv:
 **Timeline:** 30 days  
 **Process:**
 
+Settings → Your data → Download CSV already holds what the user added or set (account details, ratings and their history, diary, watchlists, follows, favourites, plan and rewards, observing and blocks). What it leaves out is added by hand: security logs (audit_events), notifications and import jobs.
+
 1. **Retrieve data:** Query user's data from these tables:
    - `profile` (all columns)
    - `user_rating` (all ratings)
@@ -108,10 +110,10 @@ watchpapa Team
 **Timeline:** 30 days (actual deletion: within 30 days)  
 **Process:**
 
-> **Settings → Account → Delete account** closes the account at once (`delete_account()`: follows and OAuth identities removed, account banned and renamed) and the browser deletes the uploaded photos. From migration 050 a daily job erases the account 29 days later: the `auth.users` row and everything keyed to it, and its entries in `audit_events` and Supabase's sign-in log. A rewarded invite record is kept without the invited person; announcements stay without an author.
+> **Settings → Account → Delete my account** asks for a fresh sign-in (password, or Google/GitHub again; from migration 055 the database checks it) and then closes the account at once (`delete_account()`: follows and OAuth identities removed, account banned and renamed) and the browser deletes the uploaded photos. From migration 050 a daily job erases the account 29 days later: the `auth.users` row and everything keyed to it, and its entries in `audit_events` and Supabase's sign-in log. A rewarded invite record is kept without the invited person; announcements stay without an author.
 
 1. **Verify request:** Confirm from the registered email address (the user can also self-serve in Settings)
-2. **Delete:** If the user has not already, have them use Settings → Account → Delete account. For an account that cannot sign in, an admin runs the same steps manually, including removing the photos from the `avatars` bucket in the dashboard.
+2. **Delete:** If the user has not already, have them use Settings → Account → Delete my account. For an account that cannot sign in, an admin runs the same steps manually, including removing the photos from the `avatars` bucket in the dashboard.
 3. **Wait for the purge:** it runs daily and erases the account 29 days after it was closed.
 4. **Backups:** the user's data remains in the encrypted nightly backups (Cloudflare R2) until they expire after 30 days. Backups are never restored selectively; if one is ever restored, re-apply all erasures received since.
 5. **Confirm:** Email "Your data has been permanently removed" only after the account is gone
@@ -122,7 +124,7 @@ watchpapa Team
 **Process:**
 
 1. **Format:** Export to CSV (same as Right to Access)
-2. **Include:** All data user provided (ratings, watchlists, follows, profile)
+2. **Include:** All data user provided — the Settings export has it
 3. **Exclude:** Derived data, audit logs
 4. **Deliver:** Email with plaintext, machine-readable file
 5. **Record:** Log completion
