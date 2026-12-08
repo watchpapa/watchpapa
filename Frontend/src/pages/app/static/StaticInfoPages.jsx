@@ -167,8 +167,8 @@ function HelpPage({ session }) {
         <h3>What’s in the header?</h3>
         <p>
           <strong>Popular</strong> (the home page), <strong>Movies</strong>, <strong>Shows</strong>,{" "}
-          <strong>People</strong> and a <strong>More</strong> menu for{" "}
-          <strong>Collections</strong>, <strong>My Services</strong> and, if you’ve turned it on,{" "}
+          <strong>People</strong>, <strong>My Services</strong> and a <strong>More</strong> menu for{" "}
+          <strong>Top 100</strong>, <strong>Collections</strong> and, if you’ve turned it on,{" "}
           <strong>Adult</strong>. Search sits in the header, always visible on desktop, behind the
           magnifying-glass icon on phones and tablets. When you’re signed in you also get the
           Releases Radar and notification bell as icons, and your profile circle on the right.
@@ -224,6 +224,17 @@ function HelpPage({ session }) {
           <Link to="/search">results page</Link>, where you can filter by type (movies, shows,
           people, collections), sort movies and shows by relevance, popularity, rating, release date
           or title, and load more.
+        </p>
+        <h3>What is the Top 100?</h3>
+        <p>
+          The 100 best rated <Link to="/top/movies">movies</Link> and{" "}
+          <Link to="/top/shows">shows</Link> of all time by TMDB score, among titles at least a year
+          old with many votes. The list is the same for everyone and is refreshed once a day. Signed
+          in, you see how many you have seen, your rating and watch date on each, and milestones at
+          25, 50, 75 and 100. A title counts as seen once you have rated it or logged it as watched;
+          a show also counts once every season is logged. <strong>Seen it</strong> logs a watch
+          without a date, <strong>Share</strong> makes a picture of your progress, and your own
+          profile shows both counts.
         </p>
         <h3>What are Collections?</h3>
         <p>

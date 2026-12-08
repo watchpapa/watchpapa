@@ -34,6 +34,7 @@ const ShowPage = lazy(() => import("./pages/app/ShowPage.jsx"));
 const SeasonPage = lazy(() => import("./pages/app/SeasonPage.jsx"));
 const EpisodePage = lazy(() => import("./pages/app/EpisodePage.jsx"));
 const PersonPage = lazy(() => import("./pages/app/PersonPage.jsx"));
+const TopPage = lazy(() => import("./pages/app/TopPage.jsx"));
 const CollectionsPage = lazy(() => import("./pages/app/CollectionsPage.jsx"));
 const CollectionPage = lazy(() => import("./pages/app/CollectionPage.jsx"));
 const MyServicesPage = lazy(() => import("./pages/app/MyServicesPage.jsx"));
@@ -412,6 +413,15 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
         element={
           <PublicRoute session={session} needsUsernameSetup={needsUsernameSetup}>
             <EpisodePage session={session} showAdult={showAdult} />
+          </PublicRoute>
+        }
+      />
+      <Route path="/top" element={<Navigate to="/top/movies" replace />} />
+      <Route
+        path="/top/:kind"
+        element={
+          <PublicRoute session={session} needsUsernameSetup={needsUsernameSetup}>
+            <TopPage session={session} />
           </PublicRoute>
         }
       />

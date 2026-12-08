@@ -56,10 +56,10 @@ export function drawCover(ctx, image, x, y, width, height) {
   ctx.drawImage(image, x + (width - drawnWidth) / 2, y + (height - drawnHeight) / 2, drawnWidth, drawnHeight);
 }
 
-export function drawPoster(ctx, image, x, y, width, height) {
+export function drawPoster(ctx, image, x, y, width, height, radius = POSTER_RADIUS) {
   ctx.save();
   ctx.beginPath();
-  ctx.roundRect(x, y, width, height, POSTER_RADIUS);
+  ctx.roundRect(x, y, width, height, radius);
   ctx.clip();
   ctx.fillStyle = COLOR.empty;
   ctx.fillRect(x, y, width, height);

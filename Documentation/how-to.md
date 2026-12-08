@@ -43,6 +43,7 @@ Screenshots show a demo account with real titles from The Movie Database (TMDB).
 
 - [Finding where to stream a title](How-Tos/how-to-finding.md#finding-where-to-stream-a-title)
 - [Getting recommendations](How-Tos/how-to-finding.md#getting-recommendations)
+- [Working through the Top 100](How-Tos/how-to-finding.md#working-through-the-top-100)
 - [Changing your language and region](How-Tos/how-to-finding.md#changing-your-language-and-region)
 - [Customizing the home page](How-Tos/how-to-finding.md#customizing-the-home-page)
 

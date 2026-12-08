@@ -4,7 +4,7 @@ The look of the frontend since the redesign on the `redesign/hallmark` branch. T
 [Frontend/src/styles/globals.css](Frontend/src/styles/globals.css); this file says how to use them.
 
 **State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
-search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages,
+search, Top 100, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages,
 sign-in and sign-up, settings, edit profile, the activity feed, the admin pages, the footer pages,
 notifications, the observe lists and requests, Find people, import, adult and the 404 page: every page is laid
 out in this style.
@@ -54,6 +54,9 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Browse page** (Movies, Shows): title and genre index over a 2px rule, then the home lead for
   that kind, then rows. Do not label every card with a kind the page already says.
 - **Ranked chart** (People): the first four large, the rest numbered ruled rows in columns.
+- **Top 100:** the count set large over a bar marked at each milestone, then numbered ruled rows in two
+  columns, each with your own record of the title under it. Its share card is the hundred places as a
+  wall: the seen ones as posters, the rest as their numbers.
 - **Calendar:** the month is the page title. The grid is ruled, today is marked on its date, and the
   followed titles stand beside it at the same height, scrolling inside. On phones, days are ruled
   rows with the date in the margin.

@@ -16,6 +16,7 @@ import { useObserveCounts } from "../../features/observe/hooks/useObserveCounts.
 import { useProfileStreak } from "../../features/profile/hooks/useProfileStreak.js";
 import { ProfileFavourites } from "../../components/profile/ProfileFavourites.jsx";
 import { ProfileStats } from "../../components/profile/ProfileStats.jsx";
+import ProfileTopProgress from "../../components/profile/ProfileTopProgress.jsx";
 import { ACTIVITY_GRID } from "../../components/profile/ProfileActivityRow.jsx";
 import { ProfileActivity } from "../../components/profile/ProfileActivity.jsx";
 import ProfileShareModal from "../../components/profile/ProfileShareModal.jsx";
@@ -175,6 +176,8 @@ function ProfilePage({ session }) {
         </header>
 
         {favourites.length > 0 && <ProfileFavourites favourites={favourites} isOwn={isOwn} username={profile.username} />}
+
+        {isOwn && <ProfileTopProgress session={session} />}
 
         {!canViewRatings ? (
           <EmptyState icon={LockIcon} title="This account is private" description={`Observe @${profile.username} to see their ratings and stats once your request is accepted.`} />

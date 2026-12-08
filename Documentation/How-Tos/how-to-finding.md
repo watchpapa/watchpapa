@@ -1,6 +1,6 @@
 # How-to guides for finding what to watch
 
-These guides show you how to find where a title streams, get recommendations, set your language and region and customize the home page. Each guide lists what you need, gives numbered steps and ends with links to related tasks.
+These guides show you how to find where a title streams, get recommendations, work through the Top 100, set your language and region and customize the home page. Each guide lists what you need, gives numbered steps and ends with links to related tasks.
 
 Screenshots show a demo account with real titles from The Movie Database (TMDB).
 
@@ -13,6 +13,7 @@ This page is part of the [how-to guides](../how-to.md).
 
 - [Finding where to stream a title](#finding-where-to-stream-a-title)
 - [Getting recommendations](#getting-recommendations)
+- [Working through the Top 100](#working-through-the-top-100)
 - [Changing your language and region](#changing-your-language-and-region)
 - [Customizing the home page](#customizing-the-home-page)
 
@@ -124,6 +125,42 @@ Congratulations. Your home page now suggests titles based on what you rated. The
 
 - [Customize the home page](#customizing-the-home-page)
 - [Find where to stream a suggested title](#finding-where-to-stream-a-title)
+
+<p align="right">(<a href="#how-to-guides-for-finding-what-to-watch">back to top</a>)</p>
+
+---
+
+## Working through the Top 100
+
+The Top 100 pages list the best rated movies and shows of all time by TMDB score. This guide shows you how to see which ones you have watched and how to mark the rest.
+
+### Before you begin
+
+- Sign in to watchpapa.tv. Without an account you can read the lists but not track them.
+
+### Steps
+
+1. Select **More** and then **Top 100**. On a phone, select the **Browse** tab first.
+2. Select **Movies** or **Shows**. The number above the bar is how many of the 100 you have seen.
+3. Select **Seen it** on a title that you have watched. watchpapa.tv logs a watch without a date. Select **Undo** to take it back.
+4. Select **Watchlist** on a title that you want to see.
+5. Select **Not seen** to list only what is left, or **Seen** to list what you have watched with your rating and dates.
+6. Select **Share** to make a picture of your progress, choose **Story** or **Square** and select **Download**.
+
+> [!NOTE]
+> <sub>A title counts as seen once you have rated it or logged it as watched. A show also counts once every one of its seasons is logged, by season or by episode.</sub>
+
+> [!NOTE]
+> <sub>The list is refreshed once a day, so a title can move or drop out. Your ratings and watches are not changed by this.</sub>
+
+### Summary
+
+Congratulations. You can see how far you are through each list, on these pages and on your own profile.
+
+### Next steps
+
+- [Get recommendations](#getting-recommendations)
+- [Log a watch with its date](how-to-tracking.md#logging-a-watch)
 
 <p align="right">(<a href="#how-to-guides-for-finding-what-to-watch">back to top</a>)</p>
 

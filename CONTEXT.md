@@ -262,6 +262,7 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/shows/:id/seasons/:seasonNumber` | Public | `SeasonPage` | |
 | `/shows/:id/seasons/:seasonNumber/episodes/:episodeNumber` | Public | `EpisodePage` | |
 | `/{movies,shows,people}/tmdb/:tmdbId` | Public | `TmdbRedirect` | legacy → `<Navigate>` to `/{kind}/:tmdbId` |
+| `/top/:kind` | Public | `TopPage` | `movies` or `shows` (`/top` goes to movies, anything else is the 404 page): the 100 best rated, from `GET /api/content/top/:type`. Signed in: progress with milestones at 25/50/75/100, a share card, All / Not seen / Seen (`?filter=`), and on each row your rating and watch dates, **Seen it** (an undated watch, with Undo) and **Watchlist**. `useTopDiary` reads the record for all 100 at once; a title is seen when rated or logged, a show also when its seasons and episodes add up (`lib/topList.js`) |
 | `/collections` | Public | `CollectionsPage` | Search-only collection browser (TMDB has no "list all collections" endpoint) — a search box + result grid of `CollectionCard`s linking into `/collections/:id`; an empty box offers well-known franchise names as one-click searches. The query is kept in `?q=` |
 | `/collections/:id` | Public | `CollectionPage` | TMDB collection hub — banner + overview + `FilmList`, numbered rows of `parts` in release order (movies only, TMDB has no show collections); linked from `MoviePage` when `movie.collection` is set |
 | `/my-services` | Public | `MyServicesPage` | Full browse page for "your services" (Pro+ + at least one provider/region picked in Settings, else an upgrade/setup prompt): Popular, Suggested for you, Top rated (all provider-filtered, paginated), plus one "Popular on `<service>`" row per provider the user picked; an index under the title jumps to each row |
@@ -669,7 +670,7 @@ Black and white, editorial. **[design.md](design.md) is the source of truth** (c
 rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines are the Hallmark
 stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
 branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
-person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar,
+person, Movies, Shows, People, Top 100, search, collections, My Services, watchlists, follows, Releases Radar,
 profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, the activity feed,
 admin and footer pages, notifications, observe lists and requests, Find people, import, adult and 404:
 every page is recomposed. The dated sections below describe structure and behaviour;
@@ -781,7 +782,7 @@ where they mention a colour or effect, `design.md` wins.
   Profile writers (avatar/username in `useEditProfile.js`, `SettingsPage.jsx`) call
   `notifyProfileUpdated()` from `features/profile/profileEvents.js` so the header updates live.
 - **Information architecture** lives in `components/layout/navigation.js` and is rendered by every
-  surface: Browse (Popular · Movies · Shows · People · My Services · More ▾ = Collections, Adult
+  surface: Browse (Popular · Movies · Shows · People · My Services · More ▾ = Top 100, Collections, Adult
   when both adult switches are on), Library (Watchlists, Follows, Releases Radar, Import), Social
   (Activity, Find People, Observe Requests [pending badge], Notifications [unread badge]), Account
   (Edit profile, Settings, Plan & rewards), Admin panel (role 4), Sign out.

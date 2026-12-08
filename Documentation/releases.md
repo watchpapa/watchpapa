@@ -258,3 +258,10 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Once every episode of a season is logged, the season shows as watched; once every season is, so does the show.
 - Rating a season or an episode now logs just that, not the whole show.
 - Watched something long ago? Choose **I don't remember when** to log it without a date.
+
+### Top 100 (December 2026)
+
+- New **Top 100** pages for movies and shows, under **More**.
+- See how many you have watched, with your rating and watch date on each, and milestones at 25, 50, 75 and 100.
+- Mark one with **Seen it**, or save it to a watchlist.
+- Share your progress as a picture. Your own profile shows both counts.

@@ -13,6 +13,7 @@ import {
   PlayIcon,
   SettingsIcon,
   SparklesIcon,
+  StarIcon,
   TvIcon,
   UserPlusIcon,
   UsersIcon,
@@ -34,6 +35,7 @@ export const BROWSE_LINKS = [
 ];
 
 export const MORE_LINKS = [
+  { label: "Top 100", to: "/top", icon: StarIcon },
   { label: "Collections", to: "/collections", icon: LayersIcon },
 ];
 
@@ -62,7 +64,7 @@ export const ACCOUNT_LINKS = [
 ];
 
 // Paths the bottom tab bar's "Browse" tab counts as active.
-export const BROWSE_PATH_PREFIXES = ["/movies", "/shows", "/people", "/collections", "/my-services", "/adult"];
+export const BROWSE_PATH_PREFIXES = ["/movies", "/shows", "/people", "/collections", "/top", "/my-services", "/adult"];
 
 export function useNavModel() {
   const { showAdult, showAdultTab } = usePreferences();
