@@ -295,4 +295,6 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - The **Continue watching** page lists every show you are part way through with your progress.
 - Watched a pile in one go? **Watched up to…** logs everything up to that episode on the day you watched it.
 - Fixed a black screen on pages opened from a tab that was left open while the site was updated.
+- Fixed: a title that is not out yet, including one with no date, can no longer be rated or marked watched. If you did, you can still remove it.
+- Questions such as "Stop watching?" now use the site's own dialog, not the browser's.
 

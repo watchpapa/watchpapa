@@ -1113,7 +1113,7 @@ Three long-standing bugs: (1) detail pages opened mid-scroll instead of at the t
 
 - **Half-heart display fix** (`HeartDisplay.jsx`): Replaced `Math.random()` UID generation with `useId()` hook to ensure stable clipPath IDs across React 18 concurrent renders. Removed dead `Heart` component from `RatingSidebar.jsx`.
   
-- **Unreleased content gating** (`RatingSidebar.jsx`, 4 detail pages): Added `isUnreleased` prop. When true (checked via date comparison: `new Date(release_date) > new Date()`), shows "Not yet released" and disables rating interaction. Applied to `MoviePage`, `ShowPage`, `SeasonPage`, `EpisodePage` using their respective date fields (`release_date`, `first_air_date`, `air_date`).
+- **Unreleased content gating** (`lib/released.js`, 4 detail pages, watchlist rows, catch-up): nothing that is not out can be rated or logged. A date that has arrived means out; no date means not out, unless TMDB calls the movie `Released` or the show has aired that far. `RatingSidebar` shows "Not yet released" and `WatchedPanel` "Not out yet"; a rating or watch already there can only be removed. This is checked in the browser only: the database stores no release dates.
 
 - **TMDB rating fallback** (`RatingHistogram.jsx`): When community vote count < 10, if `tmdbVoteAvg` is provided, shows TMDB's average rating (formatted to 1 decimal place) instead of "Not enough ratings yet". Applied to `MoviePage` and `ShowPage` via `tmdb_vote_avg` column. Seasons & episodes omit this prop (no TMDB column available).
 

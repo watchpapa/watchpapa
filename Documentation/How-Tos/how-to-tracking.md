@@ -121,7 +121,7 @@ A rating records what you think of a title. A watch log records when you saw it.
 ### Before you begin
 
 - Sign in to watchpapa.tv. If you have no account, read [Creating an account](how-to-account.md#creating-an-account).
-- Choose a title that is already released. For a title that is not released yet, the page shows **Not yet released** instead of the hearts.
+- Choose a title that is already released. For a title that is not released yet, or has no release date, the page shows **Not yet released** instead of the hearts and **Not out yet** instead of **Log watch**.
 
 ### Rating a title
 

@@ -52,7 +52,8 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Continue watching:** a sideways strip like the poster rows, but of episode stills: under each the
   show and episode, a thin progress bar, and the one button that logs it. Its list pages are one column
   of ruled rows: the still, the same facts with the progress spelt out, then **Watched** and **Watched up to…**.
-  **Stopped watching** always asks before it does anything.
+  **Stopped watching** always asks before it does anything, in the site's own dialog.
+- **Questions:** never a browser popup. Ask with `useConfirm` (`ConfirmDialog`).
 - **Adult posters:** every view that shows a poster follows the blur setting (`MediaCard`,
   `PosterThumb`).
 - **Browse page** (Movies, Shows): title and genre index over a 2px rule, then the home lead for

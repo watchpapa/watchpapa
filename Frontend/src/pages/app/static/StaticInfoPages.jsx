@@ -261,8 +261,8 @@ function HelpPage({ session }) {
         <h3>How do ratings work?</h3>
         <p>
           Movies, shows, seasons and episodes can all be rated on a 1–10 heart scale from the sidebar
-          of their page. Hover to preview, click to set. Titles that haven’t been released yet can’t
-          be rated. Once at least 10 people have rated something, its page shows a community
+          of their page. Hover to preview, click to set. Titles that haven’t been released yet, or have
+          no release date, can’t be rated or logged as watched. Once at least 10 people have rated something, its page shows a community
           histogram; before that you’ll see TMDB’s average instead.
         </p>
         <h3>How do I change or remove a rating?</h3>
