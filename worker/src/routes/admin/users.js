@@ -1,169 +1,105 @@
 import { Hono } from "hono";
 import { withSql } from "../../db.js";
 import { auditLog, setAudit } from "../../audit.js";
-
-// Port of Backend/src/routes/admin/users.js (queries the auth schema — works over
-// Hyperdrive since it's the same DB role the droplet used).
+import { ROLE } from "../../auth.js";
+import { readJsonBody } from "../../requestBody.js";
+import * as repo from "../../admin/userRepo.js";
+import { BAD_REQUEST, NOT_FOUND } from "../../httpStatus.js";
+import {
+  ASSIGNABLE_TIERS,
+  DURATION_ERROR,
+  PAID_TIERS,
+  parseDurationDays,
+} from "../../plans.js";
 
 export const users = new Hono();
 
-const ALLOWED_TIERS = new Set(["premium", "pro", "pro_plus"]);
-const ALL_ADMIN_TIERS = new Set(["free", "premium", "pro", "pro_plus", "god"]);
+const MIN_SEARCH_LENGTH = 2;
+const SETTABLE_ROLES = [0, ROLE.EDITOR, ROLE.ADMIN];
 
-function parseDays(v) {
-  if (v === null || v === undefined || v === "") return null;
-  const d = Number.parseInt(v, 10);
-  return Number.isInteger(d) && d >= 1 ? d : NaN;
-}
+const reject = (c, error) => c.json({ error }, BAD_REQUEST);
+const tierError = (tiers) => `tier must be one of: ${[...tiers].join(", ")}`;
 
 users.get("/search", async (c) => {
-  const query = (c.req.query("email") ?? "").trim();
-  if (query.length < 2)
-    return c.json({ error: "Provide at least 2 characters" }, 400);
-  return withSql(c, async (sql) => {
-    const rows = await sql`
-      SELECT au.id, au.email, au.created_at, p.username, p.role,
-             us.tier, us.source, us.is_early_adopter, us.expires_at
-      FROM auth.users au
-      LEFT JOIN public.profile p ON p.id = au.id
-      LEFT JOIN public.user_subscriptions us ON us.profile_id = au.id
-      WHERE (au.email ILIKE ${"%" + query + "%"} OR p.username ILIKE ${"%" + query + "%"})
-        AND p.deleted_at IS NULL
-      ORDER BY au.created_at DESC
-      LIMIT 20
-    `;
-    return c.json({ users: rows });
-  });
+  const term = (c.req.query("email") ?? "").trim();
+  if (term.length < MIN_SEARCH_LENGTH) {
+    return reject(c, `Provide at least ${MIN_SEARCH_LENGTH} characters`);
+  }
+  return withSql(c, async (sql) =>
+    c.json({ users: await repo.searchUsers(sql, term) }),
+  );
 });
 
-users.get("/staff", async (c) =>
-  withSql(c, async (sql) => {
-    const rows = await sql`
-      SELECT au.id, au.email, au.created_at, p.username, p.role
-      FROM public.profile p
-      JOIN auth.users au ON au.id = p.id
-      WHERE p.role IN (3, 4) AND p.deleted_at IS NULL
-      ORDER BY p.role DESC, au.created_at ASC
-    `;
-    return c.json({ staff: rows });
-  }),
+users.get("/staff", (c) =>
+  withSql(c, async (sql) => c.json({ staff: await repo.listStaff(sql) })),
 );
 
-users.patch("/:id/role", auditLog("admin_role_set", ["role"]), async (c) => {
+// Runs change(sql) on an existing user and answers ok. A change may answer
+// something else by returning a response.
+const changeUser = (c, change) =>
+  withSql(c, async (sql) => {
+    if (!(await repo.userExists(sql, c.req.param("id")))) {
+      return c.json({ error: "User not found" }, NOT_FOUND);
+    }
+    return (await change(sql)) ?? c.json({ ok: true });
+  });
+
+// Every change is audited with the user it was made to.
+const withTarget = (handle) => async (c) => {
   const id = c.req.param("id");
   setAudit(c, { targetUserId: id });
-  let payload;
-  try {
-    payload = await c.req.json();
-  } catch {
-    payload = {};
-  }
-  const role = payload?.role;
-  if (![0, 3, 4].includes(role))
-    return c.json({ error: "role must be 0, 3, or 4" }, 400);
-  if (id === c.get("user").id)
-    return c.json({ error: "Cannot modify your own role" }, 400);
+  const payload = (await readJsonBody(c)) ?? {};
+  return handle(c, { id, ...payload, isSelf: id === c.get("user").id });
+};
 
-  return withSql(c, async (sql) => {
-    const [profile] =
-      await sql`SELECT id FROM public.profile WHERE id = ${id} AND deleted_at IS NULL`;
-    if (!profile) return c.json({ error: "User not found" }, 404);
-    await sql`UPDATE public.profile SET role = ${role}, updated_at = now() WHERE id = ${id}`;
-    return c.json({ ok: true });
-  });
-});
+users.patch(
+  "/:id/role",
+  auditLog("admin_role_set", ["role"]),
+  withTarget((c, { id, role, isSelf }) => {
+    if (!SETTABLE_ROLES.includes(role)) {
+      return reject(c, "role must be 0, 3, or 4");
+    }
+    if (isSelf) {
+      return reject(c, "Cannot modify your own role");
+    }
+    return changeUser(c, (sql) => repo.setRole(sql, { id, role }));
+  }),
+);
 
 users.post(
   "/:id/grant-tier",
   auditLog("admin_tier_granted", ["tier", "durationDays"]),
-  async (c) => {
-    const id = c.req.param("id");
-    setAudit(c, { targetUserId: id });
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+  withTarget((c, { id, tier, durationDays }) => {
+    if (!PAID_TIERS.has(tier)) {
+      return reject(c, tierError(PAID_TIERS));
     }
-    const { tier, durationDays } = payload ?? {};
-    if (!ALLOWED_TIERS.has(tier)) {
-      return c.json(
-        { error: `tier must be one of: ${[...ALLOWED_TIERS].join(", ")}` },
-        400,
-      );
+    const days = parseDurationDays(durationDays);
+    if (Number.isNaN(days)) {
+      return reject(c, DURATION_ERROR);
     }
-    const days = parseDays(durationDays);
-    if (Number.isNaN(days))
-      return c.json(
-        { error: "durationDays must be a positive integer or null" },
-        400,
-      );
-
-    return withSql(c, async (sql) => {
-      const [profile] =
-        await sql`SELECT id FROM public.profile WHERE id = ${id} AND deleted_at IS NULL`;
-      if (!profile) return c.json({ error: "User not found" }, 404);
-      await sql`SELECT public.apply_tier_upgrade(${id}::uuid, ${tier}, ${days}, 'admin')`;
-      return c.json({ ok: true });
-    });
-  },
+    return changeUser(c, (sql) => repo.grantUpgrade(sql, { id, tier, days }));
+  }),
 );
 
 users.patch(
   "/:id/tier",
   auditLog("admin_tier_set", ["tier", "durationDays"]),
-  async (c) => {
-    const id = c.req.param("id");
-    setAudit(c, { targetUserId: id });
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
+  withTarget((c, { id, tier, durationDays, isSelf }) => {
+    if (!ASSIGNABLE_TIERS.has(tier)) {
+      return reject(c, tierError(ASSIGNABLE_TIERS));
     }
-    const { tier, durationDays } = payload ?? {};
-    if (!ALL_ADMIN_TIERS.has(tier)) {
-      return c.json(
-        { error: `tier must be one of: ${[...ALL_ADMIN_TIERS].join(", ")}` },
-        400,
-      );
+    if (isSelf) {
+      return reject(c, "Cannot modify your own tier");
     }
-    if (id === c.get("user").id)
-      return c.json({ error: "Cannot modify your own tier" }, 400);
-
-    return withSql(c, async (sql) => {
-      const [profile] =
-        await sql`SELECT id FROM public.profile WHERE id = ${id} AND deleted_at IS NULL`;
-      if (!profile) return c.json({ error: "User not found" }, 404);
-
+    return changeUser(c, async (sql) => {
       if (tier === "free") {
-        await sql`DELETE FROM public.user_subscriptions WHERE profile_id = ${id}`;
-        return c.json({ ok: true });
+        return repo.removeSubscription(sql, id);
       }
-
-      const days = parseDays(durationDays);
-      if (Number.isNaN(days))
-        return c.json(
-          { error: "durationDays must be a positive integer or null" },
-          400,
-        );
-
-      if (days !== null) {
-        await sql`
-        INSERT INTO public.user_subscriptions (profile_id, tier, source, expires_at, updated_at)
-        VALUES (${id}, ${tier}, 'admin', now() + (${String(days)} || ' days')::interval, now())
-        ON CONFLICT (profile_id) DO UPDATE
-          SET tier = EXCLUDED.tier, source = EXCLUDED.source, expires_at = EXCLUDED.expires_at, updated_at = now()
-      `;
-      } else {
-        await sql`
-        INSERT INTO public.user_subscriptions (profile_id, tier, source, expires_at, updated_at)
-        VALUES (${id}, ${tier}, 'admin', NULL, now())
-        ON CONFLICT (profile_id) DO UPDATE
-          SET tier = EXCLUDED.tier, source = EXCLUDED.source, expires_at = NULL, updated_at = now()
-      `;
+      const days = parseDurationDays(durationDays);
+      if (Number.isNaN(days)) {
+        return reject(c, DURATION_ERROR);
       }
-      return c.json({ ok: true });
+      return repo.setSubscription(sql, { id, tier, days });
     });
-  },
+  }),
 );

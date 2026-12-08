@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateIssueBody } from "../src/routes/admin/tierRewards.js";
+import { validateIssueBody } from "../src/admin/tierRewardRules.js";
 import { ACTION_SET } from "../src/auditActions.js";
 
 describe("validateIssueBody", () => {

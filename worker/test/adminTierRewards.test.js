@@ -6,7 +6,8 @@ import { send, signedIn, SIGNED_IN_USER } from "./helpers/request.js";
 
 const current = vi.hoisted(() => ({ database: null, isAdmin: true }));
 vi.mock("postgres", () => ({ default: () => current.database.sql }));
-vi.mock("../src/auth.js", async () => ({
+vi.mock("../src/auth.js", async (importOriginal) => ({
+  ...(await importOriginal()),
   requireAuth: (await import("./helpers/request.js")).signIn,
   requireAdmin: async (c, next) =>
     current.isAdmin ? next() : c.json({ error: "Forbidden" }, 403),
