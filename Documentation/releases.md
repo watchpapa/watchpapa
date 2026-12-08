@@ -280,3 +280,4 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - They arrive together, each morning at 8:00 your time, grouped by day, with filters for episodes, movies, streaming and people.
 - Mute any title from its notification, or switch a kind off under **Settings → Notifications**.
 - Fixed: marking a show or season as watched while it is still airing no longer counts the episodes that come out later, and an announced season no longer stops a show from counting as watched.
+- Fixed: when only one of your countries has a title, **Where to watch** now says which country it is showing.

@@ -3,6 +3,7 @@
 // compactWatchProviders). Region tabs default to the user's watch-region
 // preferences; a signed-out visitor (or a user with no regions set) falls back
 // to a plain <select> over whatever regions the title actually has data for.
+// With only one chosen region to show there are no tabs, so a sentence names it.
 // When none of the user's chosen regions have data, an "other countries" popup
 // lets them page (arrows) or search through the regions that do.
 import { useEffect, useMemo, useState } from "react";
@@ -11,6 +12,7 @@ import { tmdbImg } from "../../lib/tmdbImage.js";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
 import PillTabs from "../ui/PillTabs.jsx";
 import { JUSTWATCH_ATTRIBUTION_URL, TMDB_ATTRIBUTION_URL } from "../../lib/constants.js";
+import { shownRegion, soleRegionNote } from "../../lib/watchRegions.js";
 
 // Country names come from the browser, so a detail page needs no API call for them.
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
@@ -209,11 +211,10 @@ function WhereToWatch({ data }) {
 
   const chosenRegions = isAuthenticated ? effectiveWatchRegions : anonRegion ? [anonRegion] : [];
   const preferredRegions = chosenRegions.filter((r) => availableRegions.includes(r));
-  const [manualRegion, setManualRegion] = useState(null);
+  const [pickedRegion, setPickedRegion] = useState(null);
   const [showOthers, setShowOthers] = useState(false);
-  const tabs = preferredRegions.length > 0 ? preferredRegions : availableRegions.slice(0, 1);
-  const [activeTab, setActiveTab] = useState(tabs[0] ?? null);
-  const active = manualRegion ?? activeTab ?? tabs[0] ?? availableRegions[0] ?? null;
+  const active = shownRegion(pickedRegion, chosenRegions, availableRegions);
+  const regionNote = soleRegionNote(chosenRegions, availableRegions, regionName);
 
   if (!data || availableRegions.length === 0) return null;
 
@@ -242,14 +243,16 @@ function WhereToWatch({ data }) {
         </div>
       ) : (
         <>
-          {tabs.length > 1 && (
+          {regionNote && <p className="mb-3 text-sm text-text-muted">{regionNote}</p>}
+
+          {preferredRegions.length > 1 && (
             <PillTabs
               size="sm"
               aria-label="Watch region"
               className="mb-3 w-fit max-w-full"
-              tabs={tabs.map((r) => ({ value: r, label: r }))}
+              tabs={preferredRegions.map((r) => ({ value: r, label: r }))}
               value={active}
-              onChange={(r) => { setActiveTab(r); setManualRegion(null); }}
+              onChange={setPickedRegion}
             />
           )}
 
@@ -258,7 +261,7 @@ function WhereToWatch({ data }) {
               <label className="text-xs text-text-dim">Region:</label>
               <select
                 value={active ?? ""}
-                onChange={(e) => { setManualRegion(e.target.value); if (!isAuthenticated) setAnonRegion(e.target.value); }}
+                onChange={(e) => { setPickedRegion(e.target.value); if (!isAuthenticated) setAnonRegion(e.target.value); }}
                 className="h-8 rounded-md border border-field bg-surface-3 px-2 text-xs text-white"
               >
                 {availableRegions.map((r) => (

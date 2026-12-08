@@ -44,6 +44,9 @@ The **Where to watch** panel shows which services stream, rent or sell a title i
 4. Select a country tab, such as **US** or **GB**, to compare services in another country.
 
 > [!NOTE]
+> <sub>If only one of your regions has the title, there are no tabs. The panel names the country it shows, for example "Showing Poland. Not available in Germany."</sub>
+
+> [!NOTE]
 > <sub>If you have not chosen any watch regions, the panel shows a **Region** list instead of tabs. Choose a country in the list. Without an account, the panel remembers your choice during the visit.</sub>
 
 > [!NOTE]

@@ -384,7 +384,8 @@ function HelpPage({ session }) {
         <p>
           Every movie and show page has a <strong>Where to watch</strong> panel with Stream, Free,
           Rent and Buy options per country. Pick up to five <strong>watch regions</strong> in{" "}
-          <strong>Settings → Streaming</strong> (any plan) and the panel opens on those. If a title
+          <strong>Settings → Streaming</strong> (any plan) and the panel opens on those. If only one
+          of them has the title, the panel says which country it is showing. If a title
           isn’t available in your regions, <strong>See where it’s available</strong> lets you browse
           every country that has it. Availability data comes from JustWatch through TMDB and can lag
           behind a service’s catalogue by a little.
