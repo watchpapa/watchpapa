@@ -1,6 +1,8 @@
 import { useState } from "react";
 import AppLayout from "../../layouts/AppLayout.jsx";
 import MediaRow from "../../components/home/MediaRow.jsx";
+import GenreRow from "../../components/home/GenreRow.jsx";
+import JumpIndex from "../../components/ui/JumpIndex.jsx";
 import SearchBar from "../../components/home/SearchBar.jsx";
 import ContentHero from "../../components/home/ContentHero.jsx";
 import ComingSoonList from "../../components/home/ComingSoonList.jsx";
@@ -27,25 +29,6 @@ const COPY = {
 
 const genreAnchor = (genreId) => `genre-${genreId}`;
 
-// The page is long: its genres are listed at the top, like a table of contents.
-function GenreIndex({ genres }) {
-  return (
-    // The height is held while the genre rows load, so nothing below jumps.
-    <nav aria-label="Genres" className="scrollbar-none flex min-h-9 gap-5 overflow-x-auto">
-      {genres.map(({ genreId, genreName }) => (
-        <button
-          key={genreId}
-          type="button"
-          onClick={() => document.getElementById(genreAnchor(genreId))?.scrollIntoView()}
-          className="shrink-0 py-1.5 text-sm font-semibold text-text-muted underline-offset-4 hover:text-white hover:underline"
-        >
-          {genreName}
-        </button>
-      ))}
-    </nav>
-  );
-}
-
 // /movies and /shows were two 95%-identical files; this is the one page,
 // parameterised by `kind`.
 function MediaBrowsePage({ kind, session, showAdult }) {
@@ -66,7 +49,7 @@ function MediaBrowsePage({ kind, session, showAdult }) {
           <div className="xl:hidden">
             <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
-          <GenreIndex genres={byGenre} />
+          <JumpIndex label="Genres" entries={byGenre.map(({ genreId, genreName }) => ({ id: genreAnchor(genreId), name: genreName }))} />
         </PageHeader>
 
         {error && <ErrorNote>Failed to load {copy.title.toLowerCase()}: {error}</ErrorNote>}
@@ -98,12 +81,7 @@ function MediaBrowsePage({ kind, session, showAdult }) {
             {myServicesItems.length > 0 && (
               <MediaRow rowKey="my-services" title="Available on your services" items={myServicesItems} session={session} hasMore={hasMoreMyServices} onLoadMore={loadMoreMyServices} isLoadingMore={loadingMyServices} />
             )}
-            {byGenre.map(({ genreId, genreName, items, hasMore, onLoadMore, isLoadingMore }) => (
-              // Clears the sticky header when jumped to.
-              <div key={genreId} id={genreAnchor(genreId)} className="scroll-mt-20">
-                <MediaRow rowKey={genreAnchor(genreId)} title={genreName} items={items} session={session} hasMore={hasMore} onLoadMore={onLoadMore} isLoadingMore={isLoadingMore} />
-              </div>
-            ))}
+            {byGenre.map((genre) => <GenreRow key={genre.genreId} id={genreAnchor(genre.genreId)} genre={genre} session={session} />)}
           </>
         )}
       </PageContainer>

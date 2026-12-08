@@ -1,7 +1,7 @@
 // Shared engine for the /movies and /shows browse pages. Popular list + a
 // "coming soon" row + one row per genre, all live from the Worker (TMDB
 // popular / discover). Follow state stays in Supabase, keyed by tmdb_id.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { apiFetch } from "../../../lib/api.js";
 import { followBlock } from "../../../lib/followGate.js";
@@ -68,6 +68,10 @@ export function useMediaBrowse(mediaKind, session, showAdult = false) {
   const [popTotal, setPopTotal] = useState(() => seed?.popTotal ?? 1);
   const [loadingMorePopular, setLoadingMorePopular] = useState(false);
   const [loadingGenreId, setLoadingGenreId] = useState(null);
+  const [failedGenreIds, setFailedGenreIds] = useState(() => new Set());
+  const pendingGenresRef = useRef(new Set());
+  // Counts page reloads, so a slow answer for the old settings is dropped.
+  const genreGenerationRef = useRef(0);
 
   const [myServicesCards, setMyServicesCards] = useState(() => seed?.myServicesCards ?? []);
   const [myServicesPage, setMyServicesPage] = useState(() => seed?.myServicesPage ?? 1);
@@ -76,6 +80,9 @@ export function useMediaBrowse(mediaKind, session, showAdult = false) {
 
   useEffect(() => {
     let cancelled = false;
+    genreGenerationRef.current += 1;
+    pendingGenresRef.current.clear();
+    setFailedGenreIds(new Set());
 
     // Warm cache (Back nav): restore everything, refresh only follow state.
     const warm = readList(key);
@@ -243,58 +250,36 @@ export function useMediaBrowse(mediaKind, session, showAdult = false) {
   }, [loadingMorePopular, popPage, popTotal, K.listKind, showAdult]);
 
   const loadGenre = useCallback(
-    async (genreId, genreName) => {
-      const existing = genreRows[genreId];
-      const nextPage = existing ? existing.page + 1 : 1;
-      if (existing && existing.page >= existing.totalPages) return;
+    async (genreId, genreName, page) => {
+      if (pendingGenresRef.current.has(genreId)) return;
+      pendingGenresRef.current.add(genreId);
+      const generation = genreGenerationRef.current;
       setLoadingGenreId(genreId);
       try {
         const { results, totalPages } = await fetchPage(
-          `/api/content/discover/${K.discover}?with_genres=${genreId}&page=${nextPage}`,
+          `/api/content/discover/${K.discover}?with_genres=${genreId}&page=${page}`,
           showAdult,
         );
+        if (generation !== genreGenerationRef.current) return;
         setGenreRows((prev) => ({
           ...prev,
           [genreId]: {
             name: genreName,
             cards: [...(prev[genreId]?.cards ?? []), ...results],
-            page: nextPage,
+            page,
             totalPages,
           },
         }));
+      } catch {
+        // A row that cannot load is left out rather than shown empty.
+        if (page === 1) setFailedGenreIds((prev) => new Set(prev).add(genreId));
       } finally {
+        pendingGenresRef.current.delete(genreId);
         setLoadingGenreId(null);
       }
     },
-    [genreRows, K.discover, showAdult],
+    [K.discover, showAdult],
   );
-
-  // Lazily prime the first page of each genre row once genres are known.
-  useEffect(() => {
-    if (readList(key)) return undefined; // warm — genre rows already restored (with their pagination)
-    if (genres.length === 0) return undefined;
-    let cancelled = false;
-    (async () => {
-      const primed = {};
-      await Promise.all(
-        genres.slice(0, 12).map(async (g) => {
-          try {
-            const { results, totalPages } = await fetchPage(
-              `/api/content/discover/${K.discover}?with_genres=${g.id}&page=1`,
-              showAdult,
-            );
-            primed[g.id] = { name: g.name, cards: results, page: 1, totalPages };
-          } catch {
-            /* skip */
-          }
-        }),
-      );
-      if (!cancelled) setGenreRows(primed);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [key, genres, K.discover, showAdult]);
 
   // Write-through: persist the page's data so Back can restore it.
   useEffect(() => {
@@ -332,20 +317,26 @@ export function useMediaBrowse(mediaKind, session, showAdult = false) {
     [comingSoon, toItem],
   );
   const myServicesItems = useMemo(() => myServicesCards.map(toItem), [myServicesCards, toItem]);
+  // Every genre has a place on the page; its posters arrive when asked for.
   const byGenre = useMemo(
     () =>
-      Object.entries(genreRows)
-        .map(([id, row]) => ({
-          genreId: Number(id),
-          genreName: row.name,
-          items: row.cards.map(toItem),
-          hasMore: row.page < row.totalPages,
-          onLoadMore: () => loadGenre(Number(id), row.name),
-          isLoadingMore: loadingGenreId === Number(id),
-        }))
-        .filter((r) => r.items.length >= 3)
+      genres
+        .map(({ id, name }) => {
+          const row = genreRows[id];
+          return {
+            genreId: id,
+            genreName: name,
+            isLoaded: Boolean(row),
+            items: row ? row.cards.map(toItem) : [],
+            hasMore: row ? row.page < row.totalPages : false,
+            load: () => loadGenre(id, name, 1),
+            onLoadMore: () => loadGenre(id, name, row.page + 1),
+            isLoadingMore: loadingGenreId === id,
+          };
+        })
+        .filter((g) => !failedGenreIds.has(g.genreId) && (!g.isLoaded || g.items.length >= 3))
         .sort((a, b) => a.genreName.localeCompare(b.genreName)),
-    [genreRows, toItem, loadGenre, loadingGenreId],
+    [genres, genreRows, toItem, loadGenre, loadingGenreId, failedGenreIds],
   );
 
   return {
