@@ -17,6 +17,7 @@ import { showFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
 import { useShowProgress } from "../../features/watchlist/hooks/useShowProgress.js";
 import { ProgressBar } from "../../components/watchlist/WatchProgress.jsx";
+import CatchUpModal from "../../components/watchlist/CatchUpModal.jsx";
 import WhereToWatch from "../../components/detail/WhereToWatch.jsx";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -75,6 +76,7 @@ function ShowPage({ session, showAdult }) {
   const { id } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [isCatchingUp, setCatchingUp] = useState(false);
   const { show, genres, seasons, cast, crew, isFollowing, followLimitError, clearFollowLimitError, isLoading, error, toggleFollow } = useShowData(id, session, showAdult);
   const handleFollow = session ? toggleFollow : () => setShowAuthPrompt(true);
   const { value: ratingValue } = useRating("show", id ? Number(id) : null, session);
@@ -96,6 +98,8 @@ function ShowPage({ session, showAdult }) {
   const ogImage = tmdbImg(show.backdrop_path, "w1280") ?? tmdbImg(show.poster_path, "w500");
   const isUnreleased = !!(show.first_air_date && new Date(show.first_air_date) > new Date());
   const jsonLd = [tvSeriesJsonLd(show, genres), breadcrumbJsonLd(breadcrumbs)];
+  // Nothing to mark before it starts, or once everything out is seen.
+  const canCatchUp = !isUnreleased && seasons.length > 0 && !(progress?.total > 0 && progress.watched === progress.total);
 
   const details = [
     ["Episode runtime", show.episode_run_time ? `${show.episode_run_time}m` : "—"],
@@ -144,6 +148,7 @@ function ShowPage({ session, showAdult }) {
             watchlist={{ mediaType: "show", entityId: show.id }}
             onShare={() => setShareOpen(true)}
             progress={progress}
+            onCatchUp={canCatchUp ? () => (session ? setCatchingUp(true) : setShowAuthPrompt(true)) : undefined}
             tmdbVoteAvg={show.tmdb_vote_avg}
           />
         }
@@ -188,6 +193,7 @@ function ShowPage({ session, showAdult }) {
           </ContentPanel>
         )}
       </DetailPageLayout>
+      {isCatchingUp && progress && <CatchUpModal show={show} progress={progress} session={session} onClose={() => setCatchingUp(false)} />}
       {shareOpen && (
         <MediaShareModal
           mediaType="show"

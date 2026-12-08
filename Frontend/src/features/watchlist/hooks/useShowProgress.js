@@ -58,12 +58,8 @@ export function useShowProgress(show, session) {
 
   return useMemo(() => {
     if (!wanted || record.key !== wanted) return null;
-    return showProgress({
-      seasons: show.seasons ?? [],
-      lastEpisode: show.last_episode_to_air ?? null,
-      watches: record.watches,
-      ratings: record.ratings,
-      today,
-    });
+    const { watches, ratings } = record;
+    const progress = showProgress({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, watches, ratings, today });
+    return { ...progress, watches, ratings, today };
   }, [wanted, record, show, today]);
 }

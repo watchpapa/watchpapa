@@ -20,6 +20,7 @@ This page is part of the [how-to guides](../how-to.md).
 - [Logging a watch](#logging-a-watch)
 - [Logging another watch](#logging-another-watch)
 - [Removing a watch](#removing-a-watch)
+- [Marking where you are up to in a show](#marking-where-you-are-up-to-in-a-show)
 - [Seeing how far through a show you are](#seeing-how-far-through-a-show-you-are)
 - [Looking back at your activity](#looking-back-at-your-activity)
 - [Creating and using watchlists](#creating-and-using-watchlists)
@@ -190,6 +191,17 @@ The title shows as watched, and the diary lists the watch as **No date**. It cou
 
 > [!NOTE]
 > <sub>If you remove every entry, the title counts as unwatched again, unless all its episodes or seasons are still logged. A watched movie or show leaves any watchlist that holds it.</sub>
+
+### Marking where you are up to in a show
+
+Use this for a show that you are already well into, so that you do not log each episode.
+
+1. On the show page, select **Mark where you are up to**.
+2. Choose the **Season** and the **Last episode watched**.
+3. Select **Mark as watched**. The earlier seasons are logged whole and the episodes up to the one you chose are logged one by one, all without dates.
+
+> [!NOTE]
+> <sub>Select **Undo** before you close the window to take it back. Later, remove single entries from the season or episode page. What you had already logged is left as it was.</sub>
 
 ### Seeing how far through a show you are
 

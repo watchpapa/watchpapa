@@ -320,6 +320,12 @@ function HelpPage({ session }) {
           of those that have aired, with a bar for the show and one for each season. Specials are
           left out of the total. A season page shows its own bar.
         </p>
+        <h3>I’m already seasons into a show. Do I log every episode?</h3>
+        <p>
+          No. On the show page choose <strong>Mark where you are up to</strong> and pick the last
+          episode you watched. Everything up to and including it is marked, without dates, so it
+          doesn’t touch your streak. <strong>Undo</strong> takes it back while the window is open.
+        </p>
         <h3>Do I have to mark things manually?</h3>
         <p>
           Rating something logs a watch of it. Once every episode of a season is logged, the

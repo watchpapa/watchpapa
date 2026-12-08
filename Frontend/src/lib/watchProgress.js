@@ -115,3 +115,30 @@ export function showProgress({ seasons, lastEpisode, watches, ratings, today }) 
   const sum = (key) => numbered.reduce((all, progress) => all + progress[key], 0);
   return { watched: sum("watched"), total: sum("total"), bySeason };
 }
+
+// What to log so that everything up to and including episode `upTo` of the show
+// counts as seen. `episodes` are the aired ones of that season; returns targets
+// for `watchRow`.
+export function catchUp({ showId, seasons, episodes, upTo, watches, ratings, today }) {
+  const numbered = seasons.filter((season) => season.season_number > 0 && season.episode_count > 0);
+  const chosen = numbered.find((season) => season.season_number === upTo.seasonNumber);
+  if (!chosen) throw new RangeError(`catchUp: the show has no season ${upTo.seasonNumber}`);
+
+  const { bySeason } = showProgress({ seasons, lastEpisode: null, watches, ratings, today });
+  const isSeen = ({ season_number: seasonNumber }) => {
+    const { watched, total } = bySeason.get(seasonNumber);
+    return total > 0 && watched === total;
+  };
+  const asSeason = (season) => ({ mediaType: "season", tmdbId: season.id, showId, seasonNumber: season.season_number });
+  const earlier = numbered.filter((season) => season.season_number < chosen.season_number && !isSeen(season)).map(asSeason);
+  if (isSeen(chosen)) return earlier;
+
+  const upToHere = episodes.filter((episode) => episode.episode_number <= upTo.episodeNumber);
+  if (upToHere.length >= chosen.episode_count) return [...earlier, asSeason(chosen)];
+
+  const logged = episodeNumbers(seenOfSeason(watches, ratings, chosen.season_number));
+  const rest = upToHere
+    .filter((episode) => !logged.has(episode.episode_number))
+    .map((episode) => ({ mediaType: "episode", tmdbId: episode.id, showId, seasonNumber: chosen.season_number, episodeNumber: episode.episode_number }));
+  return [...earlier, ...rest];
+}

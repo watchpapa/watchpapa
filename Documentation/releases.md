@@ -260,6 +260,7 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Watched something long ago? Choose **I don't remember when** to log it without a date.
 
 - A show page counts the episodes you have watched, with a bar for the show and each season.
+- Already seasons into a show? **Mark where you are up to** logs everything up to that episode at once.
 
 ### Top 100 (December 2026)
 

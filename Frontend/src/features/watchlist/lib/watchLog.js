@@ -2,7 +2,7 @@
 import { supabase } from "../../../lib/supabase.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
 import { localDay } from "../../../lib/watchActivity.js";
-import { completesShow, watchRow } from "../../../lib/watchProgress.js";
+import { completesShow, showFromSeasons, watchRow } from "../../../lib/watchProgress.js";
 
 // Tells the page that the diary changed, so each part of it can reload.
 // `isNewWatch` says a watch was just finished, not removed or only started.
@@ -37,6 +37,24 @@ export async function fetchShowParts(profileId, showId) {
 export async function leaveWatchlistsIfShowCompleted(profileId, seasons, target) {
   const parts = await fetchShowParts(profileId, target.showId);
   if (completesShow(parts, seasons, target)) await leaveWatchlists("show", target.showId);
+}
+
+// Logs many parts of a show at once, as watched at some unknown time, and gives
+// back the new rows' ids so it can be undone. The show leaves the to-watch lists
+// if that completes it.
+export async function logCatchUp(profileId, showId, seasons, targets) {
+  const rows = targets.map((target) => ({ ...watchRow(profileId, target), is_undated: true }));
+  const { data, error } = await supabase.from("watch_log").insert(rows).select("id");
+  if (error) throw error;
+  if (showFromSeasons(await fetchShowParts(profileId, showId), seasons)) await leaveWatchlists("show", showId);
+  announceWatch({ mediaType: "show", tmdbId: showId }, false);
+  return data.map((row) => row.id);
+}
+
+export async function removeWatches(showId, ids) {
+  const { error } = await supabase.from("watch_log").delete().in("id", ids);
+  if (error) throw error;
+  announceWatch({ mediaType: "show", tmdbId: showId }, false);
 }
 
 // Rating something implies you've watched it: the first rating of a title logs a

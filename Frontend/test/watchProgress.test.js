@@ -2,7 +2,7 @@
 // when logged parts make a season or a show watched.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow, showProgress } from "../src/lib/watchProgress.js";
+import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow, catchUp, showProgress } from "../src/lib/watchProgress.js";
 
 const episode = (season, number, day) => ({ media_type: "episode", season_number: season, episode_number: number, watched_at: day });
 const season = (number, startedAt, watchedAt) => ({ media_type: "season", season_number: number, started_at: startedAt, watched_at: watchedAt });
@@ -216,4 +216,67 @@ describe("showProgress", () => {
       [{ watched: 1, total: 3 }, { watched: 1, total: 10 }, { watched: 0, total: 8 }],
     );
   });
+});
+
+// Contract: catchUp({showId, seasons, episodes, upTo, watches, ratings, today})
+// names what to log so everything up to and including episode `upTo` counts as
+// seen: each earlier season as one, then the episodes of the chosen season, or
+// that season as one when `upTo` is its last. What is seen already is left out,
+// and so are specials. A season the show does not have throws a RangeError.
+describe("catchUp", () => {
+  const seasons = [
+    { id: 100, season_number: 0, episode_count: 2, air_date: "2019-01-01" },
+    { id: 101, season_number: 1, episode_count: 6, air_date: "2020-01-01" },
+    { id: 102, season_number: 2, episode_count: 6, air_date: "2021-01-01" },
+    { id: 103, season_number: 3, episode_count: 3, air_date: "2022-01-01" },
+  ];
+  const episodes = [1, 2, 3].map((n) => ({ id: 300 + n, episode_number: n }));
+  const targets = (more = {}) =>
+    catchUp({ showId: 7, seasons, episodes, upTo: { seasonNumber: 3, episodeNumber: 2 }, watches: [], ratings: [], today: "2026-12-08", ...more });
+  const named = (more) => targets(more).map((t) => (t.mediaType === "season" ? `S${t.seasonNumber}` : `S${t.seasonNumber}E${t.episodeNumber}`));
+  const watched = (media_type, season_number, episode_number) => ({ media_type, season_number, episode_number, watched_at: "2026-02-01", is_undated: false });
+
+  it("names the earlier seasons and the episodes of the chosen one", () => {
+    assert.deepEqual(named(), ["S1", "S2", "S3E1", "S3E2"]);
+  });
+
+  it("gives each its TMDB id, show and numbers", () => {
+    const [season, , episode] = targets();
+
+    assert.deepEqual(
+      [season, episode],
+      [
+        { mediaType: "season", tmdbId: 101, showId: 7, seasonNumber: 1 },
+        { mediaType: "episode", tmdbId: 301, showId: 7, seasonNumber: 3, episodeNumber: 1 },
+      ],
+    );
+  });
+
+  for (const [name, more, expected] of [
+    ["a season already logged", { watches: [watched("season", 1)] }, ["S2", "S3E1", "S3E2"]],
+    ["a season whose episodes are all logged", { watches: [1, 2, 3, 4, 5, 6].map((n) => watched("episode", 2, n)) }, ["S1", "S3E1", "S3E2"]],
+    ["an episode already logged", { watches: [watched("episode", 3, 1)] }, ["S1", "S2", "S3E2"]],
+    ["an episode already rated", { ratings: [{ media_type: "episode", season_number: 3, episode_number: 2 }] }, ["S1", "S2", "S3E1"]],
+    ["a whole show already watched", { watches: [{ media_type: "show", watched_at: null, is_undated: true }] }, []],
+  ]) {
+    it(`leaves out ${name}`, () => {
+      assert.deepEqual(named(more), expected);
+    });
+  }
+
+  it("takes the chosen season as one when its last episode is chosen", () => {
+    assert.deepEqual(named({ upTo: { seasonNumber: 3, episodeNumber: 3 } }), ["S1", "S2", "S3"]);
+  });
+
+  it("keeps to episodes while more of the season is still to come", () => {
+    const upTo = { seasonNumber: 3, episodeNumber: 2 };
+
+    assert.deepEqual(named({ upTo, episodes: episodes.slice(0, 2) }), ["S1", "S2", "S3E1", "S3E2"]);
+  });
+
+  for (const seasonNumber of [0, 9]) {
+    it(`refuses season ${seasonNumber}`, () => {
+      assert.throws(() => targets({ upTo: { seasonNumber, episodeNumber: 1 } }), RangeError);
+    });
+  }
 });

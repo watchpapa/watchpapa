@@ -5,6 +5,7 @@ import { ObservedRatingsPanel } from "../observe/ObservedRatingsPanel.jsx";
 import WatchedPanel, { UndatedPrompt } from "../watchlist/WatchedPanel.jsx";
 import AddToWatchlistButton from "../watchlist/AddToWatchlistButton.jsx";
 import WatchProgress from "../watchlist/WatchProgress.jsx";
+import Button from "../ui/Button.jsx";
 import ActionChip from "../ui/ActionChip.jsx";
 import { ShareIcon } from "../icons/index.jsx";
 import { cn } from "../../lib/cn.js";
@@ -16,7 +17,8 @@ import { cn } from "../../lib/cn.js";
 //   watchlist { mediaType, entityId } or undefined
 //   onShare   () => void or undefined
 //   progress  { watched, total } of a show or season, shown once something is watched
-function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, onShare, progress, tmdbVoteAvg, className }) {
+//   onCatchUp () => void, offers marking a show up to an episode, or undefined
+function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, onShare, progress, onCatchUp, tmdbVoteAvg, className }) {
   const chips = [watched, watchlist, onShare].filter(Boolean).length;
 
   return (
@@ -49,6 +51,11 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
       )}
       {watched && <UndatedPrompt key={watched.log.tmdbId} log={watched.log} session={session} />}
       {progress?.watched > 0 && <WatchProgress watched={progress.watched} total={progress.total} className="mt-4" />}
+      {onCatchUp && (
+        <Button variant="outline" size="sm" full className="mt-3" onClick={onCatchUp}>
+          Mark where you are up to
+        </Button>
+      )}
 
       <div className="mt-4">
         <RatingHistogram mediaType={rating.mediaType} entityId={rating.entityId} tmdbVoteAvg={tmdbVoteAvg} />

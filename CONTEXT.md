@@ -1027,6 +1027,8 @@ Three long-standing bugs: (1) detail pages opened mid-scroll instead of at the t
   `showProgress` (`lib/watchProgress.js`) counts the aired episodes seen, per season and without
   specials: an episode once logged or rated, a season or the show as a whole, the latter only for
   seasons started by that day. `watchlist/WatchProgress.jsx` draws it on the show and season pages.
+  **Mark where you are up to** (`watchlist/CatchUpModal.jsx`) logs everything up to a chosen episode
+  in one insert, undated: earlier seasons whole, then single episodes (`catchUp`), with Undo.
 - **Watch diary (`watch_log`, migrations 038 and 051).** Each (re)watch is one row; `watchlist_item.watched` is a legacy flag it replaced. `useWatchLog({mediaType, tmdbId, showId, seasonNumber, episodeNumber, seasons}, session)` serves all four kinds of title and `components/watchlist/WatchedPanel.jsx` draws it, as a `Popover` or on phones a `Sheet`:
   - **Movie, episode:** unwatched, one tap logs today. Watched, a green "Watched N×" chip opens the diary: another dated watch, and the history with remove.
   - **Show, season:** the button opens a form with "Started" and "Finished". Without a finish the row is unfinished: the chip reads "Watching", and the diary offers "Finish". Only a finished watch counts (activity, figures, streak), as one watch on its finish day.

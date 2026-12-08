@@ -36,6 +36,7 @@ Screenshots show a demo account with real titles from The Movie Database (TMDB).
 - [Logging a show or a season](How-Tos/how-to-tracking.md#logging-a-show-or-a-season)
 - [Logging another watch](How-Tos/how-to-tracking.md#logging-another-watch)
 - [Removing a watch](How-Tos/how-to-tracking.md#removing-a-watch)
+- [Marking where you are up to in a show](How-Tos/how-to-tracking.md#marking-where-you-are-up-to-in-a-show)
 - [Seeing how far through a show you are](How-Tos/how-to-tracking.md#seeing-how-far-through-a-show-you-are)
 - [Looking back at your activity](How-Tos/how-to-tracking.md#looking-back-at-your-activity)
 - [Creating and using watchlists](How-Tos/how-to-tracking.md#creating-and-using-watchlists)
