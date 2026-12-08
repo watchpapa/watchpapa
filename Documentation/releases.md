@@ -206,3 +206,34 @@ New passwords are checked against known breaches (Have I Been Pwned, k-anonymity
 
 18+ content is opt-in, with NSFW filtering beyond TMDB's flag, poster blurring, and an optional hidden Adult tab.
 
+
+---
+
+## v2.1
+
+### A new look, watch streaks and your activity (December 2026)
+
+watchpapa has a new look: black and white, laid out like a film magazine, so the posters and stills carry the colour.
+
+#### Find your way
+
+- Home opens on one title, with what is coming soon beside it on a computer.
+- Movies and Shows have a row for every genre.
+- You can search collections, as well as titles and people.
+
+#### Your profile
+
+- Watch streaks: your profile shows how many days in a row you have been watching, and your longest run.
+- Recent activity and watch statistics sit on your profile, next to your ratings.
+- A new activity page lists every rating and watch day by day, with your streaks marked.
+- The share card is new, in story and square shapes. Sharing a movie or show looks better too.
+
+#### Fixed
+
+- Every watchlist opens, not only the first one.
+- Adult posters stay blurred in Coming soon, filmographies and the activity feed.
+- Removing or replacing your profile photo now deletes the old file.
+
+#### Deleting your account
+
+We changed how this works, and our privacy policy with it. Your account still closes at once. 29 days later a daily job erases it, with your ratings, watch history, lists and log entries. Our encrypted backups expire up to 30 days after that. If you joined through an invite that earned a reward, we keep that record without anything that identifies you. Accounts deleted earlier are erased too.
