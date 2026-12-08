@@ -37,7 +37,8 @@
     "src/plans.js",
     "src/paging.js",
     "src/uuid.js",
-    "src/routes/admin"
+    "src/routes/admin",
+    "src/tmdb/pathIds.js"
   ],
   "minLines": 3,
   "minTokens": 20,

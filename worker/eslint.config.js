@@ -42,6 +42,7 @@ export default [
       "!src/routes/insights.js",
       "!src/routes/referral.js",
       "src/tmdb/*",
+      "!src/tmdb/pathIds.js",
       "!src/tmdb/client.js",
       "!src/tmdb/idList.js",
       "!src/tmdb/language.js",

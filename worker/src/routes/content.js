@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { config } from "../env.js";
 import { tmdbFetch, tmdbFetchAllSettled, TmdbNotFound } from "../tmdb/client.js";
 import { LIST_KINDS, TTL } from "../tmdb/lists.js";
+import { hasValidPathIds, isTmdbId } from "../tmdb/pathIds.js";
 import { readLocale } from "../tmdb/locale.js";
 import {
   discoverParams,
@@ -379,7 +380,9 @@ content.post("/batch", async (c) => {
   } catch {
     return c.json({ error: "Bad JSON" }, 400);
   }
-  const items = Array.isArray(body?.items) ? body.items.slice(0, cfg.batchMax) : [];
+  const items = (Array.isArray(body?.items) ? body.items.slice(0, cfg.batchMax) : []).filter(
+    (it) => it !== null && typeof it === "object",
+  );
   if (items.length === 0) return c.json({ cards: {}, missing: [] });
 
   const cards = {};
@@ -409,6 +412,10 @@ content.post("/batch", async (c) => {
   // is identical to the old sequential loop.
   await Promise.all(items.map(async (it) => {
     const key = itemKey(it);
+    if (!hasValidPathIds(it)) {
+      missing.push(key);
+      return;
+    }
     const cost =
       it.type === "movie" || it.type === "show" || it.type === "person" ? 1 : 2;
     if (fetches + cost > cfg.batchSubreqBudget) {
@@ -627,7 +634,7 @@ content.post("/recommendations", async (c) => {
   // we sample a weighted-random subset per request so the rows rotate instead
   // of being frozen to the same top-N titles.
   const pool = (Array.isArray(body?.items) ? body.items : [])
-    .filter((it) => (it?.type === "movie" || it?.type === "show") && posInt(it?.id))
+    .filter((it) => (it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id))
     .slice(0, 40)
     .map((it) => ({ type: it.type, id: it.id, weight: Number(it.weight) }));
   const items = sampleSeeds(pool, cfg.recommendationsMaxSeeds);
@@ -635,7 +642,7 @@ content.post("/recommendations", async (c) => {
 
   const excludeKeys = new Set();
   for (const it of (Array.isArray(body?.exclude) ? body.exclude : []).slice(0, 2000)) {
-    if ((it?.type === "movie" || it?.type === "show") && posInt(it?.id)) excludeKeys.add(`${it.type}:${it.id}`);
+    if ((it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id)) excludeKeys.add(`${it.type}:${it.id}`);
   }
   for (const it of pool) excludeKeys.add(`${it.type}:${it.id}`); // never recommend a seed back to itself
 
