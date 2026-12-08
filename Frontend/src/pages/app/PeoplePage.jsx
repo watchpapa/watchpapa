@@ -12,75 +12,101 @@ import { usePeoplePageData } from "../../features/people/hooks/usePeoplePageData
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { UserIcon } from "../../components/icons/index.jsx";
 
-const GRID = "grid grid-cols-2 gap-3 xs:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 3xl:grid-cols-8";
+// Four portraits lead the chart: one row on wide screens, two on phones. TMDB
+// sends 20 people a page, so the rows below also fill their columns evenly.
+const LEAD_COUNT = 4;
+const LEAD_GRID = "grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-6 lg:grid-cols-4";
+const CHART_GRID = "grid grid-cols-1 gap-x-8 border-t-2 border-ink sm:grid-cols-2 xl:grid-cols-4";
 
-function fmtYear(val) {
-  return val ? new Date(val).getFullYear() : null;
-}
+// Nearly everyone on the chart acts, so only other work is worth naming.
+const otherWork = (person) => (person.known_for_department === "Acting" ? null : person.known_for_department);
 
-function PersonCard({ person, rank }) {
-  const born = fmtYear(person.birthday);
-  const line = [person.known_for_department, born && `b. ${born}`].filter(Boolean).join(" · ");
+function Portrait({ person, size, iconSize, className, loading = "lazy" }) {
   return (
-    <Link
-      to={`/people/${person.id}`}
-      className="group flex flex-col gap-2 rounded-2xl border border-border/50 bg-surface/70 p-2 transition hover:border-brand sm:p-3"
-    >
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl border border-border bg-surface-4">
-        {person.profile_path ? (
-          <img src={tmdbImg(person.profile_path, "w342")} alt={person.name} className="h-full w-full object-cover transition-transform duration-500" loading="lazy" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-border-strong"><UserIcon size={36} /></div>
-        )}
-        {rank != null && (
-          <span className="absolute left-2 top-2 rounded-md bg-bg/85 px-1.5 py-0.5 text-xs font-bold text-text-muted">#{rank}</span>
-        )}
-      </div>
-      <div className="min-w-0 px-0.5">
-        <p className="line-clamp-2 text-sm font-bold leading-tight text-white">{person.name}</p>
-        {line && <p className="mt-0.5 line-clamp-1 text-[11px] text-text-dim">{line}</p>}
-        {person.place_of_birth && <p className="line-clamp-1 text-[11px] text-text-faint">{person.place_of_birth}</p>}
-      </div>
-    </Link>
+    <span className={`flex items-center justify-center overflow-hidden bg-surface-3 text-text-faint ${className}`}>
+      {person.profile_path ? (
+        <img src={tmdbImg(person.profile_path, size)} alt="" className="h-full w-full object-cover object-top transition-opacity group-hover:opacity-80" loading={loading} />
+      ) : (
+        <UserIcon size={iconSize} />
+      )}
+    </span>
   );
 }
 
-function SkeletonCards({ count = 12 }) {
-  return Array.from({ length: count }).map((_, i) => (
-    <div key={i} className="flex flex-col gap-2 rounded-2xl border border-border/50 bg-surface/70 p-2 sm:p-3" aria-hidden>
-      <Skeleton className="aspect-[3/4] rounded-xl" />
-      <div className="space-y-1.5 px-0.5">
-        <Skeleton className="h-3.5 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-      </div>
+function LeadPerson({ person, rank }) {
+  return (
+    <li className="min-w-0">
+      <Link to={`/people/${person.id}`} className="group block">
+        <Portrait person={person} size="h632" loading="eager" iconSize={48} className="aspect-[4/5] w-full rounded-md" />
+        <span className="mt-2 flex items-baseline gap-3">
+          <span className="text-2xl font-black tabular-nums text-text-muted sm:text-4xl">{rank}</span>
+          <span className="min-w-0">
+            <span className="block break-words text-base font-extrabold leading-tight text-white underline-offset-4 group-hover:underline sm:text-xl">{person.name}</span>
+            {otherWork(person) && <span className="block text-xs text-text-muted">{otherWork(person)}</span>}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function ChartRow({ person, rank }) {
+  return (
+    <li className="min-w-0 border-b border-border">
+      <Link to={`/people/${person.id}`} className="group flex items-center gap-3 py-2 transition-colors hover:bg-surface-2">
+        <span className="w-9 shrink-0 text-lg font-black tabular-nums text-text-muted">{rank}</span>
+        <Portrait person={person} size="w185" iconSize={18} className="h-16 w-12 shrink-0 rounded-sm" />
+        <span className="min-w-0">
+          <span className="block break-words font-bold leading-tight text-white underline-offset-4 group-hover:underline">{person.name}</span>
+          {otherWork(person) && <span className="block text-xs text-text-muted">{otherWork(person)}</span>}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function SkeletonChart() {
+  return (
+    <div className={LEAD_GRID} aria-hidden>
+      {Array.from({ length: LEAD_COUNT }).map((_, i) => (
+        <Skeleton key={i} className="aspect-[4/5] rounded-md" />
+      ))}
     </div>
-  ));
+  );
 }
 
 function PeoplePage({ session, showAdult }) {
   const [search, setSearch] = useState("");
   const { people, isLoading, isLoadingMore, hasMore, loadMore, error } = usePeoplePageData(showAdult);
+  const rest = people.slice(LEAD_COUNT);
 
   return (
     <AppLayout session={session}>
       <PageHead title="People" description="Browse popular actors, directors and crew on watchpapa." path="/people" />
-      <PageContainer width="wide" className="space-y-6">
-        <PageHeader title="Popular People" subtitle="Actors, directors and crew trending right now.">
-          <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} maxWidthClass="max-w-[640px]" />
+      <PageContainer width="wide" className="space-y-8">
+        <PageHeader title="Popular people" size="lg" className="border-b-2 border-ink pb-2">
+          {/* Wide screens have the search field in the header. */}
+          <div className="xl:hidden">
+            <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
+          </div>
         </PageHeader>
 
         {error && <ErrorNote>Failed to load people: {error}</ErrorNote>}
 
-        <div className={GRID}>
-          {isLoading ? (
-            <SkeletonCards />
-          ) : (
-            <>
-              {people.map((person, i) => <PersonCard key={person.id} person={person} rank={i + 1} />)}
-              {isLoadingMore && <SkeletonCards count={6} />}
-            </>
-          )}
-        </div>
+        {isLoading ? (
+          <SkeletonChart />
+        ) : (
+          <>
+            <ol className={LEAD_GRID}>
+              {people.slice(0, LEAD_COUNT).map((person, i) => <LeadPerson key={person.id} person={person} rank={i + 1} />)}
+            </ol>
+            {rest.length > 0 && (
+              <ol start={LEAD_COUNT + 1} className={CHART_GRID}>
+                {rest.map((person, i) => <ChartRow key={person.id} person={person} rank={LEAD_COUNT + i + 1} />)}
+              </ol>
+            )}
+          </>
+        )}
 
         {!isLoading && <LoadMoreButton onClick={loadMore} loading={isLoadingMore} hasMore={hasMore} />}
       </PageContainer>

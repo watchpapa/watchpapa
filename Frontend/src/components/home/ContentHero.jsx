@@ -13,7 +13,8 @@ const firstSentence = (text) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
 // The lead title: a still with its name and actions on it, with `aside` beside
 // it on wide screens. The strip of posters swaps the title; it also rotates.
-function ContentHero({ items = [], isAuthenticated, aside }) {
+// A page with its own title passes `headingAs` so that it keeps one h1.
+function ContentHero({ items = [], isAuthenticated, aside, headingAs: Heading = "h1" }) {
   const featured = items.slice(0, 6).filter((i) => i.posterPath);
   const [active, setActive] = useState(0);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
@@ -56,12 +57,12 @@ function ContentHero({ items = [], isAuthenticated, aside }) {
         </Link>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-4 sm:p-6">
           <div className="pointer-events-auto min-w-0">
-            <h1 className="line-clamp-2 break-words pb-1 text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl">
+            <Heading className="line-clamp-2 break-words pb-1 text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl">
               {current.title}
-            </h1>
+            </Heading>
             <p className="mt-2 flex flex-wrap gap-x-4 text-sm text-text">
               <span>Trending now</span>
-              <span>{current.type === "movie" ? "Movie" : "Show"}</span>
+              {!current.hideType && <span>{current.type === "movie" ? "Movie" : "Show"}</span>}
               {current.releaseLabel && <span>{current.releaseLabel}</span>}
               {isFollowBlocked && <span>{current.followBlockedLabel}</span>}
             </p>

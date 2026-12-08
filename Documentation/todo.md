@@ -14,9 +14,9 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Redesign (branch `redesign/hallmark`)
 
-The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person pages and the title share card are done.
+The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows and People pages and the title share card are done.
 
-- [ ] Review the core pages, then apply the same layout rules to the remaining pages (browse, search, auth, settings, profile, watchlists, calendar, admin, static pages).
+- [ ] Review the core pages, then apply the same layout rules to the remaining pages (search, collections, My Services, auth, settings, profile, watchlists, calendar, admin, static pages).
 - [ ] Redraw the profile and recap share cards in the new style.
 - [ ] Clear the copy findings left by the design check (dashes, dot separators and spaced capitals on pages not redone yet).
 - [ ] Finish review of the redesign (Hallmark `references/gates.md`, section 6).
@@ -30,6 +30,7 @@ Details are in [security/security.md](security/security.md), under "Other threat
 - [ ] Answer 400, not 500, to malformed input.
 - [ ] Dates on title, season, episode and person pages can show one day early west of UTC: a date-only value is read as UTC midnight.
 - [ ] Stop admins from granting an upgrade to their own account.
+- [ ] Movies and Shows only get rows for the first 12 genres in the list, so later ones such as Thriller are missing.
 - [ ] "Where to watch" starts on the first country in the list (Andorra) for visitors with no region set. Pick a better default.
 
 ## Clean-up

@@ -663,8 +663,8 @@ Three `profile.avatar_type` values, no Worker involvement — all pure Frontend 
 Black and white, editorial. **[design.md](design.md) is the source of truth** (colour, type, layout
 rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines are the Hallmark
 stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
-branch `redesign/hallmark` (2026-12-08): navigation, home, movie and show pages recomposed; other
-pages only take the new tokens so far. The dated sections below describe structure and behaviour;
+branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
+person, Movies, Shows and People pages recomposed; other pages only take the new tokens so far. The dated sections below describe structure and behaviour;
 where they mention a colour or effect, `design.md` wins.
 
 - **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
@@ -731,9 +731,9 @@ where they mention a colour or effect, `design.md` wins.
 ### Browse, people, search, adult (2026-09 redesign, phase 4)
 
 - **Skeleton rule**: a loading placeholder must mirror the real layout (same grid/columns, row heights, container padding, card slot widths). `SkeletonPoster` matches `MediaCard` (gap + two-line title block), `SkeletonPosterRow` matches `MediaRow` (lg section title, edge bleed, `ROW_SLOT_CLASS` widths incl. `xs`/`3xl`), `SkeletonPosterGrid` matches `POSTER_GRID_CLASS`, `SkeletonRatingCard` matches `ProfileRatingCard`. List pages (Follows, Activity: 2-col at `lg`; Notifications, Find People, Observe lists/requests: single column) use row-height skeletons; Profile, Settings, Edit profile, Updates and admin Overview skeletons reflect their real section structure; the calendar month skeleton follows the month's real `days` (incl. blank padding cells).
-- `pages/app/MediaBrowsePage.jsx` is `/movies` and `/shows` (`kind="movie"|"show"`, calls `useMediaBrowse` directly — the two near-identical page files are 5-line wrappers and the per-kind hook wrappers were deleted). `PageHeader` + inline `SearchBar`, `SkeletonPosterRow`, `ErrorNote`.
+- `pages/app/MediaBrowsePage.jsx` is `/movies` and `/shows` (`kind="movie"|"show"`, calls `useMediaBrowse` directly — the two near-identical page files are 5-line wrappers and the per-kind hook wrappers were deleted). Title with a genre index (buttons that jump to the genre rows; `SearchBar` below `xl`), then the home page's `ContentHero` + `ComingSoonList` fed with this kind only (cards set `hideType`), Popular, services and genre rows. `SkeletonPosterRow`, `ErrorNote`.
 - `components/home/PosterGrid.jsx` (`POSTER_GRID_CLASS`) is the one poster grid (2 cols at 320, 3 from `xs`, auto-fill 130→150→168→190px). `MediaCard` is fluid (`w-full`); `MediaRow` gives each slot an explicit width (`ROW_SLOT_CLASS`), scroll-snaps on touch with full-bleed edges, and shows hover chevrons only from `lg`. `MediaGrid` = `SectionTitle` + `PosterGrid` + `LoadMoreButton`.
-- `PeoplePage` is a responsive card grid (2/3/4/5/6/8 columns) with rank badges; `SearchPage` uses `PillTabs` (type + counts) and a `Select` sort that stacks under the tabs on phones, `PosterGrid` for media and people, `EmptyState`s and `LoadMoreButton`; `AdultPage` has the same toolbar and a `Button`-based interstitial.
+- `PeoplePage` is a ranked chart: four large portraits, then numbered ruled rows in 1/2/4 columns; `SearchPage` uses `PillTabs` (type + counts) and a `Select` sort that stacks under the tabs on phones, `PosterGrid` for media and people, `EmptyState`s and `LoadMoreButton`; `AdultPage` has the same toolbar and a `Button`-based interstitial.
 
 ### Header, account menu, mobile navigation (2026-09 redesign, phase 1)
 

@@ -216,6 +216,11 @@ export function useMediaBrowse(mediaKind, session, showAdult = false) {
       type: K.type,
       title: c.title,
       posterPath: c.poster_path ?? null,
+      backdropPath: c.backdrop_path ?? null,
+      overview: c.overview ?? "",
+      date: c.date ?? null,
+      // Every title on this page is the same kind, so naming it is noise.
+      hideType: true,
       isFollowing: followedIds.has(c.id),
       onFollowToggle: () => toggleFollow(c.id),
       genreIds: c.genre_ids ?? [],

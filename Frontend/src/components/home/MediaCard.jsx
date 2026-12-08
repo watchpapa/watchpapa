@@ -6,7 +6,7 @@ import { usePreferences } from "../../features/preferences/PreferencesContext.js
 
 const TYPE_LABELS = { movie: "Movie", show: "Show" };
 
-function MediaCard({ id, type, title, posterPath, isFollowing = false, onFollowToggle, isAuthenticated, customTo, releaseLabel, followBlockedLabel = null, nsfw = false, blurDisabled = false }) {
+function MediaCard({ id, type, title, posterPath, isFollowing = false, onFollowToggle, isAuthenticated, customTo, releaseLabel, followBlockedLabel = null, nsfw = false, blurDisabled = false, hideType = false }) {
   const imgSrc = posterPath ? tmdbImg(posterPath, "w300") : null;
   const to = customTo ?? (type === "movie" ? `/movies/${id}` : `/shows/${id}`);
   const [revealed, setRevealed] = useState(false);
@@ -58,7 +58,7 @@ function MediaCard({ id, type, title, posterPath, isFollowing = false, onFollowT
         <p className="line-clamp-2 text-sm font-semibold leading-tight text-white underline-offset-4 group-hover/card:underline">{title}</p>
       </Link>
       <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-text-muted">
-        {TYPE_LABELS[type] && <span>{TYPE_LABELS[type]}</span>}
+        {!hideType && TYPE_LABELS[type] && <span>{TYPE_LABELS[type]}</span>}
         {status && <span>{status}</span>}
       </p>
     </article>
