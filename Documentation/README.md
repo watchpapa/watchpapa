@@ -21,6 +21,7 @@ This is the table of contents for all watchpapa.tv documentation. Pick the part 
 - [Contributing guide](contributing.md): set up a local copy, how we work, commits and hooks, code style, testing, the tools in use, deployment and troubleshooting.
 - [Clean code principles](clean-code-principles.md): the principles the newer Worker modules follow, the code that shows each one, what enforces it and where the code falls short.
 - [Code comments](code-comments.md): seven comments from the source code and why each one sits where it does.
+- [To do](todo.md): checks, fixes and clean-up that are known and not done yet.
 
 ## Technical reference
 
