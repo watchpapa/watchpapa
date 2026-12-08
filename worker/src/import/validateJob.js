@@ -4,6 +4,8 @@
 //     conflictMode: 'skip'|'overwrite' }
 // Answers { error } or { job }, the payload to store.
 
+import { isValidDateStr } from "../time/dates.js";
+
 const MAX_FILMS = 5000;
 const MAX_NAME_LENGTH = 300;
 const MAX_URI_LENGTH = 500;
@@ -53,7 +55,7 @@ function ratingError(rating) {
   if (!Number.isInteger(value) || value < MIN_RATING || value > MAX_RATING) {
     return "ratingsSrc[].value must be an integer 1-10";
   }
-  if (!isMissing(ratedAt) && !/^\d{4}-\d{2}-\d{2}$/.test(ratedAt)) {
+  if (!isMissing(ratedAt) && !isValidDateStr(ratedAt)) {
     return "ratingsSrc[].ratedAt must be YYYY-MM-DD";
   }
   return null;

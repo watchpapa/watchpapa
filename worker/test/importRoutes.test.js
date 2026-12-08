@@ -94,6 +94,13 @@ describe("POST /jobs", () => {
       { ...validBody, watchlistId: "abc" },
       "watchlistId must be a positive integer",
     ],
+    [
+      {
+        ...validBody,
+        ratingsSrc: [{ ...film, value: 5, ratedAt: "2020-13-45" }],
+      },
+      "ratingsSrc[].ratedAt must be YYYY-MM-DD",
+    ],
   ])("refuses %#", async (body, error) => {
     const res = await post(body);
 
