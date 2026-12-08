@@ -17,22 +17,30 @@ announcementsAdmin.get("/", async (c) =>
   }),
 );
 
-announcementsAdmin.patch("/:id/restore", auditLog("announcement_restored"), async (c) => {
-  const id = c.req.param("id");
-  return withSql(c, async (sql) => {
-    await sql`
+announcementsAdmin.patch(
+  "/:id/restore",
+  auditLog("announcement_restored"),
+  async (c) => {
+    const id = c.req.param("id");
+    return withSql(c, async (sql) => {
+      await sql`
       UPDATE public.announcements
       SET archived = false, archived_by = NULL, archived_at = NULL, updated_at = now()
       WHERE id = ${id}
     `;
-    return c.json({ ok: true });
-  });
-});
+      return c.json({ ok: true });
+    });
+  },
+);
 
-announcementsAdmin.delete("/:id", auditLog("announcement_deleted"), async (c) => {
-  const id = c.req.param("id");
-  return withSql(c, async (sql) => {
-    await sql`DELETE FROM public.announcements WHERE id = ${id}`;
-    return c.json({ ok: true });
-  });
-});
+announcementsAdmin.delete(
+  "/:id",
+  auditLog("announcement_deleted"),
+  async (c) => {
+    const id = c.req.param("id");
+    return withSql(c, async (sql) => {
+      await sql`DELETE FROM public.announcements WHERE id = ${id}`;
+      return c.json({ ok: true });
+    });
+  },
+);

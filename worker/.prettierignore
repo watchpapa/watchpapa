@@ -15,6 +15,11 @@ src/*.js
 !src/ratelimit.js
 !src/trafficGuard.js
 src/routes/*
+!src/routes/admin
+src/routes/admin/*
+!src/routes/admin/announcements.js
+!src/routes/announcements.js
+!src/routes/rewards.js
 !src/routes/import.js
 !src/routes/insights.js
 !src/routes/referral.js

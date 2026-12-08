@@ -26,7 +26,10 @@
     "src/ratelimit.js",
     "src/trafficGuard.js",
     "src/routes/insights.js",
-    "src/routes/referral.js"
+    "src/routes/referral.js",
+    "src/routes/rewards.js",
+    "src/routes/announcements.js",
+    "src/routes/admin/announcements.js"
   ],
   "minLines": 3,
   "minTokens": 20,
