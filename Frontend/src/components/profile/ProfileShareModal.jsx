@@ -1,149 +1,112 @@
-import { useEffect, useState } from "react";
-import { generateShareCard, FORMATS } from "./generateShareCard.js";
+import { useEffect, useMemo, useState } from "react";
+import { generateProfileShareCard } from "./generateProfileShareCard.js";
+import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
+import { canShareImages, downloadImage, shareImage } from "../../lib/shareImage.js";
+import { cn } from "../../lib/cn.js";
 import Modal from "../ui/Modal.jsx";
 import Button from "../ui/Button.jsx";
 import PillTabs from "../ui/PillTabs.jsx";
 import { ShareIcon, DownloadIcon } from "../icons/index.jsx";
 
-const FORMAT_OPTIONS = [
-  { value: "story", label: "Story", hint: "9:16" },
-  { value: "square", label: "Square", hint: "1:1" },
-  { value: "wide", label: "Wide", hint: "16:9" },
+const FORMAT_TABS = [
+  { value: "story", label: "Story" },
+  { value: "square", label: "Square" },
 ];
 
-// Preview container bounds — large enough to actually read the card, not a thumbnail.
-const MAX_PREVIEW_W = 420;
-const MAX_PREVIEW_H = 560;
+// The preview on screen, from md as tall as the window allows or narrower when
+// that would push out the controls.
+const PREVIEW_SIZES = {
+  story: "aspect-[9/16] h-[max(16rem,min(calc(100svh-24rem),35rem))] md:h-[min(calc(94svh-6rem),calc((100svw-25rem)*16/9))]",
+  square: "aspect-square w-full md:h-[min(calc(94svh-6rem),calc(100svw-25rem))] md:w-auto",
+};
 
-const canWebShare = () => typeof navigator.share === "function" && typeof navigator.canShare === "function";
+// Twice the card's size: three times would pass the largest canvas phones draw.
+const DOWNLOAD_SCALE = 2;
 
-export default function ProfileShareModal({ onClose, profile, tier, favourites, basic, genreStats, decadeStats }) {
-  const [format, setFormat] = useState("story");
+const posterOf = (favourite) => {
+  const title = favourite.movie ?? favourite.show;
+  return { posterPath: title?.poster_path, nsfw: title?.nsfw };
+};
+
+export default function ProfileShareModal({ onClose, profile, favourites, basic, genreStats, decadeStats }) {
+  const [formatName, setFormatName] = useState("story");
+  const [preview, setPreview] = useState(null); // { formatName, url } once drawn
   const [busy, setBusy] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [previewLoading, setPreviewLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { blurNsfw } = usePreferences();
 
-  const cardData = { profile, tier, favourites, basic, genreStats, decadeStats };
-  const hasData = !!basic;
+  const card = useMemo(
+    () => ({ formatName, profile, favourites: favourites.map(posterOf), basic, genreStats, decadeStats, blurNsfw }),
+    [formatName, profile, favourites, basic, genreStats, decadeStats, blurNsfw],
+  );
 
-  // WYSIWYG preview: render at scale=1 (same exact renderer, 1/9th the pixels for speed)
   useEffect(() => {
-    if (!hasData) return undefined;
     let cancelled = false;
-    // Deferred a tick so this isn't a synchronous setState in the effect
-    // body — generateShareCard's own image-loading work takes far longer
-    // than a microtask, so the spinner still appears effectively immediately.
-    Promise.resolve().then(() => { if (!cancelled) setPreviewLoading(true); });
-
-    generateShareCard({ format, ...cardData, scale: 1 })
-      .then((canvas) => {
+    let url = null;
+    generateProfileShareCard(card)
+      .then((blob) => {
         if (cancelled) return;
-        canvas.toBlob((blob) => {
-          if (cancelled || !blob) return;
-          setPreviewUrl((prev) => {
-            if (prev) URL.revokeObjectURL(prev);
-            return URL.createObjectURL(blob);
-          });
-          setPreviewLoading(false);
-        }, "image/png");
+        url = URL.createObjectURL(blob);
+        setPreview({ formatName: card.formatName, url });
       })
-      .catch(() => { if (!cancelled) setPreviewLoading(false); });
+      .catch(() => {
+        if (!cancelled) setPreview({ formatName: card.formatName, url: null });
+      });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [card]);
 
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [format, hasData]);
-
-  useEffect(() => () => { setPreviewUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return null; }); }, []);
-
-  // Download/share at full 3x quality
-  async function getHiResBlob() {
-    const canvas = await generateShareCard({ format, ...cardData, scale: 3 });
-    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-  }
-
-  async function handleShare() {
+  // Both buttons: draw the full-size card, then hand it over.
+  async function handOver(deliver, failureMessage) {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      const blob = await getHiResBlob();
-      const file = new File([blob], `${profile.username}-watchpapa.png`, { type: "image/png" });
-      if (canWebShare() && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: `${profile.username} on watchpapa`, text: "Check out my film taste on watchpapa!" });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.download = `${profile.username}-watchpapa.png`;
-        a.href = url;
-        a.click();
-        URL.revokeObjectURL(url);
-      }
-    } catch (e) {
-      if (e?.name !== "AbortError") setError("Share failed. Try downloading instead.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleDownload() {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const blob = await getHiResBlob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.download = `${profile.username}-watchpapa.png`;
-      a.href = url;
-      a.click();
-      URL.revokeObjectURL(url);
+      await deliver(await generateProfileShareCard({ ...card, scale: DOWNLOAD_SCALE }));
     } catch {
-      setError("Download failed. Try again.");
+      setError(failureMessage);
     } finally {
       setBusy(false);
     }
   }
 
-  // Preview display dimensions — fit card within preview box
-  const { width: cardW, height: cardH } = FORMATS[format];
-  const previewScale = Math.min(MAX_PREVIEW_W / cardW, MAX_PREVIEW_H / cardH);
-  const displayW = Math.round(cardW * previewScale);
-  const displayH = Math.round(cardH * previewScale);
+  const fileName = `${profile.username}-watchpapa.png`;
+  const handleDownload = () => handOver((blob) => downloadImage(blob, fileName), "Download failed. Try again.");
+  const handleShare = () =>
+    handOver((blob) => shareImage(blob, fileName, `${profile.username} on watchpapa`), "Share failed. Try downloading instead.");
+
+  const shown = preview?.formatName === formatName ? preview : null;
 
   return (
-    <Modal open onClose={onClose} title="Share profile" size="lg">
-      <div className="flex flex-col gap-5">
-        <PillTabs aria-label="Card format" tabs={FORMAT_OPTIONS.map((f) => ({ ...f, label: `${f.label} · ${f.hint}` }))} value={format} onChange={setFormat} size="md" fill />
-
-        {/* WYSIWYG preview — this IS the output, just at 1x scale */}
-        <div className="mx-auto flex w-full items-center justify-center" style={{ minHeight: 160, maxHeight: MAX_PREVIEW_H }}>
-          {previewLoading ? (
-            <div className="flex flex-col items-center gap-3 text-text-faint">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-border-strong border-t-brand-light" />
-              <span className="text-xs">Generating preview…</span>
-            </div>
-          ) : previewUrl ? (
-            <img
-              src={previewUrl}
-              alt="Profile card preview"
-              className="block max-h-[560px] w-full max-w-full rounded-xl border border-border object-contain shadow-lg shadow-black/30"
-              style={{ aspectRatio: `${displayW} / ${displayH}`, maxWidth: MAX_PREVIEW_W }}
-            />
+    <Modal open onClose={onClose} title="Share profile" size="md" panelClassName="sm:max-h-[94svh] md:w-fit md:max-w-full">
+      <div className="flex flex-col gap-4 md:flex-row md:gap-5">
+        <div className={cn("mx-auto shrink-0 overflow-hidden rounded-md border border-border-strong bg-surface-2 md:mx-0", PREVIEW_SIZES[formatName])}>
+          {shown?.url ? (
+            <img src={shown.url} alt="Profile card preview" className="h-full w-full" />
           ) : (
-            <span className="text-xs text-text-faint">Preview unavailable</span>
+            <div className="flex h-full items-center justify-center text-xs text-text-faint">
+              {shown ? "Preview unavailable" : "Drawing preview…"}
+            </div>
           )}
         </div>
 
-        {error && <p className="text-center text-sm text-red-400">{error}</p>}
+        <div className="flex min-w-0 flex-col gap-4 md:w-72">
+          <PillTabs aria-label="Card shape" tabs={FORMAT_TABS} value={formatName} onChange={setFormatName} fill />
 
-        <div className="flex flex-col gap-2 border-t border-border/50 pt-4 sm:flex-row-reverse">
-          <Button variant="primary" size="lg" full icon={ShareIcon} loading={busy} disabled={!hasData} onClick={handleShare}>
-            Share
-          </Button>
-          <Button variant="secondary" size="lg" full icon={DownloadIcon} loading={busy} disabled={!hasData} onClick={handleDownload}>
-            Download
-          </Button>
+          {error && <p className="text-sm text-red-400">{error}</p>}
+
+          <div className="flex flex-col gap-2">
+            <Button variant="primary" full icon={DownloadIcon} loading={busy} onClick={handleDownload}>
+              Download
+            </Button>
+            {canShareImages() && (
+              <Button variant="secondary" full icon={ShareIcon} loading={busy} onClick={handleShare}>
+                Share
+              </Button>
+            )}
+          </div>
         </div>
       </div>
     </Modal>

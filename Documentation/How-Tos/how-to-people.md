@@ -225,26 +225,25 @@ A share card is an image that shows a title or your profile. You can post it in 
 
 1. Select your avatar and then **View profile**.
 2. Select **Share** in the header of your profile. The **Share profile** window opens.
-3. Choose a format.
-   - **Story · 9:16** fits phone stories.
-   - **Square · 1:1** fits most posts.
-   - **Wide · 16:9** fits wide screens.
-4. Select **Share** to send the card to another app, or select **Download** to save the image.
+3. Choose a shape.
+   - **Story** fits phone stories.
+   - **Square** fits most posts.
+4. Select **Download** to save the image. If your device supports sharing, you can also select **Share** to send the card to another app.
 
    <p align="center">
-     <img src="../images/howto-share-2-profile.webp" alt="The Share profile window with the Story format and a preview of the profile card" width="720"><br>
+     <img src="../images/howto-share-2-profile.webp" alt="The Share profile window with a preview of the profile card" width="720"><br>
      <em>Figure 5. The Share profile window.</em>
    </p>
 
 > [!NOTE]
-> <sub>The card contains your avatar, bio, favorite titles and rating statistics.</sub>
+> <sub>The card contains your avatar, name, bio, favorite titles and rating numbers. With few favorites it also shows a chart of your ratings. With Premium, the story card names your top genres, and with Pro your top decade.</sub>
 
 > [!NOTE]
 > <sub>Only you can share your profile, unless you turn on **Allow profile sharing** in the **Privacy** section of Settings. With that switch on, other people see a **Share** button on your profile too.</sub>
 
 ### Summary
 
-Congratulations. You created a share card for a title and for your profile. The cards use the same artwork as the app, so they look alike in every format.
+Congratulations. You created a share card for a title and for your profile. The cards use the same artwork as the app.
 
 ### Next steps
 

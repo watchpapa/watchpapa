@@ -383,8 +383,8 @@ function HelpPage({ session }) {
         </p>
         <h3>Can I share my profile or a title?</h3>
         <p>
-          The <strong>Share</strong> button on your profile generates a profile card in Story,
-          Square or Wide format to download or share. Other people can only generate a card of your
+          The <strong>Share</strong> button on your profile generates a profile card in a Story or
+          Square shape to download or share. Other people can only generate a card of your
           profile if you switch on <strong>Allow profile sharing</strong> in{" "}
           <strong>Settings → Privacy</strong> (off by default). Movie and show pages have their own
           share cards, with an optional caption.

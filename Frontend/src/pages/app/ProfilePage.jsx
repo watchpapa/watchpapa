@@ -187,7 +187,7 @@ function ProfilePage({ session }) {
       </PageContainer>
 
       {shareOpen && canShare && (
-        <ProfileShareModal onClose={() => setShareOpen(false)} profile={profile} tier={tier} favourites={favourites} basic={basic} genreStats={genreStats} decadeStats={decadeStats} ownerTier={tier} />
+        <ProfileShareModal onClose={() => setShareOpen(false)} profile={profile} favourites={favourites} basic={basic} genreStats={genreStats} decadeStats={decadeStats} />
       )}
     </AppLayout>
   );
