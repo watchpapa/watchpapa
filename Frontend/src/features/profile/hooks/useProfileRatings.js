@@ -3,7 +3,7 @@ import { supabase } from "../../../lib/supabase.js";
 import { useContentBatch } from "../../content/hooks/useContentBatch.js";
 import { cardKey, itemFromRow } from "../../content/lib/keys.js";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 100;
 
 export const RATING_ROW_SELECT =
   "id, value, created_at, media_type, tmdb_id, tmdb_show_id, season_number, episode_number";
