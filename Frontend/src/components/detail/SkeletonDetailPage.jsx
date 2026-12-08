@@ -1,30 +1,26 @@
 import { Skeleton } from "../ui/Skeleton.jsx";
 
-// Mirrors DetailPageLayout: hero (poster + title + actions) → panel → content.
+// Mirrors DetailPageLayout: still, poster and title over its edge, then the
+// activity column beside the content.
 function SkeletonDetailPage() {
   return (
-    <div className="mx-auto w-full max-w-[1400px] 3xl:max-w-[1600px]" aria-busy="true" aria-label="Loading">
-      <div className="-mx-3 mb-4 flex gap-4 bg-surface/60 px-3 py-4 sm:-mx-5 sm:px-5 sm:py-6 lg:mx-0 lg:rounded-3xl lg:px-6">
-        <Skeleton className="aspect-[2/3] w-[104px] shrink-0 rounded-2xl xs:w-[120px] sm:w-[150px] lg:hidden" />
-        <div className="flex min-w-0 flex-1 flex-col justify-end gap-3">
-          <Skeleton className="h-7 w-2/3 sm:h-9" />
-          <Skeleton className="h-4 w-1/3" />
-          <div className="flex gap-2">
-            <Skeleton className="h-10 w-24 rounded-full" />
-            <Skeleton className="h-10 w-28 rounded-full" />
-          </div>
+    <div className="mx-auto w-full max-w-[1600px]" aria-busy="true" aria-label="Loading">
+      <Skeleton className="-mt-5 h-52 rounded-md sm:-mt-6 sm:h-72 lg:h-[400px]" />
+      <div className="relative -mt-16 mb-8 flex items-end gap-4 px-3 sm:-mt-32 sm:gap-8 lg:-mt-56">
+        <Skeleton className="aspect-[2/3] w-[104px] shrink-0 rounded-md bg-surface-4 xs:w-[120px] sm:w-[170px] lg:w-[240px]" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3 pb-1">
+          <Skeleton className="h-8 w-2/3 bg-surface-4 sm:h-14" />
+          <Skeleton className="h-4 w-1/3 bg-surface-4" />
+          <Skeleton className="h-11 w-28 rounded-md bg-surface-4" />
         </div>
       </div>
-      <div className="flex gap-6">
-        <div className="hidden w-[264px] shrink-0 flex-col gap-4 lg:flex xl:w-[284px]">
-          <Skeleton className="aspect-[2/3] w-full rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
-        </div>
-        <div className="min-w-0 flex-1 space-y-4">
-          <Skeleton className="h-48 rounded-2xl lg:hidden" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-20 rounded-2xl" />
-          <Skeleton className="h-44 rounded-2xl" />
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <Skeleton className="h-56 rounded-md" />
+        <div className="space-y-4">
+          <Skeleton className="h-6 w-3/4" />
+          <Skeleton className="h-6 w-2/3" />
+          <Skeleton className="h-6 w-1/2" />
+          <Skeleton className="h-64 rounded-md" />
         </div>
       </div>
     </div>

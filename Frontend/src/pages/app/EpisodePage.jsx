@@ -15,58 +15,14 @@ import { showFollowBlock } from "../../lib/followGate.js";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
+import Story from "../../components/detail/Story.jsx";
+import FactList from "../../components/detail/FactList.jsx";
+import EpisodeList from "../../components/detail/EpisodeList.jsx";
+import PrevNext from "../../components/detail/PrevNext.jsx";
+import { longDate } from "../../lib/dates.js";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { tvEpisodeJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
-import { ChevronLeftIcon, ChevronRightIcon, TvIcon } from "../../components/icons/index.jsx";
-
-function fmtDate(val) {
-  if (!val) return "—";
-  return new Date(val).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-function Still({ path, alt, className = "" }) {
-  const src = tmdbImg(path, "w185");
-  return (
-    <div className={`shrink-0 overflow-hidden rounded-lg border border-border bg-surface-4 ${className}`}>
-      {src ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
-      ) : (
-        <div className="flex h-full w-full items-center justify-center text-border-strong"><TvIcon size={16} /></div>
-      )}
-    </div>
-  );
-}
-
-function SiblingRow({ ep, showId, seasonNumber }) {
-  return (
-    <Link
-      to={`/shows/${showId}/seasons/${seasonNumber}/episodes/${ep.episode_number}`}
-      className="flex items-center gap-3 rounded-xl border border-border/50 bg-surface p-3 transition hover:border-border-strong hover:bg-surface-2"
-    >
-      <Still path={ep.poster_path} alt={ep.name} className="h-12 w-20" />
-      <div className="min-w-0 flex-1">
-        <p className="text-xs text-text-dim">Ep. {ep.episode_number}</p>
-        <p className="line-clamp-1 font-semibold leading-tight text-white">{ep.name}</p>
-      </div>
-      <ChevronRightIcon size={16} className="shrink-0 text-border-strong" />
-    </Link>
-  );
-}
-
-function NavCard({ to, label, ep, dir }) {
-  return (
-    <Link to={to} className="flex flex-1 items-center gap-3 rounded-xl border border-border/50 bg-surface p-3 transition hover:border-border-strong hover:bg-surface-2">
-      {dir === "prev" && <ChevronLeftIcon size={16} className="shrink-0 text-border-strong" />}
-      {dir === "prev" && <Still path={ep.poster_path} alt={ep.name} className="hidden h-14 w-24 sm:block" />}
-      <div className={`min-w-0 flex-1 ${dir === "next" ? "text-right" : ""}`}>
-        <p className="text-xs first-letter:capitalize text-text-dim">{label}</p>
-        <p className="line-clamp-2 text-xs font-semibold text-white">Ep. {ep.episode_number}: {ep.name}</p>
-      </div>
-      {dir === "next" && <Still path={ep.poster_path} alt={ep.name} className="hidden h-14 w-24 sm:block" />}
-      {dir === "next" && <ChevronRightIcon size={16} className="shrink-0 text-border-strong" />}
-    </Link>
-  );
-}
+import { TvIcon } from "../../components/icons/index.jsx";
 
 function EpisodePage({ session }) {
   const { id: showId, seasonNumber, episodeNumber } = useParams();
@@ -98,21 +54,23 @@ function EpisodePage({ session }) {
 
   const details = [
     ["Runtime", episode.runtime ? `${episode.runtime}m` : "—"],
-    ["Air date", fmtDate(episode.air_date)],
+    ["Air date", longDate(episode.air_date)],
     ["Episode", `${episode.episode_number}${totalEps ? ` of ${totalEps}` : ""}`],
   ];
   const meta = [
     <span key="code" className="font-mono font-semibold text-text">{code}</span>,
-    episode.air_date && <span key="d">{fmtDate(episode.air_date)}</span>,
+    episode.air_date && <span key="d">{longDate(episode.air_date)}</span>,
     episode.runtime && <span key="r">{episode.runtime}m</span>,
   ];
 
+  const neighbour = (other) => other && { title: `${other.episode_number}. ${other.name}`, to: `/shows/${showId}/seasons/${seasonNumber}/episodes/${other.episode_number}` };
+
   const still = (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-surface-4">
+    <div className="relative aspect-video w-full overflow-hidden rounded-md border border-border bg-surface-4">
       {episode.poster_path ? (
         <img src={tmdbImg(episode.poster_path, "w300")} alt={episode.name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-surface-3 to-surface text-border-strong">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-text-faint">
           <TvIcon size={32} />
         </div>
       )}
@@ -139,7 +97,7 @@ function EpisodePage({ session }) {
           </>
         }
         meta={meta}
-        backdropPath={episode.poster_path ?? show.backdrop_path}
+        backdropPath={show.backdrop_path ?? episode.poster_path}
         poster={<div className="w-full lg:w-auto">{still}</div>}
         actions={<FollowButton isFollowing={isFollowing} onToggle={handleFollow} blockedLabel={followBlockedLabel} />}
         panel={
@@ -156,48 +114,32 @@ function EpisodePage({ session }) {
             }}
           />
         }
-      >
-        {episode.overview && (
-          <ContentPanel label="Overview">
-            <p className="text-sm leading-relaxed text-text">{episode.overview}</p>
+        aside={
+          <ContentPanel label="Details">
+            <FactList facts={details} />
           </ContentPanel>
+        }
+        after={(cast.length > 0 || crew.length > 0) && (
+          <>
+            {cast.length > 0 && (
+              <ContentPanel label="Cast">
+                <CastGrid credits={cast} />
+              </ContentPanel>
+            )}
+            {crew.length > 0 && (
+              <ContentPanel label="Crew">
+                <CrewSection crew={crew} />
+              </ContentPanel>
+            )}
+          </>
         )}
-
-        {(prevEp || nextEp) && (
-          <div className="flex gap-3">
-            {prevEp && <NavCard dir="prev" label="Previous episode" ep={prevEp} to={`/shows/${showId}/seasons/${seasonNumber}/episodes/${prevEp.episode_number}`} />}
-            {nextEp && <NavCard dir="next" label="Next episode" ep={nextEp} to={`/shows/${showId}/seasons/${seasonNumber}/episodes/${nextEp.episode_number}`} />}
-          </div>
-        )}
-
-        <ContentPanel label="Details">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            {details.map(([k, v]) => (
-              <div key={k} className="flex gap-2">
-                <dt className="shrink-0 font-semibold text-heading">{k}:</dt>
-                <dd className="min-w-0 text-text">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </ContentPanel>
+      >
+        <Story overview={episode.overview} />
+        <PrevNext noun="episode" previous={neighbour(prevEp)} next={neighbour(nextEp)} />
 
         {siblings.length > 0 && (
-          <ContentPanel label="Other Episodes">
-            <div className="grid max-h-96 grid-cols-1 gap-2 overflow-y-auto pr-1 xl:grid-cols-2">
-              {siblings.map((ep) => <SiblingRow key={ep.id} ep={ep} showId={showId} seasonNumber={seasonNumber} />)}
-            </div>
-          </ContentPanel>
-        )}
-
-        {cast.length > 0 && (
-          <ContentPanel label="Cast">
-            <CastGrid credits={cast} />
-          </ContentPanel>
-        )}
-
-        {crew.length > 0 && (
-          <ContentPanel label="Crew">
-            <CrewSection crew={crew} />
+          <ContentPanel label="Other episodes">
+            <EpisodeList episodes={siblings} showId={showId} seasonNumber={seasonNumber} />
           </ContentPanel>
         )}
       </DetailPageLayout>

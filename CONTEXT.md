@@ -127,10 +127,10 @@ watchpapa/
 │   │   │   └── AvatarPicker.jsx      # Avatar section on /profile/edit — initials (default, any tier) / TMDB movie or show poster (any tier, via MediaSearchModal) / cropped photo upload (Pro+ only, react-easy-crop) — see useEditProfile.js
 │   │   │   # Also: ProfileFavourites, FavouritesEditor, ProfileStats (tier-gated blur), ProfileRatingCard
 │   │   ├── detail/
-│   │   │   ├── generateMediaShareCard.js # Canvas generator for movie/show share cards (3 formats: story 9:16, square 1:1, wide 16:9; 3 detail levels: minimal/standard/rich). Loads poster via TMDB + logo, renders hearts if user rated
-│   │   │   └── MediaShareModal.jsx # Format + detail level selectors (pill buttons), live preview, Download (4K) + Share buttons. Internally calls useRating to fetch user's rating for the media
+│   │   │   ├── generateMediaShareCard.js # Canvas generator for the movie/show share card (story 9:16 only; optional caption). Black and white: uncropped poster, title and the user's hearts under its left edge
+│   │   │   └── MediaShareModal.jsx # Preview beside the controls from md (stacked on phones), caption, Download (3x) + Share. Internally calls useRating to fetch user's rating for the media
 │   │   ├── layout/                   # navigation.js (the IA: BROWSE/MORE/LIBRARY/SOCIAL/ACCOUNT link lists + useNavModel), Navbar (logo · text nav md+ with "More ▾" popover · search field lg+ / icon panel below · Radar · bell · account), AccountMenu (AccountMenuContent + AccountMenuButton: click-to-open avatar → Popover md+ / Sheet <md), MobileDrawer (left Sheet, every destination grouped), BottomTabBar (<md: Home · Browse · Search/My Services (per-user pref, Pro+ only) · Radar · You), NotificationBell (Popover, unread from CurrentUserContext), Footer, Breadcrumbs, PosterBackground
-│   │   ├── ui/                       # Button, Input, Toggle, Select, Avatar, MediaSearchModal (movie/show search picker, shared by FavouritesEditor [both] + AvatarPicker [movies only]), OtpInput, PageHead, RichTextEditor, OverLimitBanner, …
+│   │   ├── ui/                       # Button, Input, Toggle, Select, Avatar, MediaSearchModal (movie/show search picker, shared by FavouritesEditor [both] + AvatarPicker [movies only]), OtpInput, PageHead, RichTextEditor, OverLimitBanner, ScrollBox (list that scrolls inside a limited height, with a fade while there is more below), …
 │   │   ├── detail/                   # DetailPageLayout (hero + single-mount activity aside; see "Detail pages" below), DetailHero, MediaActionPanel, PosterCard (download button in the corner — fetches via tmdbImgProxied/`/api/image-proxy` at `original` size, since the raw TMDB CDN URL isn't fetchable cross-origin; shared by Movie/Show/Season/CollectionPage), CastGrid, FollowButton (blockedLabel prop), WhereToWatch (streaming-provider panel), AdminResyncButton (admin-only, role 4; shown on Movie/Show/Person pages), …
 │   │   ├── home/                     # MediaCard, MediaGrid, MediaRow, ContentHero, ComingSoonList, QuickFollow, HeroBanner, SearchBar (autoFocus prop for the Navbar dropdown; also used inline on AppHomePage/MoviesPage/ShowsPage)
 │   │   ├── auth/                     # AdminRoute (route guard)
@@ -673,7 +673,9 @@ where they mention a colour or effect, `design.md` wins.
   block shown while loading. Cards follow through `QuickFollow`. The home lead's description line
   needs `overview` on Worker cards (`worker/src/tmdb/cards.js`).
 - **Title pages**: `DetailPageLayout` takes `title, subtitle, meta[], backdropPath, poster, actions,
-  panel, aside, after, children`. `Story` (tagline + synopsis), `FactList` (details), `CastGrid`
+  panel, aside, after, children`. `Story` (tagline + synopsis), `FactList` (details), `EpisodeList` (ruled episode rows, season and
+  episode pages; scrolls inside its section through `ui/ScrollBox`, as do the show page's seasons and
+  Coming soon), `PrevNext`, dates through `lib/dates.js`, `CastGrid`
   (first 12), `CrewSection` (first two departments).
 
 ### UI foundations (2026-09 redesign)
@@ -750,8 +752,8 @@ where they mention a colour or effect, `design.md` wins.
   (Activity, Find People, Observe Requests [pending badge], Notifications [unread badge]), Account
   (Edit profile, Settings, Plan & rewards), Admin panel (role 4), Sign out.
 - **Header** (`Navbar.jsx`): `<md` → ☰ (opens `MobileDrawer`), logo, search icon, bell, avatar
-  (signed out: Sign in). `md+` → text nav + More, Radar icon, Register. `lg+` → inline dense
-  `SearchBar` (200px, 300px at `xl`). Rotated phones (`landscape-short:`) shrink it to 48px.
+  (signed out: Sign in). `md+` → text nav + More, Radar icon, Register. `xl+` → inline dense
+  `SearchBar` (280px, 300px at `2xl`); below `xl` a search icon opens a panel. Rotated phones (`landscape-short:`) shrink it to 48px.
 - **Account menu** (`AccountMenu.jsx`): click-to-open on every device (the old hover-open /
   click-navigates split is gone). Identity card (links to `/u/:username`) → one "Invite friends"
   row (copy + share) → Library / Social / Account groups → Admin → Sign out. Renders as a

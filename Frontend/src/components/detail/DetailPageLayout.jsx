@@ -25,11 +25,12 @@ function DetailPageLayout({ title, subtitle, meta, backdropPath, poster, actions
       <div
         aria-hidden={!heroGone}
         className={cn(
-          "pointer-events-none fixed inset-x-0 top-14 z-30 border-b border-border bg-bg transition-[transform,opacity] duration-200 landscape-short:top-12",
+          "pointer-events-none fixed inset-x-0 top-14 z-30 border-b border-border bg-bg px-3 transition-[transform,opacity] duration-200 sm:px-5 lg:px-8 landscape-short:top-12",
           heroGone ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0",
         )}
       >
-        <p className="mx-auto max-w-[1600px] truncate px-4 py-2 text-sm font-bold text-white sm:px-6 xl:px-0">{title}</p>
+        {/* Same side padding and width as the page, so the title lines up with it. */}
+        <p className="mx-auto max-w-[1600px] truncate py-2 text-sm font-bold text-white">{title}</p>
       </div>
 
       <DetailHero heroRef={heroRef} title={title} subtitle={subtitle} meta={meta} backdropPath={backdropPath} poster={poster} actions={actions} />
@@ -42,7 +43,7 @@ function DetailPageLayout({ title, subtitle, meta, backdropPath, poster, actions
       >
         {panel && <div className="min-w-0 lg:col-start-1 lg:row-span-3">{panel}</div>}
         <div className={cn("min-w-0 space-y-8 lg:col-start-2", !panel && "lg:col-span-2 lg:col-start-1")}>{children}</div>
-        {aside && <div className="min-w-0 space-y-8 lg:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">{aside}</div>}
+        {aside && <div className={cn("min-w-0 space-y-8 lg:col-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1", !panel && "lg:col-span-2 lg:col-start-1 xl:col-span-1 xl:col-start-3")}>{aside}</div>}
         {after && <div className={cn("min-w-0 space-y-8 lg:col-start-2", !panel && "lg:col-span-2 lg:col-start-1")}>{after}</div>}
       </div>
     </div>

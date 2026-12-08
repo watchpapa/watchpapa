@@ -8,6 +8,7 @@
 /* Hallmark · waive 49b · every wrapped link is a film or show title from TMDB · titles of movies and shows are content, so they wrap under the poster rather than being cut */
 /* Hallmark · dropped onClick={() => handleDotClick(index)}, onClick={current.onFollowToggle}, onClick={handleFollow}, onMouseEnter={() => setHovering(true)}, onMouseLeave={() => setHovering(false)} · the feature carousel is a static block now, and both follow buttons call the same toggle through FollowButton and QuickFollow */
 /* Hallmark · reworded "Discover, Track & Rate Movies & TV Shows" to "Discover, track and rate movies and TV shows" · sentence case */
+/* Hallmark · waive 25 · the biography paragraph is capped at 68ch and clamped to six lines · the check divides the whole biography by the visible lines, so the measure it reports is not the one on screen */
 /* Hallmark · answered F19 · extrabold heads, bold titles, semibold controls and regular text each mark a different job on a dense app screen */
 @import "tailwindcss";
 

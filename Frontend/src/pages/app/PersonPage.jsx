@@ -4,6 +4,10 @@ import AppLayout from "../../layouts/AppLayout.jsx";
 import DetailPageLayout from "../../components/detail/DetailPageLayout.jsx";
 import ContentPanel from "../../components/detail/ContentPanel.jsx";
 import SkeletonDetailPage from "../../components/detail/SkeletonDetailPage.jsx";
+import FactList from "../../components/detail/FactList.jsx";
+import Button from "../../components/ui/Button.jsx";
+import { cn } from "../../lib/cn.js";
+import { longDate } from "../../lib/dates.js";
 import { usePersonData } from "../../features/person/hooks/usePersonData.js";
 import { SORTS, sortCredits, filterCredits } from "../../features/person/lib/filmography.js";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -16,21 +20,34 @@ import { personJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 import { ageFromDate } from "../../lib/validate.js";
 import { FilmIcon, UserIcon } from "../../components/icons/index.jsx";
 
-function fmt(val, fallback = "—") { return val ?? fallback; }
+const CREDITS_SHOWN = 40;
+// Longer biographies start folded, so the filmography is not pages away.
+const LONG_BIO_CHARS = 600;
+const RATING_MIN_VOTES = 20;
 
-function fmtDate(val) {
-  if (!val) return "—";
-  return new Date(val).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+function Biography({ text }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const isLong = text.length > LONG_BIO_CHARS;
+  return (
+    <div className="max-w-[68ch]">
+      <p className={cn("whitespace-pre-line text-base leading-relaxed text-text", isLong && !isOpen && "line-clamp-6")}>{text}</p>
+      {isLong && (
+        <Button variant="outline" size="sm" className="mt-3" aria-expanded={isOpen} onClick={() => setIsOpen((v) => !v)}>
+          {isOpen ? "Show less" : "Read the full biography"}
+        </Button>
+      )}
+    </div>
+  );
 }
 
 function ProfilePicture({ name, profilePath }) {
   const imgSrc = tmdbImg(profilePath, "w342");
   return (
-    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-2xl border border-border bg-surface-4">
+    <div className="relative aspect-[2/3] w-full overflow-hidden rounded-md border border-border bg-surface-4">
       {imgSrc ? (
         <img src={imgSrc} alt={name} className="h-full w-full object-cover" loading="lazy" />
       ) : (
-        <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-b from-surface-3 to-surface px-4 text-border-strong">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-text-faint">
           <UserIcon size={40} />
           <span className="line-clamp-4 text-center text-sm font-medium leading-tight">{name}</span>
         </div>
@@ -39,38 +56,33 @@ function ProfilePicture({ name, profilePath }) {
   );
 }
 
-function FilmographyCard({ credit }) {
+function FilmographyRow({ credit }) {
   const imgSrc = tmdbImg(credit.posterPath, "w185");
   const to = credit.type === "movie" ? `/movies/${credit.mediaId}` : `/shows/${credit.mediaId}`;
   const roleText = credit.roles.length > 0 ? `as ${[...new Set(credit.roles)].join(" / ")}` : null;
-  const jobText = credit.jobs.length > 0 ? [...new Set(credit.jobs.map((j) => j.job))].join(" · ") : null;
-  const subtitle = [roleText, jobText].filter(Boolean).join(" · ") || "—";
-  const showRating = credit.voteCount >= 20;
+  const jobText = credit.jobs.length > 0 ? [...new Set(credit.jobs.map((j) => j.job))].join(", ") : null;
+  const part = [roleText, jobText].filter(Boolean).join(", ");
 
   return (
-    <Link to={to} className="flex items-center gap-3 rounded-xl border border-border/50 bg-surface p-3 transition hover:border-border-strong hover:bg-surface-2">
-      <div className="h-16 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-4">
-        {imgSrc ? (
-          <img src={imgSrc} alt={credit.title} className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-border-strong"><FilmIcon size={14} /></div>
+    <li className="border-b border-border">
+      <Link to={to} className="group flex items-center gap-3 py-2 transition-colors hover:bg-surface-2">
+        <span className="w-11 shrink-0 text-sm font-extrabold tabular-nums text-white">{credit.year ?? "—"}</span>
+        <span className="flex h-16 w-11 shrink-0 items-center justify-center overflow-hidden rounded-sm bg-surface-3 text-text-faint">
+          {imgSrc ? <img src={imgSrc} alt="" className="h-full w-full object-cover" loading="lazy" /> : <FilmIcon size={14} />}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="line-clamp-1 font-bold leading-tight text-white underline-offset-4 group-hover:underline">{credit.title}</span>
+          {part && <span className="line-clamp-1 text-sm text-text-muted">{part}</span>}
+          <span className="flex flex-wrap gap-x-4 text-xs text-text-muted">
+            <span>{credit.type === "movie" ? "Movie" : "Show"}</span>
+            {credit.type === "show" && credit.episodeCount ? <span>{credit.episodeCount} episode{credit.episodeCount !== 1 ? "s" : ""}</span> : null}
+          </span>
+        </span>
+        {credit.voteCount >= RATING_MIN_VOTES && (
+          <span className="shrink-0 text-sm text-text">{credit.voteAverage.toFixed(1)}/10</span>
         )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="line-clamp-1 font-semibold leading-tight text-white">
-          {credit.title}
-          {credit.year && <span className="ml-1.5 font-normal text-text-dim">({credit.year})</span>}
-        </p>
-        <p className="line-clamp-1 text-xs text-text-dim">{subtitle}</p>
-        <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className={credit.type === "movie" ? "text-text-muted" : "text-text-muted"}>{credit.type === "movie" ? "Movie" : "Show"}</span>
-          {credit.type === "show" && credit.episodeCount ? <span className="text-text-faint">· {credit.episodeCount} eps</span> : null}
-        </p>
-      </div>
-      {showRating && (
-        <span className="shrink-0 rounded-full bg-surface-3 px-2 py-0.5 text-xs font-bold text-white">★ {credit.voteAverage.toFixed(1)}</span>
-      )}
-    </Link>
+      </Link>
+    </li>
   );
 }
 
@@ -80,6 +92,7 @@ function PersonPage({ session, showAdult }) {
   const [sort, setSort] = useState("newest");
   const [kind, setKind] = useState("all");
   const [department, setDepartment] = useState("all");
+  const [showAllCredits, setShowAllCredits] = useState(false);
 
   const filmography = useMemo(
     () => sortCredits(filterCredits(credits, { kind, department }), sort),
@@ -100,9 +113,17 @@ function PersonPage({ session, showAdult }) {
   const age = person.birthday && !person.deathday ? ageFromDate(person.birthday) : null;
   const meta = [
     knownForDepartment && <span key="k">{knownForDepartment}</span>,
-    person.birthday && <span key="b">Born {fmtDate(person.birthday)}{age != null ? ` (${age})` : ""}</span>,
-    person.deathday && <span key="d">Died {fmtDate(person.deathday)}</span>,
+    person.birthday && <span key="b">Born {longDate(person.birthday)}{age != null ? ` (${age})` : ""}</span>,
+    person.deathday && <span key="d">Died {longDate(person.deathday)}</span>,
     person.place_of_birth && <span key="p">{person.place_of_birth}</span>,
+  ];
+
+  const facts = [
+    ...(nicknames.length > 0 ? [["Also known as", nicknames.join(", ")]] : []),
+    ...(knownForDepartment ? [["Known for", knownForDepartment]] : []),
+    ["Birthday", longDate(person.birthday)],
+    ["Place of birth", person.place_of_birth ?? "—"],
+    ...(person.deathday ? [["Died", longDate(person.deathday)]] : []),
   ];
 
   return (
@@ -119,10 +140,15 @@ function PersonPage({ session, showAdult }) {
         subtitle={nicknames.length > 0 ? `Also known as ${nicknames.slice(0, 3).join(", ")}` : undefined}
         meta={meta}
         poster={<ProfilePicture name={person.name} profilePath={person.profile_path} />}
+        aside={
+          <ContentPanel label="Details">
+            <FactList facts={facts} />
+          </ContentPanel>
+        }
       >
         {person.biography && (
-          <ContentPanel label="Bio">
-            <p className="whitespace-pre-line text-sm leading-relaxed text-text">{person.biography}</p>
+          <ContentPanel label="Biography">
+            <Biography key={id} text={person.biography} />
           </ContentPanel>
         )}
 
@@ -158,30 +184,20 @@ function PersonPage({ session, showAdult }) {
             {filmography.length === 0 ? (
               <EmptyState compact title="Nothing matches this filter." />
             ) : (
-              <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
-                {filmography.map((c) => <FilmographyCard key={c.key} credit={c} />)}
-              </div>
+              <>
+                <ol className="grid grid-cols-1 gap-x-8 2xl:grid-cols-2">
+                  {(showAllCredits ? filmography : filmography.slice(0, CREDITS_SHOWN)).map((c) => <FilmographyRow key={c.key} credit={c} />)}
+                </ol>
+                {filmography.length > CREDITS_SHOWN && (
+                  <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAllCredits((v) => !v)}>
+                    {showAllCredits ? "Show fewer" : `Show all ${filmography.length}`}
+                  </Button>
+                )}
+              </>
             )}
           </ContentPanel>
         )}
 
-        <ContentPanel label="Details">
-          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            {[
-              ["Name", fmt(person.name)],
-              ...(nicknames.length > 0 ? [["Also known as", nicknames.join(", ")]] : []),
-              ...(knownForDepartment ? [["Known for", knownForDepartment]] : []),
-              ["Birthday", fmtDate(person.birthday)],
-              ["Place of birth", fmt(person.place_of_birth)],
-              ...(person.deathday ? [["Died", fmtDate(person.deathday)]] : []),
-            ].map(([k, v]) => (
-              <div key={k} className="flex gap-2">
-                <dt className="shrink-0 font-semibold text-heading">{k}:</dt>
-                <dd className="min-w-0 break-words text-text">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </ContentPanel>
       </DetailPageLayout>
     </AppLayout>
   );

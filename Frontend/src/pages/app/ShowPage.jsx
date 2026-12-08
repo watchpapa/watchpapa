@@ -19,7 +19,7 @@ import WhereToWatch from "../../components/detail/WhereToWatch.jsx";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
-import Button from "../../components/ui/Button.jsx";
+import ScrollBox from "../../components/ui/ScrollBox.jsx";
 import { MediaShareModal } from "../../components/detail/MediaShareModal.jsx";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 import { tvSeriesJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
@@ -63,7 +63,6 @@ function SeasonRow({ season, showId }) {
 
 function ShowPage({ session, showAdult }) {
   const { id } = useParams();
-  const [showAllSeasons, setShowAllSeasons] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const { show, genres, seasons, cast, crew, isFollowing, followLimitError, clearFollowLimitError, isLoading, error, toggleFollow } = useShowData(id, session, showAdult);
@@ -106,8 +105,6 @@ function ShowPage({ session, showAdult }) {
     genres.length > 0 && <span key="g">{genres.map((g) => g.name).join(", ")}</span>,
     show.certification && <CertBadge key="c" kind="tv" region={show.certification_region} value={show.certification} />,
   ];
-
-  const visibleSeasons = showAllSeasons ? seasons : seasons.slice(0, 5);
 
   return (
     <AppLayout session={session} breadcrumbs={breadcrumbs}>
@@ -177,14 +174,11 @@ function ShowPage({ session, showAdult }) {
 
         {seasons.length > 0 && (
           <ContentPanel label="Seasons and episodes">
-            <div>
-              {visibleSeasons.map((s) => <SeasonRow key={s.id} season={s} showId={id} />)}
-            </div>
-            {seasons.length > 5 && (
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => setShowAllSeasons((v) => !v)}>
-                {showAllSeasons ? "Show less" : `Show all ${seasons.length} seasons`}
-              </Button>
-            )}
+            <ScrollBox className="max-h-[min(36rem,70svh)]">
+              <div>
+                {seasons.map((s) => <SeasonRow key={s.id} season={s} showId={id} />)}
+              </div>
+            </ScrollBox>
           </ContentPanel>
         )}
       </DetailPageLayout>

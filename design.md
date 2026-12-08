@@ -3,8 +3,8 @@
 The look of the frontend since the redesign on the `redesign/hallmark` branch. The tokens live in
 [Frontend/src/styles/globals.css](Frontend/src/styles/globals.css); this file says how to use them.
 
-**State:** the navigation, home, movie page and show page are laid out in this style. The other
-pages have the new colours and font but their old layouts.
+**State:** the navigation, home, movie, show, season, episode and person pages are laid out in this
+style. The other pages have the new colours and font but their old layouts.
 
 ## Idea
 
@@ -18,7 +18,8 @@ compete with them. The purple gradient logo is the only exception.
   switches. There is no accent colour.
 - `field` is the edge of form fields; it stays at 3:1 against the page.
 - Red, amber and green appear only where they mean something (danger, warning, success).
-- Share-card images keep their own colours: they are pictures, not interface.
+- The movie and show share card follows the same rules. The profile and recap cards still use the
+  old colours.
 
 ## Type
 
@@ -40,7 +41,9 @@ spaced capital labels. Headings are extrabold or black; text is regular.
   Coming soon takes the same height and scrolls inside.
 - **Title page:** wide still, poster and title over its lower edge, then three columns: your
   activity, the story with cast and crew, then where to watch and details.
+- **Lists of titles or episodes:** ruled rows with the picture on the left, never a grid of boxes.
 - **Following:** a small square button on posters and list rows. Where following is not possible,
   say why in words instead of showing a disabled button.
-- **Long lists:** show the first part and a "Show all" button (cast, crew, seasons). A list beside
-  another column scrolls instead, so the two columns stay level.
+- **Long lists:** seasons, episodes and Coming soon scroll inside their section (`ScrollBox`), with a
+  fade while there is more below. Cast, crew and filmography show the first part and a "Show all"
+  button.
