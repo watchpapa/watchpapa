@@ -4,8 +4,6 @@
     "src/insights",
     "src/calendar",
     "src/referral",
-    "src/lib/csv.js",
-    "src/lib/letterboxdUri.js",
     "src/alerts.js",
     "src/audit.js",
     "src/auditActions.js",
@@ -37,7 +35,9 @@
     "src/routes/meta.js",
     "src/lib/meta.js",
     "src/lib/structuredData.js",
-    "src/tmdb"
+    "src/tmdb",
+    "src/pageMeta",
+    "src/lib"
   ],
   "minLines": 3,
   "minTokens": 20,

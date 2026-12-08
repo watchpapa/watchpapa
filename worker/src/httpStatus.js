@@ -1,3 +1,4 @@
+export const OK = 200;
 export const CREATED = 201;
 export const BAD_REQUEST = 400;
 export const UNAUTHORIZED = 401;
@@ -7,4 +8,5 @@ export const CONFLICT = 409;
 export const GONE = 410;
 export const TOO_MANY_REQUESTS = 429;
 export const INTERNAL_SERVER_ERROR = 500;
+export const BAD_GATEWAY = 502;
 export const SERVICE_UNAVAILABLE = 503;

@@ -117,6 +117,7 @@ export default [
       "src/routes/import.js",
       "src/rewards/**/*.js",
       "src/admin/**/*.js",
+      "src/pageMeta/**/*.js",
       "src/announcements/**/*.js",
       "test/nsfw.test.js",
       "test/client.test.js",

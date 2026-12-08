@@ -6,129 +6,136 @@
 
 const BASE_URL = "https://watchpapa.tv";
 const TMDB_IMG = "https://image.tmdb.org/t/p";
+const MAX_BIOGRAPHY_LENGTH = 500;
+const MAX_COLLECTION_PARTS = 20;
 
 export function img(path, size = "w500") {
   return path ? `${TMDB_IMG}/${size}${path}` : null;
 }
 
+// A property is only stated when there is something to say.
+const whenSet = (properties) =>
+  Object.fromEntries(Object.entries(properties).filter(([, value]) => value));
+
+const thing = (type) => ({
+  "@context": "https://schema.org",
+  "@type": type,
+});
+
+const tmdbId = (entity) => ({
+  "@type": "PropertyValue",
+  name: "TMDB ID",
+  value: String(entity.tmdb_id),
+});
+
+const genreNames = (entity) =>
+  entity.genres?.length > 0 ? entity.genres.map((genre) => genre.name) : null;
+
+const seriesOf = (show) =>
+  show?.name ? { "@type": "TVSeries", name: show.name } : null;
+
 export function movieJsonLd(movie) {
   return {
-    "@context": "https://schema.org",
-    "@type": "Movie",
+    ...thing("Movie"),
     name: movie.title,
-    ...(movie.overview && { description: movie.overview }),
-    ...(movie.release_date && { datePublished: movie.release_date }),
-    ...(movie.poster_path && { image: img(movie.poster_path, "w500") }),
-    ...(movie.runtime && { duration: `PT${movie.runtime}M` }),
-    ...(movie.genres?.length > 0 && { genre: movie.genres.map((g) => g.name) }),
-    identifier: {
-      "@type": "PropertyValue",
-      name: "TMDB ID",
-      value: String(movie.tmdb_id),
-    },
+    ...whenSet({
+      description: movie.overview,
+      datePublished: movie.release_date,
+      image: img(movie.poster_path),
+      duration: movie.runtime ? `PT${movie.runtime}M` : null,
+      genre: genreNames(movie),
+    }),
+    identifier: tmdbId(movie),
   };
 }
 
 export function tvSeriesJsonLd(show) {
   return {
-    "@context": "https://schema.org",
-    "@type": "TVSeries",
+    ...thing("TVSeries"),
     name: show.name,
-    ...(show.overview && { description: show.overview }),
-    ...(show.first_air_date && { datePublished: show.first_air_date }),
-    ...(show.status === "Ended" &&
-      show.last_air_date && { endDate: show.last_air_date }),
-    ...(show.poster_path && { image: img(show.poster_path, "w500") }),
-    ...(show.number_of_seasons && { numberOfSeasons: show.number_of_seasons }),
-    ...(show.number_of_episodes && {
+    ...whenSet({
+      description: show.overview,
+      datePublished: show.first_air_date,
+      endDate: show.status === "Ended" ? show.last_air_date : null,
+      image: img(show.poster_path),
+      numberOfSeasons: show.number_of_seasons,
       numberOfEpisodes: show.number_of_episodes,
+      genre: genreNames(show),
     }),
-    ...(show.genres?.length > 0 && { genre: show.genres.map((g) => g.name) }),
-    identifier: {
-      "@type": "PropertyValue",
-      name: "TMDB ID",
-      value: String(show.tmdb_id),
-    },
+    identifier: tmdbId(show),
   };
 }
 
 export function tvSeasonJsonLd(season, show) {
   return {
-    "@context": "https://schema.org",
-    "@type": "TVSeason",
+    ...thing("TVSeason"),
     name: season.name,
     seasonNumber: season.season_number,
-    ...(season.overview && { description: season.overview }),
-    ...(season.air_date && { datePublished: season.air_date }),
-    ...(season.poster_path && { image: img(season.poster_path, "w500") }),
-    ...(show?.name && {
-      partOfSeries: { "@type": "TVSeries", name: show.name },
+    ...whenSet({
+      description: season.overview,
+      datePublished: season.air_date,
+      image: img(season.poster_path),
+      partOfSeries: seriesOf(show),
     }),
   };
 }
 
 export function tvEpisodeJsonLd(episode, season, show) {
   return {
-    "@context": "https://schema.org",
-    "@type": "TVEpisode",
+    ...thing("TVEpisode"),
     name: episode.name,
     episodeNumber: episode.episode_number,
-    ...(season && {
-      partOfSeason: { "@type": "TVSeason", seasonNumber: season.season_number },
+    ...whenSet({
+      partOfSeason: season
+        ? { "@type": "TVSeason", seasonNumber: season.season_number }
+        : null,
+      partOfSeries: seriesOf(show),
+      description: episode.overview,
+      datePublished: episode.air_date,
     }),
-    ...(show?.name && {
-      partOfSeries: { "@type": "TVSeries", name: show.name },
-    }),
-    ...(episode.overview && { description: episode.overview }),
-    ...(episode.air_date && { datePublished: episode.air_date }),
   };
 }
 
 export function personJsonLd(person) {
+  const birthPlace = person.place_of_birth;
   return {
-    "@context": "https://schema.org",
-    "@type": "Person",
+    ...thing("Person"),
     name: person.name,
-    ...(person.biography && { description: person.biography.slice(0, 500) }),
-    ...(person.profile_path && { image: img(person.profile_path, "w342") }),
-    ...(person.birthday && { birthDate: person.birthday }),
-    ...(person.place_of_birth && {
-      birthPlace: { "@type": "Place", name: person.place_of_birth },
-    }),
-    ...(person.known_for_department && {
+    ...whenSet({
+      description: person.biography?.slice(0, MAX_BIOGRAPHY_LENGTH),
+      image: img(person.profile_path, "w342"),
+      birthDate: person.birthday,
+      birthPlace: birthPlace ? { "@type": "Place", name: birthPlace } : null,
       jobTitle: person.known_for_department,
     }),
-    identifier: {
-      "@type": "PropertyValue",
-      name: "TMDB ID",
-      value: String(person.tmdb_id),
-    },
+    identifier: tmdbId(person),
   };
 }
+
+const partsOf = (collection) =>
+  collection.parts?.length > 0
+    ? collection.parts
+        .slice(0, MAX_COLLECTION_PARTS)
+        .map((part) => ({ "@type": "Movie", name: part.title ?? part.name }))
+    : null;
 
 export function collectionJsonLd(collection) {
   return {
-    "@context": "https://schema.org",
-    "@type": "Collection",
+    ...thing("Collection"),
     name: collection.name,
-    ...(collection.overview && { description: collection.overview }),
-    ...(collection.poster_path && {
-      image: img(collection.poster_path, "w500"),
-    }),
-    ...(collection.parts?.length > 0 && {
-      hasPart: collection.parts
-        .slice(0, 20)
-        .map((p) => ({ "@type": "Movie", name: p.title ?? p.name })),
+    ...whenSet({
+      description: collection.overview,
+      image: img(collection.poster_path),
+      hasPart: partsOf(collection),
     }),
   };
 }
 
-// items: [{ label, path }] in order, root-first. The last item has no `path` —
-// matches how Frontend/src/components/layout/Breadcrumbs.jsx receives its trail.
+// items: [{ label, path }], root first. The last has no `path`, as in the
+// frontend's Breadcrumbs.
 export function breadcrumbJsonLd(items) {
   return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
+    ...thing("BreadcrumbList"),
     itemListElement: items.map((item, i) => ({
       "@type": "ListItem",
       position: i + 1,
@@ -140,8 +147,7 @@ export function breadcrumbJsonLd(items) {
 
 export function organizationJsonLd() {
   return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
+    ...thing("Organization"),
     name: "watchpapa",
     url: BASE_URL,
     logo: `${BASE_URL}/logo_v3.1.png`,
@@ -150,8 +156,7 @@ export function organizationJsonLd() {
 
 export function websiteJsonLd() {
   return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
+    ...thing("WebSite"),
     name: "watchpapa",
     url: BASE_URL,
     potentialAction: {
