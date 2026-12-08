@@ -122,11 +122,23 @@ export function discoverParams({
 // per-request subrequest budget. `idKey` lets callers whose cards key the
 // tmdb id under a different property (search results use `tmdbId`, not `id`)
 // reuse this without reshaping their objects first.
-export async function backfillShowStatus(env, cards, language, maxChecks, idKey = "id") {
-  const targets = cards.filter((c) => c.type === "show" && c.status == null).slice(0, maxChecks);
+export async function backfillShowStatus(
+  env,
+  cards,
+  language,
+  maxChecks,
+  idKey = "id",
+) {
+  const targets = cards
+    .filter((c) => c.type === "show" && (c.status ?? null) === null)
+    .slice(0, maxChecks);
   if (targets.length === 0) return;
   const details = await Promise.all(
-    targets.map((c) => tmdbFetch(env, `/tv/${c[idKey]}`, {}, { ttl: TTL.show, language }).catch(() => null)),
+    targets.map((c) =>
+      tmdbFetch(env, `/tv/${c[idKey]}`, {}, { ttl: TTL.show, language }).catch(
+        () => null,
+      ),
+    ),
   );
   const byId = new Map(targets.map((c, i) => [c[idKey], details[i]]));
   for (const c of cards) {
@@ -147,10 +159,21 @@ export async function runDiscover(env, type, params, locale) {
   });
   const cardType = type === "tv" ? "show" : "movie";
   let results = raw.results ?? [];
-  results = filterNsfw(results, locale.includeAdult, type === "tv" ? "tv" : "movie");
-  const cards = results.map((r) => toCard(cardType, r, { native: locale.native, region: locale.region }));
+  results = filterNsfw(
+    results,
+    locale.includeAdult,
+    type === "tv" ? "tv" : "movie",
+  );
+  const cards = results.map((r) =>
+    toCard(cardType, r, { native: locale.native, region: locale.region }),
+  );
   if (cardType === "show") {
-    await backfillShowStatus(env, cards, locale.language, config(env).showStatusBackfillMax);
+    await backfillShowStatus(
+      env,
+      cards,
+      locale.language,
+      config(env).showStatusBackfillMax,
+    );
   }
   return {
     page: raw.page ?? params.page ?? 1,

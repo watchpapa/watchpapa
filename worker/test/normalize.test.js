@@ -22,8 +22,24 @@ describe("normalizeMovie", () => {
     adult: false,
     genres: [{ id: 18, name: "Drama" }],
     credits: {
-      cast: [{ id: 819, name: "Edward Norton", profile_path: "/x.jpg", character: "Narrator", order: 0 }],
-      crew: [{ id: 7467, name: "David Fincher", profile_path: "/y.jpg", job: "Director", department: "Directing" }],
+      cast: [
+        {
+          id: 819,
+          name: "Edward Norton",
+          profile_path: "/x.jpg",
+          character: "Narrator",
+          order: 0,
+        },
+      ],
+      crew: [
+        {
+          id: 7467,
+          name: "David Fincher",
+          profile_path: "/y.jpg",
+          job: "Director",
+          department: "Directing",
+        },
+      ],
     },
   };
   it("maps id to tmdb_id and flattens credits", () => {
@@ -33,7 +49,9 @@ describe("normalizeMovie", () => {
     expect(m.tmdb_vote_avg).toBe(8.4);
     expect(m.genre_ids).toEqual([18]);
     expect(m.cast[0]).toMatchObject({ personId: 819, character: "Narrator" });
-    expect(m.crew.find((x) => x.job === "Director").department).toBe("Directing");
+    expect(m.crew.find((x) => x.job === "Director").department).toBe(
+      "Directing",
+    );
   });
 });
 
@@ -44,29 +62,76 @@ describe("normalizeShow", () => {
       name: "Game of Thrones",
       status: "Ended",
       episode_run_time: [60],
-      seasons: [{ id: 1, name: "Season 1", season_number: 1, air_date: "2011-04-17", episode_count: 10 }],
+      seasons: [
+        {
+          id: 1,
+          name: "Season 1",
+          season_number: 1,
+          air_date: "2011-04-17",
+          episode_count: 10,
+        },
+      ],
       aggregate_credits: {
-        cast: [{ id: 1, name: "Peter", roles: [{ character: "Tyrion" }], order: 0 }],
-        crew: [{ id: 2, name: "David", department: "Directing", jobs: [{ job: "Director" }] }],
+        cast: [
+          { id: 1, name: "Peter", roles: [{ character: "Tyrion" }], order: 0 },
+        ],
+        crew: [
+          {
+            id: 2,
+            name: "David",
+            department: "Directing",
+            jobs: [{ job: "Director" }],
+          },
+        ],
       },
     });
     expect(s.episode_run_time).toBe(60);
     expect(s.seasons[0].episode_count).toBe(10);
     expect(s.cast[0].character).toBe("Tyrion");
-    expect(s.crew[0]).toMatchObject({ job: "Director", department: "Directing" });
+    expect(s.crew[0]).toMatchObject({
+      job: "Director",
+      department: "Directing",
+    });
   });
 });
 
 describe("normalizeSeason / normalizeEpisode", () => {
   it("aliases still_path to poster_path", () => {
     const se = normalizeSeason(
-      { id: 3624, name: "Season 1", season_number: 1, episodes: [{ id: 63056, name: "Winter Is Coming", episode_number: 1, still_path: "/e.jpg", runtime: 62 }] },
+      {
+        id: 3624,
+        name: "Season 1",
+        season_number: 1,
+        episodes: [
+          {
+            id: 63056,
+            name: "Winter Is Coming",
+            episode_number: 1,
+            still_path: "/e.jpg",
+            runtime: 62,
+          },
+        ],
+      },
       1399,
     );
     expect(se.show_id).toBe(1399);
     expect(se.episodes[0].poster_path).toBe("/e.jpg");
 
-    const ep = normalizeEpisode({ id: 63056, name: "Winter Is Coming", episode_number: 1, season_number: 1, still_path: "/e.jpg", credits: { cast: [], crew: [], guest_stars: [{ id: 9, name: "Guest" }] } }, 1399);
+    const ep = normalizeEpisode(
+      {
+        id: 63056,
+        name: "Winter Is Coming",
+        episode_number: 1,
+        season_number: 1,
+        still_path: "/e.jpg",
+        credits: {
+          cast: [],
+          crew: [],
+          guest_stars: [{ id: 9, name: "Guest" }],
+        },
+      },
+      1399,
+    );
     expect(ep.poster_path).toBe("/e.jpg");
     expect(ep.cast.find((x) => x.name === "Guest")).toBeTruthy();
   });
@@ -81,10 +146,31 @@ describe("normalizePerson", () => {
       also_known_as: ["William Bradley Pitt"],
       combined_credits: {
         cast: [
-          { id: 63, media_type: "movie", title: "Twelve Monkeys", character: "Jeffrey", release_date: "1995-12-29" },
-          { id: 63, media_type: "movie", title: "Twelve Monkeys", character: "Jeffrey", release_date: "1995-12-29" },
+          {
+            id: 63,
+            media_type: "movie",
+            title: "Twelve Monkeys",
+            character: "Jeffrey",
+            release_date: "1995-12-29",
+          },
+          {
+            id: 63,
+            media_type: "movie",
+            title: "Twelve Monkeys",
+            character: "Jeffrey",
+            release_date: "1995-12-29",
+          },
         ],
-        crew: [{ id: 100, media_type: "tv", name: "Show", job: "Producer", department: "Production", first_air_date: "2010-01-01" }],
+        crew: [
+          {
+            id: 100,
+            media_type: "tv",
+            name: "Show",
+            job: "Producer",
+            department: "Production",
+            first_air_date: "2010-01-01",
+          },
+        ],
       },
     });
     expect(p.credits.filter((x) => x.mediaId === 63)).toHaveLength(1);
@@ -94,11 +180,27 @@ describe("normalizePerson", () => {
 
 describe("toCard", () => {
   it("movie list item", () => {
-    const card = toCard("movie", { id: 1, title: "X", release_date: "2020-01-02", genre_ids: [28], vote_average: 7 });
-    expect(card).toMatchObject({ type: "movie", id: 1, year: "2020", genre_ids: [28], tmdb_vote_avg: 7 });
+    const card = toCard("movie", {
+      id: 1,
+      title: "X",
+      release_date: "2020-01-02",
+      genre_ids: [28],
+      vote_average: 7,
+    });
+    expect(card).toMatchObject({
+      type: "movie",
+      id: 1,
+      year: "2020",
+      genre_ids: [28],
+      tmdb_vote_avg: 7,
+    });
   });
   it("show list item uses name", () => {
-    const card = toCard("show", { id: 2, name: "Y", first_air_date: "2019-05-06" });
+    const card = toCard("show", {
+      id: 2,
+      name: "Y",
+      first_air_date: "2019-05-06",
+    });
     expect(card.title).toBe("Y");
     expect(card.year).toBe("2019");
   });
@@ -112,8 +214,23 @@ describe("normalizeSearchResults", () => {
     page: 1,
     total_pages: 3,
     results: [
-      { id: 1, media_type: "tv", name: "Breaking Bad", first_air_date: "2008-01-20", popularity: 200, vote_average: 8.9, adult: false },
-      { id: 2, media_type: "movie", title: "ok", adult: false, popularity: 10, release_date: "2020-01-01" },
+      {
+        id: 1,
+        media_type: "tv",
+        name: "Breaking Bad",
+        first_air_date: "2008-01-20",
+        popularity: 200,
+        vote_average: 8.9,
+        adult: false,
+      },
+      {
+        id: 2,
+        media_type: "movie",
+        title: "ok",
+        adult: false,
+        popularity: 10,
+        release_date: "2020-01-01",
+      },
       { id: 3, media_type: "movie", title: "nsfw", adult: true, popularity: 5 },
       { id: 4, media_type: "person", name: "P", adult: false, popularity: 7 },
       { id: 5, media_type: "collection", name: "ignored" }, // unsupported media_type, must be dropped
@@ -129,17 +246,40 @@ describe("normalizeSearchResults", () => {
 
   it("maps tv -> show and carries year/date/voteAverage for movie/show, not person", () => {
     const [show, movie, person] = normalizeSearchResults(raw, false);
-    expect(show).toMatchObject({ type: "show", tmdbId: 1, title: "Breaking Bad", year: "2008", date: "2008-01-20", voteAverage: 8.9 });
-    expect(movie).toMatchObject({ type: "movie", tmdbId: 2, year: "2020", date: "2020-01-01" });
-    expect(person).toMatchObject({ type: "person", tmdbId: 4, title: "P", year: null, date: null, voteAverage: 0 });
+    expect(show).toMatchObject({
+      type: "show",
+      tmdbId: 1,
+      title: "Breaking Bad",
+      year: "2008",
+      date: "2008-01-20",
+      voteAverage: 8.9,
+    });
+    expect(movie).toMatchObject({
+      type: "movie",
+      tmdbId: 2,
+      year: "2020",
+      date: "2020-01-01",
+    });
+    expect(person).toMatchObject({
+      type: "person",
+      tmdbId: 4,
+      title: "P",
+      year: null,
+      date: null,
+      voteAverage: 0,
+    });
   });
 });
-
 
 describe("native title mode (opts.native)", () => {
   it("swaps in the original title/name only when original_language matches native", () => {
     const pl = normalizeMovie(
-      { id: 1, title: "Peasants", original_title: "Chłopi", original_language: "pl" },
+      {
+        id: 1,
+        title: "Peasants",
+        original_title: "Chłopi",
+        original_language: "pl",
+      },
       { native: "pl" },
     );
     expect(pl.title).toBe("Chłopi");
@@ -151,18 +291,43 @@ describe("native title mode (opts.native)", () => {
     expect(en.title).toBe("Dune");
 
     const show = normalizeShow(
-      { id: 3, name: "1899 EN", original_name: "1899", original_language: "de" },
+      {
+        id: 3,
+        name: "1899 EN",
+        original_name: "1899",
+        original_language: "de",
+      },
       { native: "de" },
     );
     expect(show.name).toBe("1899");
   });
 
   it("toCard and search results apply the same swap", () => {
-    const card = toCard("movie", { id: 4, title: "Translated", original_title: "Original", original_language: "pl" }, { native: "pl" });
+    const card = toCard(
+      "movie",
+      {
+        id: 4,
+        title: "Translated",
+        original_title: "Original",
+        original_language: "pl",
+      },
+      { native: "pl" },
+    );
     expect(card.title).toBe("Original");
 
     const results = normalizeSearchResults(
-      { results: [{ id: 5, media_type: "movie", title: "Translated", original_title: "Original", original_language: "pl", adult: false }] },
+      {
+        results: [
+          {
+            id: 5,
+            media_type: "movie",
+            title: "Translated",
+            original_title: "Original",
+            original_language: "pl",
+            adult: false,
+          },
+        ],
+      },
       false,
       { native: "pl" },
     );
@@ -208,11 +373,21 @@ describe("regional release date", () => {
 
 describe("nsfw flag", () => {
   it("flags movies via keyword id even when adult=false", () => {
-    const m = normalizeMovie({ id: 20, title: "Some Movie", adult: false, keywords: { keywords: [{ id: 356759, name: "porn" }] } });
+    const m = normalizeMovie({
+      id: 20,
+      title: "Some Movie",
+      adult: false,
+      keywords: { keywords: [{ id: 356759, name: "porn" }] },
+    });
     expect(m.nsfw).toBe(true);
   });
   it("does not flag mainstream titles", () => {
-    const m = normalizeMovie({ id: 21, title: "Fight Club", adult: false, keywords: { keywords: [{ id: 818, name: "based on novel" }] } });
+    const m = normalizeMovie({
+      id: 21,
+      title: "Fight Club",
+      adult: false,
+      keywords: { keywords: [{ id: 818, name: "based on novel" }] },
+    });
     expect(m.nsfw).toBe(false);
   });
 });
@@ -224,7 +399,17 @@ describe("watch providers compaction", () => {
       title: "X",
       "watch/providers": {
         results: {
-          US: { link: "https://x", flatrate: [{ provider_id: 8, provider_name: "Netflix", logo_path: "/n.jpg", display_priority: 0 }] },
+          US: {
+            link: "https://x",
+            flatrate: [
+              {
+                provider_id: 8,
+                provider_name: "Netflix",
+                logo_path: "/n.jpg",
+                display_priority: 0,
+              },
+            ],
+          },
           FR: {},
         },
       },
@@ -269,7 +454,13 @@ describe("normalizePerson credit enrichment", () => {
       },
     });
     const cast = p.credits.find((c) => c.mediaId === 63);
-    expect(cast).toMatchObject({ date: "1995-12-29", year: "1995", popularity: 12.3, voteAverage: 7.8, voteCount: 4000 });
+    expect(cast).toMatchObject({
+      date: "1995-12-29",
+      year: "1995",
+      popularity: 12.3,
+      voteAverage: 7.8,
+      voteCount: 4000,
+    });
     const crew = p.credits.find((c) => c.mediaId === 100);
     expect(crew.episodeCount).toBe(12);
   });
@@ -284,13 +475,26 @@ describe("normalizeMovie certification + collection", () => {
         {
           iso_3166_1: "US",
           release_dates: [
-            { type: 4, release_date: "1999-10-01T00:00:00.000Z", certification: "" },
-            { type: 3, release_date: "1999-10-15T00:00:00.000Z", certification: "R" },
+            {
+              type: 4,
+              release_date: "1999-10-01T00:00:00.000Z",
+              certification: "",
+            },
+            {
+              type: 3,
+              release_date: "1999-10-15T00:00:00.000Z",
+              certification: "R",
+            },
           ],
         },
       ],
     },
-    belongs_to_collection: { id: 9, name: "Alien Collection", poster_path: "/p.jpg", backdrop_path: "/b.jpg" },
+    belongs_to_collection: {
+      id: 9,
+      name: "Alien Collection",
+      poster_path: "/p.jpg",
+      backdrop_path: "/b.jpg",
+    },
   };
   it("picks the first non-empty certification for the region", () => {
     const m = normalizeMovie(raw, { region: "US" });
@@ -304,7 +508,11 @@ describe("normalizeMovie certification + collection", () => {
   });
   it("carries belongs_to_collection through as `collection`", () => {
     const m = normalizeMovie(raw, {});
-    expect(m.collection).toMatchObject({ id: 9, name: "Alien Collection", poster_path: "/p.jpg" });
+    expect(m.collection).toMatchObject({
+      id: 9,
+      name: "Alien Collection",
+      poster_path: "/p.jpg",
+    });
   });
   it("collection is null when the movie isn't part of one", () => {
     const m = normalizeMovie({ id: 1, title: "Solo Film" }, {});
@@ -335,10 +543,27 @@ describe("normalizeCollection", () => {
       overview: "Xenomorphs.",
       poster_path: "/p.jpg",
       backdrop_path: "/b.jpg",
-      parts: [{ id: 348, title: "Alien", poster_path: "/a.jpg", release_date: "1979-05-25", vote_average: 8.1 }],
+      parts: [
+        {
+          id: 348,
+          title: "Alien",
+          poster_path: "/a.jpg",
+          release_date: "1979-05-25",
+          vote_average: 8.1,
+        },
+      ],
     });
-    expect(c).toMatchObject({ type: "collection", id: 9, name: "Alien Collection", overview: "Xenomorphs." });
+    expect(c).toMatchObject({
+      type: "collection",
+      id: 9,
+      name: "Alien Collection",
+      overview: "Xenomorphs.",
+    });
     expect(c.parts).toHaveLength(1);
-    expect(c.parts[0]).toMatchObject({ type: "movie", id: 348, title: "Alien" });
+    expect(c.parts[0]).toMatchObject({
+      type: "movie",
+      id: 348,
+      title: "Alien",
+    });
   });
 });

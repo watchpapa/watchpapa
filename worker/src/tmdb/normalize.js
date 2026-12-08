@@ -17,15 +17,18 @@
 
 import { isNsfw } from "./nsfw.js";
 
-const year = (d) => (typeof d === "string" && d.length >= 4 ? d.slice(0, 4) : null);
+const year = (d) =>
+  typeof d === "string" && d.length >= 4 ? d.slice(0, 4) : null;
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const genreList = (g) => (Array.isArray(g) ? g.map((x) => ({ id: x.id, name: x.name })) : []);
+const genreList = (g) =>
+  Array.isArray(g) ? g.map((x) => ({ id: x.id, name: x.name })) : [];
 
 // Swap in the TMDB original title/name when it was originally authored in the
 // user's "native" language (mode B: "original titles for my language, English for
 // the rest"). Falls back to the translated title, then the original, same as before.
 function pickTitle(translated, original, originalLanguage, native) {
-  if (native && originalLanguage && originalLanguage === native && original) return original;
+  if (native && originalLanguage && originalLanguage === native && original)
+    return original;
   return translated || original || "";
 }
 
@@ -36,7 +39,9 @@ function pickTitle(translated, original, originalLanguage, native) {
 const RELEASE_TYPE_PRIORITY = [3, 2, 4, 6];
 function pickRegionalRelease(releaseDates, region) {
   if (!region) return null;
-  const entry = (releaseDates?.results ?? []).find((r) => r.iso_3166_1 === region);
+  const entry = (releaseDates?.results ?? []).find(
+    (r) => r.iso_3166_1 === region,
+  );
   if (!entry) return null;
   for (const type of RELEASE_TYPE_PRIORITY) {
     const dates = (entry.release_dates ?? [])
@@ -67,7 +72,10 @@ function compactWatchProviders(wp) {
       if (items.length === 0) continue;
       hasAny = true;
       bucket[b] = items.map((p) => {
-        providers[p.provider_id] ??= { name: p.provider_name, logo_path: p.logo_path ?? null };
+        providers[p.provider_id] ??= {
+          name: p.provider_name,
+          logo_path: p.logo_path ?? null,
+        };
         return p.provider_id;
       });
     }
@@ -93,11 +101,17 @@ function keywordList(raw) {
 function certificationForRegion(raw, region, kind) {
   if (!region) return null;
   if (kind === "movie") {
-    const entry = (raw.release_dates?.results ?? []).find((r) => r.iso_3166_1 === region);
-    const cert = (entry?.release_dates ?? []).find((d) => d.certification)?.certification;
+    const entry = (raw.release_dates?.results ?? []).find(
+      (r) => r.iso_3166_1 === region,
+    );
+    const cert = (entry?.release_dates ?? []).find(
+      (d) => d.certification,
+    )?.certification;
     return cert || null;
   }
-  const entry = (raw.content_ratings?.results ?? []).find((r) => r.iso_3166_1 === region);
+  const entry = (raw.content_ratings?.results ?? []).find(
+    (r) => r.iso_3166_1 === region,
+  );
   return entry?.rating || null;
 }
 
@@ -131,7 +145,11 @@ function flatAggregateCredits(agg) {
     personId: c.id,
     name: c.name,
     profilePath: c.profile_path ?? null,
-    character: c.roles?.map((r) => r.character).filter(Boolean).join(" / ") || null,
+    character:
+      c.roles
+        ?.map((r) => r.character)
+        .filter(Boolean)
+        .join(" / ") || null,
     order: typeof c.order === "number" ? c.order : 999,
   }));
   const crew = [];
@@ -161,7 +179,12 @@ export function normalizeMovie(m, opts = {}) {
     type: "movie",
     id: m.id,
     tmdb_id: m.id,
-    title: pickTitle(m.title, m.original_title, m.original_language, opts.native),
+    title: pickTitle(
+      m.title,
+      m.original_title,
+      m.original_language,
+      opts.native,
+    ),
     original_title: m.original_title ?? "",
     original_language: m.original_language ?? null,
     overview: m.overview ?? "",
@@ -221,7 +244,9 @@ export function normalizeShow(s, opts = {}) {
     last_air_date: s.last_air_date || null,
     number_of_seasons: s.number_of_seasons ?? 0,
     number_of_episodes: s.number_of_episodes ?? 0,
-    episode_run_time: Array.isArray(s.episode_run_time) ? (s.episode_run_time[0] ?? null) : null,
+    episode_run_time: Array.isArray(s.episode_run_time)
+      ? (s.episode_run_time[0] ?? null)
+      : null,
     poster_path: s.poster_path ?? null,
     backdrop_path: s.backdrop_path ?? null,
     tmdb_popularity: num(s.popularity),
@@ -236,10 +261,20 @@ export function normalizeShow(s, opts = {}) {
     certification,
     certification_region: certification ? opts.region : null,
     next_episode_to_air: s.next_episode_to_air
-      ? { air_date: s.next_episode_to_air.air_date, season_number: s.next_episode_to_air.season_number, episode_number: s.next_episode_to_air.episode_number, name: s.next_episode_to_air.name }
+      ? {
+          air_date: s.next_episode_to_air.air_date,
+          season_number: s.next_episode_to_air.season_number,
+          episode_number: s.next_episode_to_air.episode_number,
+          name: s.next_episode_to_air.name,
+        }
       : null,
     last_episode_to_air: s.last_episode_to_air
-      ? { air_date: s.last_episode_to_air.air_date, season_number: s.last_episode_to_air.season_number, episode_number: s.last_episode_to_air.episode_number, name: s.last_episode_to_air.name }
+      ? {
+          air_date: s.last_episode_to_air.air_date,
+          season_number: s.last_episode_to_air.season_number,
+          episode_number: s.last_episode_to_air.episode_number,
+          name: s.last_episode_to_air.name,
+        }
       : null,
     seasons: (s.seasons ?? []).map((se) => ({
       id: se.id,
@@ -266,7 +301,9 @@ export function normalizeCollection(raw, opts = {}) {
     overview: raw.overview ?? "",
     poster_path: raw.poster_path ?? null,
     backdrop_path: raw.backdrop_path ?? null,
-    parts: (raw.parts ?? []).map((p) => toCard("movie", p, { native: opts.native, region: opts.region })),
+    parts: (raw.parts ?? []).map((p) =>
+      toCard("movie", p, { native: opts.native, region: opts.region }),
+    ),
   };
 }
 
@@ -299,7 +336,10 @@ export function normalizeSeason(se, showId) {
 
 // TMDB /tv/{id}/season/{n}/episode/{m}  (append_to_response=credits)
 export function normalizeEpisode(e, showId) {
-  const { cast, crew } = flatCredits(e.credits, e.credits?.guest_stars ?? e.guest_stars);
+  const { cast, crew } = flatCredits(
+    e.credits,
+    e.credits?.guest_stars ?? e.guest_stars,
+  );
   return {
     type: "episode",
     id: e.id,
@@ -334,7 +374,12 @@ export function normalizePerson(p, opts = {}) {
     credits.push({
       mediaId: c.id,
       type,
-      title: pickTitle(c.title ?? c.name, c.original_title ?? c.original_name, c.original_language, opts.native),
+      title: pickTitle(
+        c.title ?? c.name,
+        c.original_title ?? c.original_name,
+        c.original_language,
+        opts.native,
+      ),
       originalTitle: c.original_title ?? c.original_name ?? "",
       originalLanguage: c.original_language ?? null,
       posterPath: c.poster_path ?? null,
@@ -348,7 +393,8 @@ export function normalizePerson(p, opts = {}) {
       popularity: num(c.popularity),
       voteAverage: num(c.vote_average),
       voteCount: num(c.vote_count),
-      episodeCount: typeof c.episode_count === "number" ? c.episode_count : null,
+      episodeCount:
+        typeof c.episode_count === "number" ? c.episode_count : null,
     });
   }
   for (const c of p.combined_credits?.crew ?? []) {
@@ -360,7 +406,12 @@ export function normalizePerson(p, opts = {}) {
     credits.push({
       mediaId: c.id,
       type,
-      title: pickTitle(c.title ?? c.name, c.original_title ?? c.original_name, c.original_language, opts.native),
+      title: pickTitle(
+        c.title ?? c.name,
+        c.original_title ?? c.original_name,
+        c.original_language,
+        opts.native,
+      ),
       originalTitle: c.original_title ?? c.original_name ?? "",
       originalLanguage: c.original_language ?? null,
       posterPath: c.poster_path ?? null,
@@ -374,7 +425,8 @@ export function normalizePerson(p, opts = {}) {
       popularity: num(c.popularity),
       voteAverage: num(c.vote_average),
       voteCount: num(c.vote_count),
-      episodeCount: typeof c.episode_count === "number" ? c.episode_count : null,
+      episodeCount:
+        typeof c.episode_count === "number" ? c.episode_count : null,
     });
   }
   return {
@@ -408,7 +460,12 @@ export function toCard(type, raw, extra = {}) {
     return {
       type: "movie",
       id: raw.id,
-      title: pickTitle(raw.title, raw.original_title, raw.original_language, native),
+      title: pickTitle(
+        raw.title,
+        raw.original_title,
+        raw.original_language,
+        native,
+      ),
       original_title: raw.original_title ?? "",
       original_language: raw.original_language ?? null,
       poster_path: raw.poster_path ?? null,
@@ -430,7 +487,12 @@ export function toCard(type, raw, extra = {}) {
     return {
       type: "show",
       id: raw.id,
-      title: pickTitle(raw.name, raw.original_name, raw.original_language, native),
+      title: pickTitle(
+        raw.name,
+        raw.original_name,
+        raw.original_language,
+        native,
+      ),
       original_title: raw.original_name ?? "",
       original_language: raw.original_language ?? null,
       poster_path: raw.poster_path ?? null,
@@ -520,7 +582,9 @@ const MULTI_SEARCH_TYPE = { movie: "movie", tv: "show", person: "person" };
 // "most relevant first" the search page wants — no re-sort here).
 export function normalizeSearchResults(raw, includeAdult, opts = {}) {
   const { native } = opts;
-  const rows = (raw?.results ?? []).filter((r) => MULTI_SEARCH_TYPE[r.media_type]);
+  const rows = (raw?.results ?? []).filter(
+    (r) => MULTI_SEARCH_TYPE[r.media_type],
+  );
   const kept = rows.filter((r) => {
     if (includeAdult) return true;
     const type = MULTI_SEARCH_TYPE[r.media_type];

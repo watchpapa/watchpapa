@@ -34,13 +34,21 @@ search.get("/", async (c) => {
     { ttl: TTL.search, language: loc.language },
   );
 
-  const results = normalizeSearchResults(raw, loc.includeAdult, { native: loc.native });
+  const results = normalizeSearchResults(raw, loc.includeAdult, {
+    native: loc.native,
+  });
   // TMDB's /search/multi rows never carry a show's `status` (only the full
   // /tv/{id} detail payload does) — without it, the frontend's follow-gating
   // can't tell an ended/canceled show from an active one. Same backfill used
   // for browse/discover rows (worker/src/tmdb/discover.js), keyed on
   // `tmdbId` since search results don't use the `id` field name.
-  await backfillShowStatus(c.env, results, loc.language, config(c.env).showStatusBackfillMax, "tmdbId");
+  await backfillShowStatus(
+    c.env,
+    results,
+    loc.language,
+    config(c.env).showStatusBackfillMax,
+    "tmdbId",
+  );
   return c.json(
     { results, page: raw.page ?? page, total_pages: raw.total_pages ?? 1 },
     200,
@@ -58,14 +66,29 @@ posters.get("/", async (c) => {
     { path: "/tv/popular", params: { page: 2 }, opts: { ttl: TTL.sitemap } },
   ]);
   const pick = (data) =>
-    (data?.results ?? []).filter((r) => !r.adult && r.poster_path).map((r) => r.poster_path);
-  const paths = [...pick(m1), ...pick(m2), ...pick(t1), ...pick(t2)].slice(0, 80);
-  return c.json({ paths }, 200, { "Cache-Control": "public, s-maxage=86400, max-age=300" });
+    (data?.results ?? [])
+      .filter((r) => !r.adult && r.poster_path)
+      .map((r) => r.poster_path);
+  const paths = [...pick(m1), ...pick(m2), ...pick(t1), ...pick(t2)].slice(
+    0,
+    80,
+  );
+  return c.json({ paths }, 200, {
+    "Cache-Control": "public, s-maxage=86400, max-age=300",
+  });
 });
 
 // GET /api/image-proxy?path=&size= — CORS-safe, streamed, edge-cached.
 export const imageProxy = new Hono();
-const VALID_SIZES = new Set(["w92", "w154", "w185", "w342", "w500", "w780", "original"]);
+const VALID_SIZES = new Set([
+  "w92",
+  "w154",
+  "w185",
+  "w342",
+  "w500",
+  "w780",
+  "original",
+]);
 const SAFE_PATH = /^\/[a-zA-Z0-9/_.-]+\.(jpg|jpeg|png|webp)$/;
 imageProxy.get("/", async (c) => {
   const path = c.req.query("path") ?? "";
@@ -134,11 +157,13 @@ function xml(c, body, ttl = 86400) {
 async function listIds(env, paths, pages) {
   const reqs = [];
   for (const path of paths) {
-    for (let p = 1; p <= pages; p += 1) reqs.push({ path, params: { page: p }, opts: { ttl: 86400 } });
+    for (let p = 1; p <= pages; p += 1)
+      reqs.push({ path, params: { page: p }, opts: { ttl: 86400 } });
   }
   const results = await tmdbFetchAllSettled(env, reqs);
   const ids = new Set();
-  for (const r of results) for (const item of r?.results ?? []) if (item.id) ids.add(item.id);
+  for (const r of results)
+    for (const item of r?.results ?? []) if (item.id) ids.add(item.id);
   return [...ids];
 }
 
@@ -160,23 +185,58 @@ sitemap.get("/sitemap.xml", (c) =>
 );
 
 sitemap.get("/sitemap-static.xml", (c) =>
-  xml(c, urlset(STATIC_URLS.map((u) => urlEntry(`${BASE_URL}${u.path}`, u.changefreq, u.priority, STATIC_LASTMOD)))),
+  xml(
+    c,
+    urlset(
+      STATIC_URLS.map((u) =>
+        urlEntry(
+          `${BASE_URL}${u.path}`,
+          u.changefreq,
+          u.priority,
+          STATIC_LASTMOD,
+        ),
+      ),
+    ),
+  ),
 );
 
 sitemap.get("/sitemap-movies.xml", async (c) => {
   const { sitemapPages } = config(c.env);
-  const ids = await listIds(c.env, ["/movie/popular", "/movie/top_rated"], sitemapPages);
-  return xml(c, urlset(ids.map((id) => urlEntry(`${BASE_URL}/movies/${id}`, "weekly", "0.6"))));
+  const ids = await listIds(
+    c.env,
+    ["/movie/popular", "/movie/top_rated"],
+    sitemapPages,
+  );
+  return xml(
+    c,
+    urlset(
+      ids.map((id) => urlEntry(`${BASE_URL}/movies/${id}`, "weekly", "0.6")),
+    ),
+  );
 });
 
 sitemap.get("/sitemap-shows.xml", async (c) => {
   const { sitemapPages } = config(c.env);
-  const ids = await listIds(c.env, ["/tv/popular", "/tv/top_rated"], sitemapPages);
-  return xml(c, urlset(ids.map((id) => urlEntry(`${BASE_URL}/shows/${id}`, "weekly", "0.7"))));
+  const ids = await listIds(
+    c.env,
+    ["/tv/popular", "/tv/top_rated"],
+    sitemapPages,
+  );
+  return xml(
+    c,
+    urlset(
+      ids.map((id) => urlEntry(`${BASE_URL}/shows/${id}`, "weekly", "0.7")),
+    ),
+  );
 });
 
 sitemap.get("/sitemap-people.xml", async (c) => {
   const { sitemapPages } = config(c.env);
   const ids = await listIds(c.env, ["/person/popular"], sitemapPages);
-  return xml(c, urlset(ids.map((id) => urlEntry(`${BASE_URL}/people/${id}`, "monthly", "0.5"))));
+  return xml(
+    c,
+    urlset(
+      ids.map((id) => urlEntry(`${BASE_URL}/people/${id}`, "monthly", "0.5")),
+    ),
+  );
 });

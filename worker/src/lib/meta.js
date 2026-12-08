@@ -28,10 +28,22 @@ function desc(d) {
   return (d || DEFAULT_DESC).slice(0, 200);
 }
 function ok(path, patch) {
-  return { httpStatus: 200, noindex: false, canonical: `${BASE_URL}${path}`, jsonLd: [], ...patch };
+  return {
+    httpStatus: 200,
+    noindex: false,
+    canonical: `${BASE_URL}${path}`,
+    jsonLd: [],
+    ...patch,
+  };
 }
 export function notFound() {
-  return { httpStatus: 404, noindex: true, title: `Page not found — ${SITE_NAME}`, description: DEFAULT_DESC, jsonLd: [] };
+  return {
+    httpStatus: 404,
+    noindex: true,
+    title: `Page not found — ${SITE_NAME}`,
+    description: DEFAULT_DESC,
+    jsonLd: [],
+  };
 }
 
 function backdropOrPoster(entity) {
@@ -48,7 +60,13 @@ export function buildMeta(kind, payload) {
         description: desc(movie.overview),
         ogType: "video.movie",
         ogImage: backdropOrPoster(movie),
-        jsonLd: [movieJsonLd(movie), breadcrumbJsonLd([{ label: "Movies", path: "/movies" }, { label: movie.title }])],
+        jsonLd: [
+          movieJsonLd(movie),
+          breadcrumbJsonLd([
+            { label: "Movies", path: "/movies" },
+            { label: movie.title },
+          ]),
+        ],
       });
     }
     case "show": {
@@ -58,7 +76,13 @@ export function buildMeta(kind, payload) {
         description: desc(show.overview),
         ogType: "video.tv_show",
         ogImage: backdropOrPoster(show),
-        jsonLd: [tvSeriesJsonLd(show), breadcrumbJsonLd([{ label: "Shows", path: "/shows" }, { label: show.name }])],
+        jsonLd: [
+          tvSeriesJsonLd(show),
+          breadcrumbJsonLd([
+            { label: "Shows", path: "/shows" },
+            { label: show.name },
+          ]),
+        ],
       });
     }
     case "season": {
@@ -90,7 +114,10 @@ export function buildMeta(kind, payload) {
           breadcrumbJsonLd([
             { label: "Shows", path: "/shows" },
             { label: show.name, path: `/shows/${show.tmdb_id}` },
-            { label: season.name, path: `/shows/${show.tmdb_id}/seasons/${season.season_number}` },
+            {
+              label: season.name,
+              path: `/shows/${show.tmdb_id}/seasons/${season.season_number}`,
+            },
             { label: episode.name },
           ]),
         ],
@@ -103,7 +130,13 @@ export function buildMeta(kind, payload) {
         description: desc(person.biography),
         ogType: "profile",
         ogImage: img(person.profile_path, "w780"),
-        jsonLd: [personJsonLd(person), breadcrumbJsonLd([{ label: "People", path: "/people" }, { label: person.name }])],
+        jsonLd: [
+          personJsonLd(person),
+          breadcrumbJsonLd([
+            { label: "People", path: "/people" },
+            { label: person.name },
+          ]),
+        ],
       });
     }
     case "collection": {
@@ -113,7 +146,13 @@ export function buildMeta(kind, payload) {
         description: desc(collection.overview),
         ogType: "website",
         ogImage: backdropOrPoster(collection),
-        jsonLd: [collectionJsonLd(collection), breadcrumbJsonLd([{ label: "Collections", path: "/collections" }, { label: collection.name }])],
+        jsonLd: [
+          collectionJsonLd(collection),
+          breadcrumbJsonLd([
+            { label: "Collections", path: "/collections" },
+            { label: collection.name },
+          ]),
+        ],
       });
     }
     case "home": {
@@ -125,7 +164,10 @@ export function buildMeta(kind, payload) {
     }
     case "static": {
       const { path, staticTitle, staticDescription } = payload;
-      return ok(path, { title: title(staticTitle), description: desc(staticDescription) });
+      return ok(path, {
+        title: title(staticTitle),
+        description: desc(staticDescription),
+      });
     }
     default:
       return notFound();

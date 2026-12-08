@@ -3,6 +3,7 @@
 # The older worker code uses a different style; reformatting those 43 files
 # would bury the git history in noise, so it stays out until a separate decision.
 src/*.js
+!src/index.js
 !src/requestBody.js
 !src/uuid.js
 !src/plans.js
@@ -19,6 +20,9 @@ src/*.js
 !src/ratelimit.js
 !src/trafficGuard.js
 src/routes/*
+!src/routes/meta.js
+!src/routes/publicContent.js
+!src/routes/content.js
 !src/routes/admin
 src/routes/admin/*
 !src/routes/admin/auditLog.js
@@ -35,6 +39,8 @@ src/routes/admin/*
 !src/routes/insights.js
 !src/routes/referral.js
 src/tmdb/*
+!src/tmdb/normalize.js
+!src/tmdb/discover.js
 !src/tmdb/pathIds.js
 !src/tmdb/client.js
 !src/tmdb/idList.js
@@ -44,6 +50,8 @@ src/tmdb/*
 !src/tmdb/nsfw.js
 !src/tmdb/recommend.js
 src/lib/*
+!src/lib/structuredData.js
+!src/lib/meta.js
 src/import/*
 !src/import/advance.js
 !src/import/commit.js
@@ -54,8 +62,4 @@ src/import/*
 !src/import/resolve.js
 !src/lib/csv.js
 !src/lib/letterboxdUri.js
-test/discover.test.js
-test/meta.test.js
-test/normalize.test.js
-test/pagesMiddleware.test.js
 coverage

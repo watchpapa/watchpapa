@@ -6,7 +6,12 @@ import { TmdbError } from "./tmdb/client.js";
 import { globalRateLimit, mutationRateLimit } from "./ratelimit.js";
 import { content } from "./routes/content.js";
 import { meta } from "./routes/meta.js";
-import { search, posters, imageProxy, sitemap } from "./routes/publicContent.js";
+import {
+  search,
+  posters,
+  imageProxy,
+  sitemap,
+} from "./routes/publicContent.js";
 import { createReferralRoutes } from "./routes/referral.js";
 import { rewards } from "./routes/rewards.js";
 import { createInsightsRoutes } from "./routes/insights.js";
@@ -27,7 +32,8 @@ app.use("*", secureHeaders());
 app.use("*", (c, next) => {
   const { allowedOrigins } = config(c.env);
   return cors({
-    origin: (origin) => (origin && allowedOrigins.includes(origin) ? origin : ""),
+    origin: (origin) =>
+      origin && allowedOrigins.includes(origin) ? origin : "",
     allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Disposition"],
@@ -60,7 +66,10 @@ app.route(
 app.route("/api/rewards", rewards);
 app.route(
   "/api/insights",
-  createInsightsRoutes({ auth: requireAuth, loadStreaks: loadStreaksFromDatabase }),
+  createInsightsRoutes({
+    auth: requireAuth,
+    loadStreaks: loadStreaksFromDatabase,
+  }),
 );
 app.route("/api/announcements", announcements);
 app.route("/api/import", importRoutes);
@@ -83,6 +92,7 @@ export default {
   scheduled: (event, env, ctx) => {
     ctx.waitUntil(runImportTick(env));
     // Discord alert monitors, every 10th minute (src/monitors.js).
-    if (shouldRunMonitors(event.scheduledTime)) ctx.waitUntil(runMonitors(env, event.scheduledTime));
+    if (shouldRunMonitors(event.scheduledTime))
+      ctx.waitUntil(runMonitors(env, event.scheduledTime));
   },
 };

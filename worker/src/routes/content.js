@@ -1,6 +1,10 @@
 import { Hono } from "hono";
 import { config } from "../env.js";
-import { tmdbFetch, tmdbFetchAllSettled, TmdbNotFound } from "../tmdb/client.js";
+import {
+  tmdbFetch,
+  tmdbFetchAllSettled,
+  TmdbNotFound,
+} from "../tmdb/client.js";
 import { LIST_KINDS, TTL } from "../tmdb/lists.js";
 import { hasValidPathIds, isTmdbId } from "../tmdb/pathIds.js";
 import { readLocale } from "../tmdb/locale.js";
@@ -13,8 +17,18 @@ import {
   isValidRegion,
   backfillShowStatus,
 } from "../tmdb/discover.js";
-import { addToProfile, sampleSeeds, scoreCandidate, topGenres } from "../tmdb/recommend.js";
-import { filterNsfw, isNsfw, NSFW_CATEGORIES, parseNsfwKeywordIds } from "../tmdb/nsfw.js";
+import {
+  addToProfile,
+  sampleSeeds,
+  scoreCandidate,
+  topGenres,
+} from "../tmdb/recommend.js";
+import {
+  filterNsfw,
+  isNsfw,
+  NSFW_CATEGORIES,
+  parseNsfwKeywordIds,
+} from "../tmdb/nsfw.js";
 import {
   normalizeMovie,
   normalizeShow,
@@ -27,7 +41,9 @@ import {
 
 export const content = new Hono();
 
-const cache = (ttl) => ({ "Cache-Control": `public, s-maxage=${ttl}, max-age=60` });
+const cache = (ttl) => ({
+  "Cache-Control": `public, s-maxage=${ttl}, max-age=60`,
+});
 
 function posInt(raw) {
   const n = Number.parseInt(raw, 10);
@@ -80,7 +96,10 @@ content.get("/show/:id", async (c) => {
   const raw = await tmdbFetch(
     c.env,
     `/tv/${id}`,
-    { append_to_response: "aggregate_credits,keywords,watch/providers,content_ratings" },
+    {
+      append_to_response:
+        "aggregate_credits,keywords,watch/providers,content_ratings",
+    },
     { ttl: TTL.show, language: loc.language },
   );
   const out = normalizeShow(raw, { native: loc.native, region: loc.region });
@@ -108,7 +127,12 @@ content.get("/show/:id/season/:n", async (c) => {
   const n = nonNegInt(c.req.param("n"));
   if (!id || n === null) return c.json({ error: "Bad id" }, 400);
   const loc = readLocale(c);
-  const raw = await tmdbFetch(c.env, `/tv/${id}/season/${n}`, {}, { ttl: TTL.season, language: loc.language });
+  const raw = await tmdbFetch(
+    c.env,
+    `/tv/${id}/season/${n}`,
+    {},
+    { ttl: TTL.season, language: loc.language },
+  );
   return c.json(normalizeSeason(raw, id), 200, cache(TTL.season));
 });
 
@@ -137,26 +161,44 @@ content.get("/person/:id", async (c) => {
     { append_to_response: "combined_credits" },
     { ttl: TTL.person, language: loc.language },
   );
-  return c.json(normalizePerson(raw, { native: loc.native }), 200, cache(TTL.person));
+  return c.json(
+    normalizePerson(raw, { native: loc.native }),
+    200,
+    cache(TTL.person),
+  );
 });
 
 content.get("/collection/:id", async (c) => {
   const id = posInt(c.req.param("id"));
   if (!id) return c.json({ error: "Bad id" }, 400);
   const loc = readLocale(c);
-  const raw = await tmdbFetch(c.env, `/collection/${id}`, {}, { ttl: TTL.collection, language: loc.language });
+  const raw = await tmdbFetch(
+    c.env,
+    `/collection/${id}`,
+    {},
+    { ttl: TTL.collection, language: loc.language },
+  );
 
   // TMDB has no fallback for `overview` on a missing translation (same gap as
   // movie/show) — /collection/{id}/translations returns every language in one
   // call, so pull an overview from it instead of a second /collection fetch.
   if (!raw.overview) {
     try {
-      const tr = await tmdbFetch(c.env, `/collection/${id}/translations`, {}, { ttl: TTL.collection, language: loc.language });
+      const tr = await tmdbFetch(
+        c.env,
+        `/collection/${id}/translations`,
+        {},
+        { ttl: TTL.collection, language: loc.language },
+      );
       const translations = tr.translations ?? [];
       const wanted = translations.find(
-        (t) => `${t.iso_639_1}-${t.iso_3166_1}` === loc.language && t.data?.overview,
+        (t) =>
+          `${t.iso_639_1}-${t.iso_3166_1}` === loc.language && t.data?.overview,
       );
-      const en = translations.find((t) => t.iso_639_1 === "en" && t.iso_3166_1 === "US" && t.data?.overview);
+      const en = translations.find(
+        (t) =>
+          t.iso_639_1 === "en" && t.iso_3166_1 === "US" && t.data?.overview,
+      );
       const pick = wanted ?? en;
       if (pick) {
         raw.overview = pick.data.overview;
@@ -167,7 +209,11 @@ content.get("/collection/:id", async (c) => {
     }
   }
 
-  return c.json(normalizeCollection(raw, { native: loc.native, region: loc.region }), 200, cache(TTL.collection));
+  return c.json(
+    normalizeCollection(raw, { native: loc.native, region: loc.region }),
+    200,
+    cache(TTL.collection),
+  );
 });
 
 // GET /api/content/search/collections?q=&page= — TMDB has no "browse all
@@ -179,7 +225,12 @@ content.get("/search/collections", async (c) => {
   if (q.length > 100) return c.json({ error: "Query too long" }, 400);
   const loc = readLocale(c);
   const page = posInt(c.req.query("page")) ?? 1;
-  const raw = await tmdbFetch(c.env, "/search/collection", { query: q, page }, { ttl: TTL.search, language: loc.language });
+  const raw = await tmdbFetch(
+    c.env,
+    "/search/collection",
+    { query: q, page },
+    { ttl: TTL.search, language: loc.language },
+  );
   const results = (raw.results ?? []).map((r) => ({
     type: "collection",
     id: r.id,
@@ -187,7 +238,11 @@ content.get("/search/collections", async (c) => {
     poster_path: r.poster_path ?? null,
     backdrop_path: r.backdrop_path ?? null,
   }));
-  return c.json({ results, page: raw.page ?? page, total_pages: raw.total_pages ?? 1 }, 200, cache(TTL.search));
+  return c.json(
+    { results, page: raw.page ?? page, total_pages: raw.total_pages ?? 1 },
+    200,
+    cache(TTL.search),
+  );
 });
 
 // --- browse endpoints ------------------------------------------------------
@@ -195,10 +250,20 @@ content.get("/search/collections", async (c) => {
 content.get("/genres", async (c) => {
   const loc = readLocale(c);
   const [movie, tv] = await tmdbFetchAllSettled(c.env, [
-    { path: "/genre/movie/list", opts: { ttl: TTL.genres, language: loc.language } },
-    { path: "/genre/tv/list", opts: { ttl: TTL.genres, language: loc.language } },
+    {
+      path: "/genre/movie/list",
+      opts: { ttl: TTL.genres, language: loc.language },
+    },
+    {
+      path: "/genre/tv/list",
+      opts: { ttl: TTL.genres, language: loc.language },
+    },
   ]);
-  return c.json({ movie: movie?.genres ?? [], tv: tv?.genres ?? [] }, 200, cache(TTL.genres));
+  return c.json(
+    { movie: movie?.genres ?? [], tv: tv?.genres ?? [] },
+    200,
+    cache(TTL.genres),
+  );
 });
 
 content.get("/list/:kind", async (c) => {
@@ -222,14 +287,29 @@ content.get("/list/:kind", async (c) => {
   const raw = await tmdbFetch(
     c.env,
     spec.path,
-    { page, include_adult: loc.includeAdult, region: spec.regional ? loc.region : undefined },
+    {
+      page,
+      include_adult: loc.includeAdult,
+      region: spec.regional ? loc.region : undefined,
+    },
     { ttl: spec.ttl, language: loc.language },
   );
   let results = raw.results ?? [];
-  results = filterNsfw(results, loc.includeAdult, spec.media === "show" ? "tv" : "movie");
-  const cards = results.map((r) => toCard(spec.media, r, { native: loc.native, region: loc.region }));
+  results = filterNsfw(
+    results,
+    loc.includeAdult,
+    spec.media === "show" ? "tv" : "movie",
+  );
+  const cards = results.map((r) =>
+    toCard(spec.media, r, { native: loc.native, region: loc.region }),
+  );
   if (spec.media === "show") {
-    await backfillShowStatus(c.env, cards, loc.language, cfg.showStatusBackfillMax);
+    await backfillShowStatus(
+      c.env,
+      cards,
+      loc.language,
+      cfg.showStatusBackfillMax,
+    );
   }
   return c.json(
     {
@@ -244,24 +324,34 @@ content.get("/list/:kind", async (c) => {
 
 content.get("/discover/:type", async (c) => {
   const type = c.req.param("type");
-  if (type !== "movie" && type !== "tv") return c.json({ error: "Bad type" }, 400);
+  if (type !== "movie" && type !== "tv")
+    return c.json({ error: "Bad type" }, 400);
   const loc = readLocale(c);
   const page = posInt(c.req.query("page")) ?? 1;
   const withGenres = c.req.query("with_genres");
   const upcoming = c.req.query("upcoming") === "1";
 
-  const providerIds = parseProviderIds(c.req.query("with_watch_providers") ?? "");
+  const providerIds = parseProviderIds(
+    c.req.query("with_watch_providers") ?? "",
+  );
   const watchRegion = c.req.query("watch_region") || loc.region || undefined;
-  const monetization = parseMonetization(c.req.query("with_watch_monetization_types") ?? "");
+  const monetization = parseMonetization(
+    c.req.query("with_watch_monetization_types") ?? "",
+  );
   if (providerIds.length > 0 && !isValidRegion(watchRegion ?? "")) {
-    return c.json({ error: "with_watch_providers requires a valid watch_region" }, 400);
+    return c.json(
+      { error: "with_watch_providers requires a valid watch_region" },
+      400,
+    );
   }
 
   // /adult page: adult_only=1 selects the curated NSFW keyword set instead of
   // excluding it; keyword= narrows to one category (validated subset), sort=
   // picks popular|rated|newest. Empty by construction when include_adult is off.
   const adultOnly = c.req.query("adult_only") === "1";
-  const keywordIds = adultOnly ? parseNsfwKeywordIds(c.req.query("keyword") ?? "") : null;
+  const keywordIds = adultOnly
+    ? parseNsfwKeywordIds(c.req.query("keyword") ?? "")
+    : null;
   const sort = parseDiscoverSort(c.req.query("sort") ?? "");
 
   const params = discoverParams({
@@ -291,9 +381,18 @@ content.get("/adult/categories", (c) =>
 
 content.get("/watch/regions", async (c) => {
   const loc = readLocale(c);
-  const raw = await tmdbFetch(c.env, "/watch/providers/regions", {}, { ttl: TTL.watch, language: loc.language });
+  const raw = await tmdbFetch(
+    c.env,
+    "/watch/providers/regions",
+    {},
+    { ttl: TTL.watch, language: loc.language },
+  );
   const regions = (raw.results ?? [])
-    .map((r) => ({ code: r.iso_3166_1, name: r.english_name, nativeName: r.native_name }))
+    .map((r) => ({
+      code: r.iso_3166_1,
+      name: r.english_name,
+      nativeName: r.native_name,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return c.json({ regions }, 200, cache(TTL.watch));
 });
@@ -301,7 +400,8 @@ content.get("/watch/regions", async (c) => {
 content.get("/watch/providers", async (c) => {
   const loc = readLocale(c);
   const region = c.req.query("region") || loc.region;
-  if (!isValidRegion(region ?? "")) return c.json({ error: "Bad or missing region" }, 400);
+  if (!isValidRegion(region ?? ""))
+    return c.json({ error: "Bad or missing region" }, 400);
   const type = c.req.query("type") ?? "all";
 
   const paths = [];
@@ -311,16 +411,26 @@ content.get("/watch/providers", async (c) => {
 
   const results = await tmdbFetchAllSettled(
     c.env,
-    paths.map((path) => ({ path, params: { watch_region: region }, opts: { ttl: TTL.watch, language: loc.language } })),
+    paths.map((path) => ({
+      path,
+      params: { watch_region: region },
+      opts: { ttl: TTL.watch, language: loc.language },
+    })),
   );
 
   const byId = new Map();
   for (const data of results) {
     for (const p of data?.results ?? []) {
-      const priority = p.display_priorities?.[region] ?? p.display_priority ?? 9999;
+      const priority =
+        p.display_priorities?.[region] ?? p.display_priority ?? 9999;
       const existing = byId.get(p.provider_id);
       if (!existing || priority < existing.priority) {
-        byId.set(p.provider_id, { id: p.provider_id, name: p.provider_name, logo_path: p.logo_path ?? null, priority });
+        byId.set(p.provider_id, {
+          id: p.provider_id,
+          name: p.provider_name,
+          logo_path: p.logo_path ?? null,
+          priority,
+        });
       }
     }
   }
@@ -333,12 +443,22 @@ content.get("/watch/providers", async (c) => {
 content.get("/config/locales", async (c) => {
   const loc = readLocale(c);
   const [translations, countries] = await tmdbFetchAllSettled(c.env, [
-    { path: "/configuration/primary_translations", opts: { ttl: TTL.config, language: loc.language } },
-    { path: "/configuration/countries", opts: { ttl: TTL.config, language: loc.language } },
+    {
+      path: "/configuration/primary_translations",
+      opts: { ttl: TTL.config, language: loc.language },
+    },
+    {
+      path: "/configuration/countries",
+      opts: { ttl: TTL.config, language: loc.language },
+    },
   ]);
   const languages = Array.isArray(translations) ? translations : [];
   const countryList = (Array.isArray(countries) ? countries : [])
-    .map((cc) => ({ code: cc.iso_3166_1, name: cc.english_name, nativeName: cc.native_name }))
+    .map((cc) => ({
+      code: cc.iso_3166_1,
+      name: cc.english_name,
+      nativeName: cc.native_name,
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
   return c.json({ languages, countries: countryList }, 200, cache(TTL.config));
 });
@@ -367,7 +487,8 @@ content.get("/certifications", async (c) => {
 
 function itemKey(it) {
   if (it.type === "season") return `season:${it.showId}:${it.seasonNumber}`;
-  if (it.type === "episode") return `episode:${it.showId}:${it.seasonNumber}:${it.episodeNumber}`;
+  if (it.type === "episode")
+    return `episode:${it.showId}:${it.seasonNumber}:${it.episodeNumber}`;
   return `${it.type}:${it.id}`;
 }
 
@@ -380,9 +501,9 @@ content.post("/batch", async (c) => {
   } catch {
     return c.json({ error: "Bad JSON" }, 400);
   }
-  const items = (Array.isArray(body?.items) ? body.items.slice(0, cfg.batchMax) : []).filter(
-    (it) => it !== null && typeof it === "object",
-  );
+  const items = (
+    Array.isArray(body?.items) ? body.items.slice(0, cfg.batchMax) : []
+  ).filter((it) => it !== null && typeof it === "object");
   if (items.length === 0) return c.json({ cards: {}, missing: [] });
 
   const cards = {};
@@ -397,10 +518,12 @@ content.post("/batch", async (c) => {
       fetches += 1;
       memo.set(
         key,
-        tmdbFetch(c.env, path, params, { ttl, language: loc.language }).catch((e) => {
-          if (e instanceof TmdbNotFound) return null;
-          throw e;
-        }),
+        tmdbFetch(c.env, path, params, { ttl, language: loc.language }).catch(
+          (e) => {
+            if (e instanceof TmdbNotFound) return null;
+            throw e;
+          },
+        ),
       );
     }
     return memo.get(key);
@@ -410,82 +533,108 @@ content.post("/batch", async (c) => {
   // TMDB round trips back to back. The budget check and memoFetch calls run
   // synchronously before each callback's first await, so `fetches` accounting
   // is identical to the old sequential loop.
-  await Promise.all(items.map(async (it) => {
-    const key = itemKey(it);
-    if (!hasValidPathIds(it)) {
-      missing.push(key);
-      return;
-    }
-    const cost =
-      it.type === "movie" || it.type === "show" || it.type === "person" ? 1 : 2;
-    if (fetches + cost > cfg.batchSubreqBudget) {
-      missing.push(key);
-      return;
-    }
-    try {
-      if (it.type === "movie") {
-        const m = await memoFetch(
-          `movie:${it.id}`,
-          `/movie/${it.id}`,
-          { append_to_response: "release_dates,keywords" },
-          TTL.movie,
-        );
-        if (m) cards[key] = toCard("movie", m, cardOpts);
-        else missing.push(key);
-      } else if (it.type === "show") {
-        const s = await memoFetch(`tv:${it.id}`, `/tv/${it.id}`, { append_to_response: "keywords" }, TTL.show);
-        if (s) cards[key] = toCard("show", s, cardOpts);
-        else missing.push(key);
-      } else if (it.type === "person") {
-        const p = await memoFetch(`person:${it.id}`, `/person/${it.id}`, {}, TTL.person);
-        if (p) cards[key] = toCard("person", p, cardOpts);
-        else missing.push(key);
-      } else if (it.type === "season") {
-        const [show, se] = await Promise.all([
-          memoFetch(`tv:${it.showId}`, `/tv/${it.showId}`, { append_to_response: "keywords" }, TTL.show),
-          memoFetch(
-            `season:${it.showId}:${it.seasonNumber}`,
-            `/tv/${it.showId}/season/${it.seasonNumber}`,
+  await Promise.all(
+    items.map(async (it) => {
+      const key = itemKey(it);
+      if (!hasValidPathIds(it)) {
+        missing.push(key);
+        return;
+      }
+      const cost =
+        it.type === "movie" || it.type === "show" || it.type === "person"
+          ? 1
+          : 2;
+      if (fetches + cost > cfg.batchSubreqBudget) {
+        missing.push(key);
+        return;
+      }
+      try {
+        if (it.type === "movie") {
+          const m = await memoFetch(
+            `movie:${it.id}`,
+            `/movie/${it.id}`,
+            { append_to_response: "release_dates,keywords" },
+            TTL.movie,
+          );
+          if (m) cards[key] = toCard("movie", m, cardOpts);
+          else missing.push(key);
+        } else if (it.type === "show") {
+          const s = await memoFetch(
+            `tv:${it.id}`,
+            `/tv/${it.id}`,
+            { append_to_response: "keywords" },
+            TTL.show,
+          );
+          if (s) cards[key] = toCard("show", s, cardOpts);
+          else missing.push(key);
+        } else if (it.type === "person") {
+          const p = await memoFetch(
+            `person:${it.id}`,
+            `/person/${it.id}`,
             {},
-            TTL.season,
-          ),
-        ]);
-        if (se) {
-          cards[key] = toCard("season", se, {
-            ...cardOpts,
-            showId: it.showId,
-            showTitle: show?.name ?? null,
-            adult: Boolean(show?.adult),
-            nsfw: show ? isNsfw(show, "tv") : Boolean(show?.adult),
-          });
-        } else missing.push(key);
-      } else if (it.type === "episode") {
-        const [show, se] = await Promise.all([
-          memoFetch(`tv:${it.showId}`, `/tv/${it.showId}`, { append_to_response: "keywords" }, TTL.show),
-          memoFetch(
-            `season:${it.showId}:${it.seasonNumber}`,
-            `/tv/${it.showId}/season/${it.seasonNumber}`,
-            {},
-            TTL.season,
-          ),
-        ]);
-        const ep = se?.episodes?.find((e) => e.episode_number === it.episodeNumber);
-        if (ep) {
-          cards[key] = toCard("episode", ep, {
-            ...cardOpts,
-            showId: it.showId,
-            showTitle: show?.name ?? null,
-            adult: Boolean(show?.adult),
-            nsfw: show ? isNsfw(show, "tv") : Boolean(show?.adult),
-          });
-        } else missing.push(key);
-      } else {
+            TTL.person,
+          );
+          if (p) cards[key] = toCard("person", p, cardOpts);
+          else missing.push(key);
+        } else if (it.type === "season") {
+          const [show, se] = await Promise.all([
+            memoFetch(
+              `tv:${it.showId}`,
+              `/tv/${it.showId}`,
+              { append_to_response: "keywords" },
+              TTL.show,
+            ),
+            memoFetch(
+              `season:${it.showId}:${it.seasonNumber}`,
+              `/tv/${it.showId}/season/${it.seasonNumber}`,
+              {},
+              TTL.season,
+            ),
+          ]);
+          if (se) {
+            cards[key] = toCard("season", se, {
+              ...cardOpts,
+              showId: it.showId,
+              showTitle: show?.name ?? null,
+              adult: Boolean(show?.adult),
+              nsfw: show ? isNsfw(show, "tv") : Boolean(show?.adult),
+            });
+          } else missing.push(key);
+        } else if (it.type === "episode") {
+          const [show, se] = await Promise.all([
+            memoFetch(
+              `tv:${it.showId}`,
+              `/tv/${it.showId}`,
+              { append_to_response: "keywords" },
+              TTL.show,
+            ),
+            memoFetch(
+              `season:${it.showId}:${it.seasonNumber}`,
+              `/tv/${it.showId}/season/${it.seasonNumber}`,
+              {},
+              TTL.season,
+            ),
+          ]);
+          const ep = se?.episodes?.find(
+            (e) => e.episode_number === it.episodeNumber,
+          );
+          if (ep) {
+            cards[key] = toCard("episode", ep, {
+              ...cardOpts,
+              showId: it.showId,
+              showTitle: show?.name ?? null,
+              adult: Boolean(show?.adult),
+              nsfw: show ? isNsfw(show, "tv") : Boolean(show?.adult),
+            });
+          } else missing.push(key);
+        } else {
+          missing.push(key);
+        }
+      } catch {
         missing.push(key);
       }
-    } catch {
-      missing.push(key);
-    }
-  }));
+    }),
+  );
 
   return c.json({ cards, missing }, 200, cache(3600));
 });
@@ -506,10 +655,11 @@ content.post("/releases", async (c) => {
   } catch {
     return c.json({ error: "Bad JSON" }, 400);
   }
-  const showIds = [...new Set((body?.showIds ?? []).filter((n) => Number.isInteger(n) && n > 0))].slice(
-    0,
-    cfg.releasesMaxShows,
-  );
+  const showIds = [
+    ...new Set(
+      (body?.showIds ?? []).filter((n) => Number.isInteger(n) && n > 0),
+    ),
+  ].slice(0, cfg.releasesMaxShows);
   const yr = posInt(String(body?.year));
   const mo = posInt(String(body?.month));
   if (!yr || !mo || mo > 12) return c.json({ error: "Bad year/month" }, 400);
@@ -554,19 +704,27 @@ content.post("/releases", async (c) => {
 
       const seasons = await Promise.all(
         candidates.map((se) =>
-          tmdbFetch(c.env, `/tv/${showId}/season/${se.season_number}`, {}, { ttl: TTL.season, language: loc.language }).catch(
-            (e) => {
-              if (e instanceof TmdbNotFound) return null;
-              throw e;
-            },
-          ),
+          tmdbFetch(
+            c.env,
+            `/tv/${showId}/season/${se.season_number}`,
+            {},
+            { ttl: TTL.season, language: loc.language },
+          ).catch((e) => {
+            if (e instanceof TmdbNotFound) return null;
+            throw e;
+          }),
         ),
       );
 
       for (const se of seasons) {
         if (!se) continue;
         for (const ep of se.episodes ?? []) {
-          if (!ep.air_date || ep.air_date < monthStart || ep.air_date > monthEnd) continue;
+          if (
+            !ep.air_date ||
+            ep.air_date < monthStart ||
+            ep.air_date > monthEnd
+          )
+            continue;
           addEntry(ep.air_date, {
             type: "episode",
             showId,
@@ -615,7 +773,11 @@ function providerMatch(raw, watchRegion, providerIds) {
   const region = raw?.["watch/providers"]?.results?.[watchRegion];
   if (!region) return false;
   const ids = new Set(
-    [...(region.flatrate ?? []), ...(region.free ?? []), ...(region.ads ?? [])].map((p) => p.provider_id),
+    [
+      ...(region.flatrate ?? []),
+      ...(region.free ?? []),
+      ...(region.ads ?? []),
+    ].map((p) => p.provider_id),
   );
   return providerIds.some((id) => ids.has(id));
 }
@@ -634,22 +796,30 @@ content.post("/recommendations", async (c) => {
   // we sample a weighted-random subset per request so the rows rotate instead
   // of being frozen to the same top-N titles.
   const pool = (Array.isArray(body?.items) ? body.items : [])
-    .filter((it) => (it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id))
+    .filter(
+      (it) => (it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id),
+    )
     .slice(0, 40)
     .map((it) => ({ type: it.type, id: it.id, weight: Number(it.weight) }));
   const items = sampleSeeds(pool, cfg.recommendationsMaxSeeds);
   if (items.length === 0) return c.json({ results: [] });
 
   const excludeKeys = new Set();
-  for (const it of (Array.isArray(body?.exclude) ? body.exclude : []).slice(0, 2000)) {
-    if ((it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id)) excludeKeys.add(`${it.type}:${it.id}`);
+  for (const it of (Array.isArray(body?.exclude) ? body.exclude : []).slice(
+    0,
+    2000,
+  )) {
+    if ((it?.type === "movie" || it?.type === "show") && isTmdbId(it?.id))
+      excludeKeys.add(`${it.type}:${it.id}`);
   }
   for (const it of pool) excludeKeys.add(`${it.type}:${it.id}`); // never recommend a seed back to itself
 
   const providers = (Array.isArray(body?.providers) ? body.providers : [])
     .filter((n) => Number.isInteger(n) && n > 0)
     .slice(0, 50);
-  const watchRegion = isValidRegion(body?.watchRegion ?? "") ? body.watchRegion : null;
+  const watchRegion = isValidRegion(body?.watchRegion ?? "")
+    ? body.watchRegion
+    : null;
   const wantProviders = providers.length > 0 && !!watchRegion;
   // Infinite scroll: page 1 is TMDB rec page 1 per seed (as before); the client
   // pages forward by re-posting with an incremented `page` AND every id it has
@@ -667,7 +837,14 @@ content.post("/recommendations", async (c) => {
     if (excludeKeys.has(key)) return;
     const existing = tally.get(key);
     if (existing) existing.recScore += recScore;
-    else tally.set(key, { type, id: r.id, raw: r, recScore, popularity: r.popularity ?? 0 });
+    else
+      tally.set(key, {
+        type,
+        id: r.id,
+        raw: r,
+        recScore,
+        popularity: r.popularity ?? 0,
+      });
   };
   await Promise.all(
     items.map(async (it) => {
@@ -721,11 +898,17 @@ content.post("/recommendations", async (c) => {
 
   let candidates = [...tally.values()];
   if (!loc.includeAdult) {
-    candidates = candidates.filter((cnd) => !isNsfw(cnd.raw, cnd.type === "show" ? "tv" : "movie"));
+    candidates = candidates.filter(
+      (cnd) => !isNsfw(cnd.raw, cnd.type === "show" ? "tv" : "movie"),
+    );
   }
   for (const cnd of candidates) {
     cnd.score = scoreCandidate(
-      { recScore: cnd.recScore, genres: cnd.raw.genre_ids, popularity: cnd.popularity },
+      {
+        recScore: cnd.recScore,
+        genres: cnd.raw.genre_ids,
+        popularity: cnd.popularity,
+      },
       profiles[cnd.type],
     );
   }
@@ -739,14 +922,23 @@ content.post("/recommendations", async (c) => {
   // `cnd.raw` is TMDB's list-shaped /recommendations item, which never carries
   // `status` — without it a finished show like a series that's already ended
   // stays "followable" client-side. Backfill it (bounded to what's on screen).
-  await backfillShowStatus(c.env, results, loc.language, RECOMMENDATION_DISPLAY_CAP);
+  await backfillShowStatus(
+    c.env,
+    results,
+    loc.language,
+    RECOMMENDATION_DISPLAY_CAP,
+  );
 
   let resultsOnMyServices;
   if (wantProviders) {
     const onServices = [];
     let checks = 0;
     for (const cnd of candidates) {
-      if (onServices.length >= RECOMMENDATION_DISPLAY_CAP || checks >= cfg.recommendationsProviderCheckMax) break;
+      if (
+        onServices.length >= RECOMMENDATION_DISPLAY_CAP ||
+        checks >= cfg.recommendationsProviderCheckMax
+      )
+        break;
       checks += 1;
       const tmdbType = cnd.type === "show" ? "tv" : "movie";
       try {
