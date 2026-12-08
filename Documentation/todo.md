@@ -12,7 +12,6 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Watch diary
 
-- [ ] Apply migration 051 before pushing the code that needs it, then mark it applied in CONTEXT.md, schema.md and security.md.
 - [ ] After the push: log an episode, and start and finish a show, on the live site.
 - [ ] "Suggested for you" does not read the watch diary, so a logged but unrated title can still be suggested.
 

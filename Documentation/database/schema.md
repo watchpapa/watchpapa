@@ -19,7 +19,7 @@
 | `profile` | One row per account | `id` (= auth user), `username` (nullable until onboarding), `date_of_birth`, `is_adult`, `role` (0 user / 3 editor / 4 admin), `referral_code`, `bio`, `is_private`, `deleted_at`; settings: `setting_display_adult_content`, `setting_show_adult_tab`, `setting_blur_nsfw_posters`, `setting_language`, `setting_title_mode`, `setting_region`, `setting_watch_regions[]`, `setting_watch_providers[]`, `setting_home_row_order[]`, `setting_home_hidden_rows[]`, `setting_bottom_tab_middle`, `setting_allow_profile_share`, `email_marketing_opt_in`; avatar: `avatar_type`, `avatar_poster_*`, `avatar_upload_path`; banner: `banner_favourite_position`, `banner_crop`; `username_changed_at` |
 | `user_rating` | A rating (1–10) of a movie, show, season or episode | `profile_id`, `media_type`, `tmdb_id`, `value`; `tmdb_show_id` + `season_number` (+ `episode_number`) for season/episode ratings |
 | `user_rating_history` | One row per initial rating and every later change; written only by a trigger | `profile_id`, `media_type`, `tmdb_id`, `value`, `changed_at` |
-| `watch_log` | One row per (re)watch of a movie, show, season or episode | `profile_id`, `media_type`, `tmdb_id`, `watched_at` (date; empty while a show or season is still being watched, and for an undated watch), `started_at` (shows and seasons), `is_undated`; `tmdb_show_id` + `season_number` (+ `episode_number`) for seasons and episodes. The extra columns come with migration 051 (not applied yet) |
+| `watch_log` | One row per (re)watch of a movie, show, season or episode | `profile_id`, `media_type`, `tmdb_id`, `watched_at` (date; empty while a show or season is still being watched, and for an undated watch), `started_at` (shows and seasons), `is_undated`; `tmdb_show_id` + `season_number` (+ `episode_number`) for seasons and episodes. The extra columns come with migration 051 |
 | `watchlist` | A named list | `profile_id`, `name` |
 | `watchlist_item` | A title on a list | `watchlist_id`, `media_type`, `tmdb_id`, `watched` (legacy, unused by new code) |
 | `profile_favourite` | Up to five pinned favourites | `profile_id`, `position` (1–5), `media_type`, `tmdb_id` |
@@ -49,7 +49,7 @@
 | `watch_log.watched_at` | The column default `(now() AT TIME ZONE 'utc')::date` is **dropped**; the trigger below fills the date |
 | `watch_log_set_local_date()` + trigger `trg_watch_log_set_local_date` | `BEFORE INSERT`, `SECURITY DEFINER` with a fixed `search_path`: a row without a date gets today in the profile's timezone; a date later than today there is rejected (`WATCHED_AT_IN_FUTURE`). The audit trigger of migration 044 is `AFTER INSERT`, so its row records the final date |
 
-Migration 051 (written 2026-12-08, **not applied yet**) changes these:
+Migration 051 (`watch_log_ranges`, applied 2026-12-08) changes these:
 
 | Object | What it is |
 |---|---|
