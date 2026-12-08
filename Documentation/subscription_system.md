@@ -96,7 +96,7 @@ Admin creates codes in the admin panel at `/admin/reward-codes`:
 - **Code expiry**: a future date, or blank for no expiry.
 - **Count**: how many unique codes to generate (1–1000).
 
-A user claims a code in **Settings → Plan & rewards** (`POST /api/rewards/claim`, a Worker route running in one transaction). Each user may claim any given code only once.
+A user claims a code in **Settings → Plan & rewards** (`POST /api/rewards/claim`, a Worker route running in one transaction). Each user may claim any given code only once, and a code with a maximum is never redeemed more often than that, also when claims arrive at the same moment.
 
 ---
 

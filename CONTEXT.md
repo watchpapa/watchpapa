@@ -39,7 +39,7 @@ watchpapa/
 │   ├── wrangler.jsonc                # bindings: HYPERDRIVE, RL_GLOBAL/RL_MUTATION; route api.watchpapa.tv/*
 │   ├── src/
 │   │   ├── index.js                 # Hono app (fetch) + scheduled() → runImportTick — CORS, rate limits, route mounts, error handlers
-│   │   ├── cron.js                  # runImportTick / runImportTickForJob — advances import_job rows via the Cron Trigger (no Durable Objects on Free plan)
+│   │   ├── cron.js                  # runImportTick / kickstartJob — the Cron Trigger claims import_job rows and advances them (import/advance.js); no Durable Objects on the Free plan
 │   │   ├── env.js                   # parse wrangler vars → typed caps (BATCH_MAX, etc.)
 │   │   ├── db.js                    # getSql(c) / getSqlFromEnv(env) / withSql(c, fn) — postgres.js over HYPERDRIVE, int8→number
 │   │   ├── auth.js                  # requireAuth (jose JWKS, ES256) / requireAdmin / requireEditor
@@ -62,18 +62,23 @@ watchpapa/
 │   │   │   ├── locale.js            # readLocale(c) — parses/validates lang/region/native/include_adult/providers query params
 │   │   │   ├── recommend.js         # weighted-seed sampling + genre-taste scoring for POST /api/content/recommendations
 │   │   │   ├── nsfw.js              # NSFW_KEYWORD_IDS / NSFW_TITLE_RE / NSFW_ALLOW_IDS / isNsfw() / filterNsfw() — single tunable module for adult-flag-evading content
+│   │   │   ├── pathIds.js           # only plain digits from a request body may become part of a TMDB address
 │   │   │   └── discover.js          # discoverParams() + runDiscover() — shared /discover/{movie,tv} builder (popular/top-rated list kinds, coming-soon, "available on your services", /discover/:type incl. the /adult page's adult_only/keyword/sort); backfillShowStatus() — see "Show status backfill" below
 │   │   ├── routes/
 │   │   │   ├── content.js           # /api/content/* — detail, list, discover, genres, watch/regions, watch/providers, config/locales, POST batch, POST releases
 │   │   │   ├── publicContent.js     # /api/search, /api/posters, /api/image-proxy, /sitemap*.xml
 │   │   │   ├── meta.js              # GET /api/meta?path= — link-preview/JSON-LD payload for the Pages Function (see SEO & Crawlability)
-│   │   │   ├── rewards.js  announcements.js  import.js
+│   │   │   ├── rewards.js  announcements.js  import.js  # HTTP only: input in, service or repository call, answer out
 │   │   │   ├── referral.js          # createReferralRoutes({auth, rateLimit, audit, useCode}) — POST /use/:code, a thin handler: outcome → [status, message] table; mounted at /api/referral in index.js with the real requireAuth / mutationRateLimit / auditLog("referral", ["code"]) / useReferralCodeFromDatabase (inside the Prettier/ESLint scope)
 │   │   │   ├── insights.js          # createInsightsRoutes({auth, loadStreaks}) — GET /streaks/:profileId, mounted at /api/insights in index.js (inside the Prettier/ESLint scope, unlike the other routes)
 │   │   │   └── admin/{index,users,stats,rewardCodes,tierRewards,referrals,auditLog,announcements}.js
-│   │   ├── import/{resolve,commit,filmKey}.js  # shared by routes/import.js and cron.js (HTTP route vs. background tick)
+│   │   ├── import/{validateJob,resolve,advance,commit,rows,jobRepo,filmKey}.js  # request check, TMDB matching, one step of a job, the database write, job SQL
+│   │   ├── rewards/{claim,repo}.js  # claiming a reward code: the refusals and the transaction (the use is taken by a conditional update) / SQL
+│   │   ├── announcements/{validate,repo}.js
+│   │   ├── admin/                   # behind routes/admin/*: userRepo, rewardCodeRules + rewardCodes + rewardCodeRepo, tierRewardRules + issueTierReward + tierRewardRepo, auditLogFilters + auditLogRepo, statsRepo
+│   │   ├── plans.js  paging.js  uuid.js  requestBody.js  httpStatus.js  # shared by routes: paid tiers and durations, ?page=&limit=, UUID check, JSON body, status codes
 │   │   └── lib/{letterboxdUri,csv,meta,structuredData}.js
-│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / tierRewards / dates / streaks / ics / insightsService / insightsRoutes / referralService / referralRoutes; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest; insights repo, timezone triggers, referral repo, the referral race and the two glue functions) + db/helpers/database.js
+│   └── test/                        # vitest — normalize / csv / nsfw / locale / client / discover / recommend / meta / audit / auth / env / ratelimit / alerts / monitors / import* / admin* / rewardsRoute / announcementsRoute / contentIds / tierRewards / dates / streaks / ics / insightsService / insightsRoutes / referralService / referralRoutes; e2e/ = Playwright tests (own script, excluded from vitest) + e2e/helpers/environment.js; db/ = tests against a throwaway Postgres in Docker (own script, excluded from vitest; insights repo, timezone triggers, referral repo, the referral race, the two glue functions, import jobs, the reward claim race and the admin statements) + db/helpers/database.js
 ├── scripts/db-backup.sh              # nightly backup pipeline: pg_dump → gzip → age → file (run by the db-backup workflow; tested by tests/backup)
 ├── Backend/src/db/migrations/        # 001–049 SQL (no 022; 049 applied to the live database on 2026-12-04, rollback in 049_profile_timezone_down.sql) — apply via Supabase MCP (only thing left under Backend/)
 ├── Frontend/functions/_middleware.js  # Cloudflare Pages Function: real 404s + edge link-preview injection (see SEO & Crawlability)
@@ -784,13 +789,23 @@ palette pushed vivid. Key recurring conventions introduced:
 
 ## Recent Fixes & Features
 
+### Clean-up of older Worker code, second batch (2026-12-08)
+
+- The import path, rewards, announcements and all admin routes are now split into route, rules and repository, with tests first, and are inside the linters.
+- Five bugs found on the way, each fixed with a failing test first:
+  - one import job the database refused was retried for ever and stopped everyone's imports;
+  - an import rating date that does not exist is refused;
+  - a limited reward code could be redeemed more often than allowed by claims arriving together;
+  - the admin's bulk enable, disable and delete of reward codes never worked on the Worker (array bind);
+  - ids from a request body reached the TMDB address unchecked (`POST /api/content/batch`, `/recommendations`).
+- Not done yet: the content, search, meta and sitemap routes, `index.js`, `lib/{meta,structuredData}.js`, `tmdb/{discover,normalize}.js`, and the frontend (which has no test runner).
+
 ### Clean-up of older Worker code, first batch (2026-12-08)
 
 - Covered by tests and the linters now: `auth.js`, `db.js`, `env.js`, `ratelimit.js`, `audit.js`, `auditActions.js`, `alerts.js`, `monitors.js`, `trafficGuard.js`, `tmdb/{client,locale,lists,nsfw,recommend}.js`, `import/{resolve,filmKey}.js`, `lib/{csv,letterboxdUri}.js`.
 - New small modules: `httpStatus.js` (shared status codes), `tmdb/language.js` (`DEFAULT_LANGUAGE`), `tmdb/idList.js`. `auth.js` exports `ROLE`; `requireAdmin` and `requireEditor` are one `requireRole`. `env.js` exports `positiveInt`.
 - The audit middleware now builds its row with `buildAuditEntry` / `pickBodyFields` (before, the tests covered those two while the middleware used its own copy).
 - Two fixes: alert messages can no longer ping Discord (`allowed_mentions`), and the TMDB key is redacted before an error body is shortened.
-- Not done yet: the routes, `cron.js`, `import/commit.js`, `lib/{meta,structuredData}.js`, `tmdb/{discover,normalize}.js`, and the frontend (which has no test runner).
 
 **2026-12-04 profile page redesign with Hallmark (working tree on `production`, not committed, not deployed):**
 - Full-depth redesign of `pages/app/ProfilePage.jsx` and the profile components, keeping the app's brand (indigo/violet tokens) and adding a fire accent used only for the streak (`--color-fire-core`, `--color-fire`, `--color-fire-deep` and `--animate-flame-flicker` in `styles/globals.css`, which also carries the Hallmark stamp and one waiver). The scaffold's `base.css`/`tokens.css` were NOT imported (global resets would change every page).
@@ -861,7 +876,7 @@ Usage audit (dashboard + live DB): 18 MB DB, ~1 MB storage, <1% of every Pro quo
 Admins previously could only change one user's tier at a time (`/admin/users`). New `/admin/tier-rewards` page grants a higher plan (Premium/Pro/Pro+) for N days or lifetime, with an optional ≤280-char message, to **all active users** or a **hand-picked set** in one action.
 
 - **Migration 047** — `public.tier_reward` ledger table (one row per genuine recipient), `acknowledge_tier_rewards()` RPC, `notification.type` widened for `'tier_reward'`, `tier_reward_notify()` AFTER INSERT trigger. See Migration History.
-- **Worker** `worker/src/routes/admin/tierRewards.js` (`validateIssueBody` is a pure exported helper, unit-tested in `worker/test/tierRewards.test.js`): `POST /` selects eligible recipients (`_tier_rank(get_effective_tier(id)) < _tier_rank(target)`, excludes the acting admin), runs `apply_tier_upgrade(...)` per recipient via `unnest(::uuid[])` and inserts the ledger rows — all in one `sql.begin()`. `apply_tier_upgrade` is upgrade-only, so users already on an equal/higher effective tier are **skipped** (no tier change, no ledger row, no popup) and reported as `skipped` in the response. `GET /` (recent batches, grouped by `batch_id`) + `GET /eligible-count?tier=` (blast-radius estimate) back the page. One audit row per action (`admin_tier_reward`, `batchId`/`granted`/`target`/counts in `body`).
+- **Worker** `worker/src/routes/admin/tierRewards.js` (`validateIssueBody`, now in `worker/src/admin/tierRewardRules.js`, is a pure helper unit-tested in `worker/test/tierRewards.test.js`): `POST /` selects eligible recipients (`_tier_rank(get_effective_tier(id)) < _tier_rank(target)`, excludes the acting admin), runs `apply_tier_upgrade(...)` per recipient via `unnest(::uuid[])` and inserts the ledger rows — all in one `sql.begin()`. `apply_tier_upgrade` is upgrade-only, so users already on an equal/higher effective tier are **skipped** (no tier change, no ledger row, no popup) and reported as `skipped` in the response. `GET /` (recent batches, grouped by `batch_id`) + `GET /eligible-count?tier=` (blast-radius estimate) back the page. One audit row per action (`admin_tier_reward`, `batchId`/`granted`/`target`/counts in `body`).
 - **Frontend** `pages/admin/TierRewardsPage.jsx` + `features/admin/hooks/useTierRewards.js` (issue form + user picker reusing `/api/admin/users/search` + confirm `Modal` + recent-batches `DataTable`); nav group `"Codes"` → `"Rewards"` in `AdminPage.jsx`. `components/subscription/TierRewardModal.jsx` (mounted in `AppLayout` beside `EarlyAdopterBanner`) reads the recipient's unacknowledged `tier_reward` rows directly via supabase-js (own-read RLS), shows the highest-tier one as a one-time popup (gift glyph, tier + duration/expiry + message, "Got it"), then calls `acknowledge_tier_rewards(null)` + `useCurrentUser().refresh()`. `notificationContent.js` gained a `tier_reward` case returning an `icon` (`GiftIcon`); `NotificationBell`/`NotificationsPage` render that icon instead of an actor initial for actor-less system notifications.
 - **No confetti** (deliberate — asked for a restrained modal). The bell notification persists after the popup is dismissed.
 - Verified: worker vitest 84 green (11 new), Frontend build + lint clean (no new problems), `tests/rls_tests/tier_reward_rls.test.js` 8 green, and the full grant→upgrade→notify chain confirmed against the live DB inside a rolled-back transaction (`premium`→`pro`, notification row created).
