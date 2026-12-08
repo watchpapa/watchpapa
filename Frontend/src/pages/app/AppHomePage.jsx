@@ -7,6 +7,8 @@ import SearchBar from "../../components/home/SearchBar.jsx";
 import ComingSoonList from "../../components/home/ComingSoonList.jsx";
 import { cn } from "../../lib/cn.js";
 import MediaRow from "../../components/home/MediaRow.jsx";
+import ContinueWatching from "../../components/home/ContinueWatching.jsx";
+import { useContinueWatching } from "../../features/home/hooks/useContinueWatching.js";
 import { useHomeData } from "../../features/home/hooks/useHomeData.js";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
 import { HOME_ROW_LABELS, effectiveHomeRowOrder } from "../../lib/homeRows.js";
@@ -19,12 +21,15 @@ import { SkeletonPosterRow } from "../../components/ui/Skeleton.jsx";
 
 function AppHomePage({ session, showAdult }) {
   const [search, setSearch] = useState("");
-  const { homeRowOrder, homeHiddenRows } = usePreferences();
+  const { homeRowOrder, homeHiddenRows, localeKey } = usePreferences();
   const d = useHomeData(session, showAdult);
+  const continued = useContinueWatching(session, { showAdult, localeKey, isShown: !homeHiddenRows.includes("continueWatching") });
   // On Back the rows are restored from cache — don't replay the entrance animation.
   const isBack = useNavigationType() === "POP";
 
   const sectionsByKey = {
+    // Not a poster row: drawn by its own component below.
+    continueWatching: { items: continued.cards },
     popular: { items: d.popular, hasMore: d.hasMorePopular, onLoadMore: d.loadMorePopular, isLoadingMore: d.loadingMorePopular },
     suggested: { items: d.suggestedItems, hasMore: d.hasMoreSuggested, onLoadMore: d.loadMoreSuggested, isLoadingMore: d.loadingMoreSuggested },
     popularOnServices: { items: d.myServicesItems, hasMore: d.hasMoreMyServices, onLoadMore: d.loadMoreMyServices, isLoadingMore: d.loadingMoreMyServices },
@@ -75,7 +80,8 @@ function AppHomePage({ session, showAdult }) {
           <><SkeletonPosterRow /><SkeletonPosterRow /><SkeletonPosterRow /></>
         ) : (
           sections
-            .filter(({ items }) => items.length > 0)
+            // Continue watching stays to offer the undo of its last card.
+            .filter(({ key, items }) => items.length > 0 || (key === "continueWatching" && continued.lastAction))
             .map(({ key, title, items, hasMore, onLoadMore, isLoadingMore }, index) => (
               <div
                 key={key}
@@ -83,7 +89,11 @@ function AppHomePage({ session, showAdult }) {
                 className={cn(!isBack && "animate-slide-up", key === "comingSoon" && "lg:hidden")}
                 style={isBack ? undefined : { animationDelay: `${index * 0.06}s`, animationFillMode: "both" }}
               >
-                <MediaRow rowKey={key} title={title} items={items} session={session} hasMore={hasMore} onLoadMore={onLoadMore} isLoadingMore={isLoadingMore} />
+                {key === "continueWatching" ? (
+                  <ContinueWatching title={title} {...continued} />
+                ) : (
+                  <MediaRow rowKey={key} title={title} items={items} session={session} hasMore={hasMore} onLoadMore={onLoadMore} isLoadingMore={isLoadingMore} />
+                )}
               </div>
             ))
         )}

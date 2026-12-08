@@ -326,6 +326,13 @@ function HelpPage({ session }) {
           episode you watched. Everything up to and including it is marked, without dates, so it
           doesn’t touch your streak. <strong>Undo</strong> takes it back while the window is open.
         </p>
+        <h3>What is “Continue watching”?</h3>
+        <p>
+          On the home page, the shows you have started, each with the next episode.{" "}
+          <strong>Watched</strong> logs it and moves on to the following one.{" "}
+          <strong>Stopped watching</strong> takes a show off the list and silences its
+          notifications until you log an episode of it again.
+        </p>
         <h3>Do I have to mark things manually?</h3>
         <p>
           Rating something logs a watch of it. Once every episode of a season is logged, the
@@ -880,7 +887,8 @@ function PrivacyPage({ session }) {
           Your ratings and the history of changes to them, your rewatch diary (which titles you
           watched and on which dates), watchlists, followed titles, favourites, the people you observe
           and who observes you, observe requests, blocks, in-app notifications, your notification
-          switches and muted titles, a record of which notifications you have been sent, referral
+          switches and muted titles, a record of which notifications you have been sent, the shows you
+          marked as stopped watching, referral
           relationships and reward-code claims. Titles are stored as TMDB identifiers.
         </p>
         <h3>Audit and security logs</h3>

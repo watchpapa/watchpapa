@@ -149,6 +149,14 @@ function seasonProgress(season, diary) {
   return { watched: Math.min(new Set([...episodes, ...marked]).size, total), total };
 }
 
+// The highest episode number of a season that is logged, rated or covered by a mark,
+// or 0. A season counted as wholly seen has nothing left to find, so its mark adds none.
+export function highestSeen(season, diary) {
+  const logged = episodeNumbers(seenOfSeason(diary.watches, diary.ratings, season.season_number));
+  const marked = markedEpisodes(season, diary);
+  return Math.max(0, ...logged, ...(marked === "all" ? [] : marked));
+}
+
 // Episodes seen out of those aired, for each season and for the show. Specials
 // are extra, as everywhere. `episodeDays` maps a season number to its episodes,
 // for the seasons `seasonsToDate` names.
