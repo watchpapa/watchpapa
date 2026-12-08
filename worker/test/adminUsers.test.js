@@ -59,25 +59,25 @@ describe("changing a user", () => {
   const change = (method, path, body) => send(app, path, { method, body });
 
   it.each([
-    ["PATCH", "/other/role", { role: 2 }, "role must be 0, 3, or 4"],
-    ["PATCH", "/other/role", { role: "4" }, "role must be 0, 3, or 4"],
-    ["PATCH", `/${OWN}/role`, { role: 0 }, "Cannot modify your own role"],
+    ["PATCH /other/role", { role: 2 }, "role must be 0, 3, or 4"],
+    ["PATCH /other/role", { role: "4" }, "role must be 0, 3, or 4"],
+    [`PATCH /${OWN}/role`, { role: 0 }, "Cannot modify your own role"],
     [
-      "POST",
-      "/other/grant-tier",
+      "POST /other/grant-tier",
       { tier: "free" },
       "tier must be one of: premium, pro, pro_plus",
     ],
-    ["POST", "/other/grant-tier", { tier: "pro", durationDays: 0 }, DAYS_ERROR],
+    ["POST /other/grant-tier", { tier: "pro", durationDays: 0 }, DAYS_ERROR],
     [
-      "PATCH",
-      "/other/tier",
+      "PATCH /other/tier",
       { tier: "gold" },
       "tier must be one of: free, premium, pro, pro_plus, god",
     ],
-    ["PATCH", `/${OWN}/tier`, { tier: "pro" }, "Cannot modify your own tier"],
-    ["PATCH", "/other/tier", { tier: "pro", durationDays: "x" }, DAYS_ERROR],
-  ])("%s %s rejects %j", async (method, path, body, error) => {
+    [`PATCH /${OWN}/tier`, { tier: "pro" }, "Cannot modify your own tier"],
+    ["PATCH /other/tier", { tier: "pro", durationDays: "x" }, DAYS_ERROR],
+  ])("%s rejects %j", async (call, body, error) => {
+    const [method, path] = call.split(" ");
+
     const res = await change(method, path, body);
 
     expect(res.status).toBe(400);
