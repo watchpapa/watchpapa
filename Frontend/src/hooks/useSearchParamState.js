@@ -16,8 +16,10 @@ export function useSearchParamState(key, defaultValue = null, { replace = true }
   const setValue = useCallback(
     (next) => {
       setParams(
-        (prev) => {
-          const p = new URLSearchParams(prev);
+        () => {
+          // Not React Router's `prev`: that is the address as of the last render,
+          // so a second write in the same click would undo the first.
+          const p = new URLSearchParams(window.location.search);
           if (next == null || next === "" || next === defaultValue) p.delete(key);
           else p.set(key, String(next));
           return p;
