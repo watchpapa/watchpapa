@@ -3,72 +3,56 @@ import { requireAuth } from "../auth.js";
 import { withSql } from "../db.js";
 import { auditLog } from "../audit.js";
 import { mutationRateLimit } from "../ratelimit.js";
+import { readJsonBody } from "../requestBody.js";
+import { claimRewardCode, REFUSAL } from "../rewards/claim.js";
+import {
+  BAD_REQUEST,
+  CONFLICT,
+  GONE,
+  INTERNAL_SERVER_ERROR,
+  NOT_FOUND,
+} from "../httpStatus.js";
 
 export const rewards = new Hono();
 
-// POST /api/rewards/claim  — port of Backend/src/routes/rewards.js
+const REFUSAL_ANSWERS = {
+  [REFUSAL.UNKNOWN]: [NOT_FOUND, "Reward code not found or no longer active"],
+  [REFUSAL.USED_UP]: [GONE, "This reward code has no uses remaining"],
+  [REFUSAL.ALREADY_CLAIMED]: [
+    CONFLICT,
+    "You have already claimed this reward code",
+  ],
+};
+
+async function claim(c, code) {
+  const profileId = c.get("user").id;
+  try {
+    const { refusal, tier, durationDays } = await withSql(c, (sql) =>
+      claimRewardCode(sql, { code, profileId }),
+    );
+    if (refusal) {
+      const [status, error] = REFUSAL_ANSWERS[refusal];
+      return c.json({ error }, status);
+    }
+    return c.json({ ok: true, tier, durationDays });
+  } catch (error) {
+    console.error("reward claim failed:", error?.message);
+    return c.json({ error: "Internal server error" }, INTERNAL_SERVER_ERROR);
+  }
+}
+
+// POST /api/rewards/claim
 rewards.post(
   "/claim",
   requireAuth,
   mutationRateLimit,
   auditLog("rewards", ["code"]),
   async (c) => {
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
-    }
+    const payload = await readJsonBody(c);
     const code = (payload?.code ?? "").trim().toUpperCase();
-    if (!code) return c.json({ error: "code is required" }, 400);
-
-    const userId = c.get("user").id;
-
-    return withSql(c, async (sql) => {
-      const [rewardCode] = await sql`
-      SELECT id, tier, duration_days, max_uses, current_uses
-      FROM public.reward_codes
-      WHERE code = ${code} AND is_active = true
-        AND (expires_at IS NULL OR expires_at > now())
-    `;
-      if (!rewardCode)
-        return c.json(
-          { error: "Reward code not found or no longer active" },
-          404,
-        );
-      if (
-        rewardCode.max_uses !== null &&
-        rewardCode.current_uses >= rewardCode.max_uses
-      ) {
-        return c.json({ error: "This reward code has no uses remaining" }, 410);
-      }
-
-      const [existingClaim] = await sql`
-      SELECT id FROM public.reward_code_claims
-      WHERE code_id = ${rewardCode.id} AND profile_id = ${userId}
-    `;
-      if (existingClaim)
-        return c.json(
-          { error: "You have already claimed this reward code" },
-          409,
-        );
-
-      try {
-        await sql.begin(async (tx) => {
-          await tx`INSERT INTO public.reward_code_claims (code_id, profile_id) VALUES (${rewardCode.id}, ${userId})`;
-          await tx`UPDATE public.reward_codes SET current_uses = current_uses + 1 WHERE id = ${rewardCode.id}`;
-          await tx`SELECT public.apply_tier_upgrade(${userId}, ${rewardCode.tier}, ${rewardCode.duration_days}, 'reward_code')`;
-        });
-      } catch (e) {
-        console.error("reward claim failed:", e?.message);
-        return c.json({ error: "Internal server error" }, 500);
-      }
-
-      return c.json({
-        ok: true,
-        tier: rewardCode.tier,
-        durationDays: rewardCode.duration_days,
-      });
-    });
+    if (!code) {
+      return c.json({ error: "code is required" }, BAD_REQUEST);
+    }
+    return claim(c, code);
   },
 );

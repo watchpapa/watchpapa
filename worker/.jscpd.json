@@ -11,8 +11,6 @@
     "src/tmdb/locale.js",
     "src/tmdb/nsfw.js",
     "src/tmdb/recommend.js",
-    "src/import/filmKey.js",
-    "src/import/resolve.js",
     "src/lib/csv.js",
     "src/lib/letterboxdUri.js",
     "src/alerts.js",
@@ -29,7 +27,13 @@
     "src/routes/referral.js",
     "src/routes/rewards.js",
     "src/routes/announcements.js",
-    "src/routes/admin/announcements.js"
+    "src/routes/admin/announcements.js",
+    "src/rewards",
+    "src/announcements",
+    "src/requestBody.js",
+    "src/cron.js",
+    "src/import",
+    "src/routes/import.js"
   ],
   "minLines": 3,
   "minTokens": 20,

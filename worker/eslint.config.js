@@ -94,6 +94,8 @@ export default [
       "src/import/**/*.js",
       "src/cron.js",
       "src/routes/import.js",
+      "src/rewards/**/*.js",
+      "src/announcements/**/*.js",
       "test/nsfw.test.js",
       "test/client.test.js",
       "test/locale.test.js",

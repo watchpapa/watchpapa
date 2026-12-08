@@ -3,109 +3,64 @@ import { requireAuth, requireEditor } from "../auth.js";
 import { withSql } from "../db.js";
 import { mutationRateLimit } from "../ratelimit.js";
 import { auditLog } from "../audit.js";
+import { readJsonBody } from "../requestBody.js";
+import { parseAnnouncement } from "../announcements/validate.js";
+import * as repo from "../announcements/repo.js";
+import { BAD_REQUEST, CREATED, NOT_FOUND } from "../httpStatus.js";
 
-// Port of Backend/src/routes/announcements.js — supabase-js → SQL over Hyperdrive.
-// Public GET; editor/admin (role 3|4) POST/PATCH.
+// Anyone may read; editors and admins may write.
 
 export const announcements = new Hono();
 
-announcements.get("/", async (c) =>
-  withSql(c, async (sql) => {
-    const rows = await sql`
-      SELECT id, title, body, image_url, created_at
-      FROM public.announcements
-      WHERE archived = false
-      ORDER BY created_at DESC
-    `;
-    return c.json({ announcements: rows });
-  }),
+const editorOnly = [requireAuth, mutationRateLimit, requireEditor];
+
+announcements.get("/", (c) =>
+  withSql(c, async (sql) =>
+    c.json({ announcements: await repo.listPublished(sql) }),
+  ),
 );
 
-function validate(payload) {
-  const title = (payload?.title ?? "").trim();
-  const body = (payload?.body ?? "").trim();
-  const imageUrl = (payload?.image_url ?? "").trim() || null;
-  if (!title || !body)
-    return { error: "Title and body are required", status: 400 };
-  if (title.length > 300)
-    return { error: "Title must be 300 characters or fewer", status: 400 };
-  if (body.length > 100_000) return { error: "Body is too long", status: 400 };
-  return { title, body, imageUrl };
-}
+const withAnnouncement = (handle) => async (c) => {
+  const { error, announcement } = parseAnnouncement(await readJsonBody(c));
+  return error ? c.json({ error }, BAD_REQUEST) : handle(c, announcement);
+};
 
 announcements.post(
   "/",
-  requireAuth,
-  mutationRateLimit,
-  requireEditor,
+  ...editorOnly,
   auditLog("announcement_created", ["title"]),
-  async (c) => {
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
-    }
-    const v = validate(payload);
-    if (v.error) return c.json({ error: v.error }, v.status);
-
-    return withSql(c, async (sql) => {
-      const [row] = await sql`
-      INSERT INTO public.announcements (title, body, image_url, author_id)
-      VALUES (${v.title}, ${v.body}, ${v.imageUrl}, ${c.get("user").id})
-      RETURNING id, title, body, image_url, created_at
-    `;
-      return c.json({ announcement: row }, 201);
-    });
-  },
+  withAnnouncement((c, announcement) =>
+    withSql(c, async (sql) => {
+      const authorId = c.get("user").id;
+      const row = await repo.insert(sql, { ...announcement, authorId });
+      return c.json({ announcement: row }, CREATED);
+    }),
+  ),
 );
 
 announcements.patch(
   "/:id/archive",
-  requireAuth,
-  mutationRateLimit,
-  requireEditor,
+  ...editorOnly,
   auditLog("announcement_archived"),
-  async (c) => {
-    const id = c.req.param("id");
-    return withSql(c, async (sql) => {
-      await sql`
-      UPDATE public.announcements
-      SET archived = true, archived_by = ${c.get("user").id}, archived_at = now(), updated_at = now()
-      WHERE id = ${id}
-    `;
+  (c) =>
+    withSql(c, async (sql) => {
+      const id = c.req.param("id");
+      await repo.archive(sql, { id, archivedBy: c.get("user").id });
       return c.json({ ok: true });
-    });
-  },
+    }),
 );
 
 announcements.patch(
   "/:id",
-  requireAuth,
-  mutationRateLimit,
-  requireEditor,
+  ...editorOnly,
   auditLog("announcement_edited", ["title"]),
-  async (c) => {
-    const id = c.req.param("id");
-    let payload;
-    try {
-      payload = await c.req.json();
-    } catch {
-      payload = {};
-    }
-    const v = validate(payload);
-    if (v.error) return c.json({ error: v.error }, v.status);
-
-    return withSql(c, async (sql) => {
-      const [row] = await sql`
-      UPDATE public.announcements
-      SET title = ${v.title}, body = ${v.body}, image_url = ${v.imageUrl}, updated_at = now()
-      WHERE id = ${id} AND archived = false
-      RETURNING id, title, body, image_url, created_at
-    `;
-      if (!row)
-        return c.json({ error: "Announcement not found or archived" }, 404);
-      return c.json({ announcement: row });
-    });
-  },
+  withAnnouncement((c, announcement) =>
+    withSql(c, async (sql) => {
+      const id = c.req.param("id");
+      const row = await repo.updatePublished(sql, { ...announcement, id });
+      return row
+        ? c.json({ announcement: row })
+        : c.json({ error: "Announcement not found or archived" }, NOT_FOUND);
+    }),
+  ),
 );
