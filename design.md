@@ -5,8 +5,9 @@ The look of the frontend since the redesign on the `redesign/hallmark` branch. T
 
 **State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
 search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages,
-sign-in and sign-up, settings and edit profile are laid out in this style. The other pages have the new
-colours and font but their old layouts.
+sign-in and sign-up, settings, edit profile, the activity feed, the admin pages and the footer pages are laid
+out in this style. Notifications, observe lists and requests, Find people, import, adult and the 404 page
+have the new colours and font but their old layouts.
 
 ## Idea
 
@@ -19,7 +20,8 @@ compete with them. The purple gradient logo is the only exception.
 - `ink` (near white) with `on-ink` marks what is primary or selected: main buttons, active tabs,
   switches. There is no accent colour.
 - `field` is the edge of form fields; it stays at 3:1 against the page.
-- Red, amber and green appear only where they mean something (danger, warning, success).
+- Red, amber and green appear only where they mean something (danger, warning, success). Plans and
+  roles have no colour of their own.
 - Share cards follow the same rules.
 
 ## Type
@@ -60,11 +62,16 @@ spaced capital labels. Headings are extrabold or black; text is regular.
   lead to the editor.
 - **Activity:** one row for each day with the date in the margin. A line beside the dates joins the
   days of a streak, with its length at the newest one. No boxes or headings that cut the list.
+- **Activity feed:** the same day-by-day rows (`DayRow`), with who rated each title.
+- **Footer pages:** the title on its rule, an index of the sections beside the text (`SectionNav`),
+  each section under a 2px rule. Running text keeps a reading measure; rules and tables run the full
+  column.
+- **Admin:** the sections as a grouped text list (tabs on phones), figures and tables ruled, no cards.
 - **Share card:** posters are the colour; the name on a 2px rule, figures under ruled lines, logo and
   address at the foot. The dialog shows the preview beside the controls, stacked on phones.
 - **Sign-in and sign-up:** a wall of posters beside the form (above it on phones); no card around the
   form.
-- **Settings:** a text list of sections beside ruled sections and rows.
+- **Settings:** a text list of sections (`SectionNav`) beside ruled sections and rows.
 - **Following:** a small square button on posters and list rows. Where following is not possible,
   say why in words instead of showing a disabled button.
 - **Long lists:** seasons, episodes and Coming soon scroll inside their section (`ScrollBox`), with a

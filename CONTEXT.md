@@ -143,7 +143,7 @@ watchpapa/
 │       ├── tmdbImage.js              # tmdbImg(path, size) / tmdbImgProxied(...) — replaces 21 hard-coded URLs
 │       ├── credits.js                # toCast/toCrew — shape the Worker's flat cast/crew arrays
 │       ├── followGate.js             # movieFollowBlock/showFollowBlock/followBlock — blocks NEW follows of released movies/finished shows (existing follows untouched); movieLifecycleLabel/showStatusInfo chips for FollowsPage
-│       ├── importJob.js  listCache.js  profileBanner.js  certifications.js  structuredData.js  tierMeta.js  # background-import job id cache · list/browse snapshot cache · banner crop maths · cert labels · client JSON-LD builders · tier display metadata
+│       ├── importJob.js  listCache.js  profileBanner.js  certifications.js  structuredData.js  tierMeta.js  # background-import job id cache · list/browse snapshot cache · banner crop maths · cert labels · client JSON-LD builders · tier names metadata
 │       ├── tier.js  cropImage.js  avatarUrl.js  # avatar support: isProTier()/isPremiumTier(); getCroppedImageBlob() (react-easy-crop pixel-crop → square JPEG Blob); avatarUploadUrl(path) (Supabase Storage public URL, sync)
 │       ├── homeRows.js               # HOME_ROW_LABELS + DEFAULT_HOME_ROW_ORDER + effectiveHomeRowOrder() — home page row registry, shared by AppHomePage.jsx and SettingsPage.jsx
 │       ├── cookieConsent.js  cn.js  validate.js  constants.js
@@ -666,8 +666,9 @@ rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines a
 stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
 branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
 person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar,
-profile, ratings and activity pages, sign-in and sign-up, settings and edit profile recomposed; other
-pages only take the new tokens so far. The dated sections below describe structure and behaviour;
+profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, the activity feed,
+admin and footer pages recomposed; notifications, observe lists and requests, Find people, import,
+adult and 404 only take the new tokens so far. The dated sections below describe structure and behaviour;
 where they mention a colour or effect, `design.md` wins.
 
 - **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
@@ -698,6 +699,11 @@ where they mention a colour or effect, `design.md` wins.
   time grouped by day (`groupByDay`). Streaks of two days or more (`streakRuns`, computed in the
   browser from the same watch dates the Worker's streak uses) are a line beside the days; own profile
   only, like the watch diary.
+- **Activity feed** (`/feed`): ratings grouped by day. `ui/DayRow` is the day row it shares with the
+  activity page.
+- **Footer pages**: `static/InfoPageShell` gives each direct `h2` child an anchor and, from three
+  sections up, lists them beside the text with `ui/SectionNav` (also used by Settings). The anchors
+  come from `lib/infoSections.js`, tested by `npm test` in `Frontend/`.
 - **Share cards**: drawn with `lib/shareCanvas.js`, handed over by `lib/shareImage.js`.
 
 ### UI foundations (2026-09 redesign)
@@ -742,11 +748,11 @@ where they mention a colour or effect, `design.md` wins.
 
 ### Admin (2026-09 redesign, phase 6)
 
-- `pages/admin/AdminPage.jsx`: grouped sidebar from `lg`, a scrollable grouped chip strip below; breadcrumbs name the current page. Every admin page uses `PageHeader size="sm"`, `Button`, `Badge`, `ErrorNote`, `Skeleton`, and `components/admin/StatCard.jsx` (`StatCard` + `StatGrid`). Every `<table min-w-…>` is now a `DataTable` (real table `md+`, stacked cards `<md` with `cardActions`): Early Adopters, Referrals, Reward Codes, Audit Log. Reward-code edit/delete/claims and the audit detail are `Modal`s; User Lookup cards link to `/admin/audit-log?user_id=…` (the Worker filter for it lands in phase 8).
+- `pages/admin/AdminPage.jsx`: grouped text list from `lg`, scrolling tabs below; breadcrumbs name the current page. Every admin page uses `PageHeader size="sm"`, `Button`, `Badge`, `ErrorNote`, `Skeleton`, and `components/admin/StatCard.jsx` (`StatCard` + `StatGrid`). Every `<table min-w-…>` is now a `DataTable` (real table `md+`, stacked cards `<md` with `cardActions`): Early Adopters, Referrals, Reward Codes, Audit Log. Reward-code edit/delete/claims and the audit detail are `Modal`s; User Lookup cards link to `/admin/audit-log?user_id=…` (the Worker filter for it lands in phase 8).
 
 ### Settings, profile, edit profile (2026-09 redesign, phase 5)
 
-- `pages/app/SettingsPage.jsx` is now a thin composer: `features/settings/hooks/useSettingsData.js` (profile row, blocked list, expiry — tier/EA from `useCurrentUser`) + one component per section in `features/settings/sections/` (`Profile`, `Preferences`, `ContentRegion`, `Streaming`, `HomeRows`, `Privacy`, `Plan`, `Data`, `Account`), each owning its own state and writes exactly as the old 1015-line file did. Shell pieces in `components/settings/`: `SettingsSection` (anchored card, `danger` variant), `SettingsRow` (label + hint left, control right; stacks below `sm`; `stack` for wide controls), `SettingsNav` (sticky side rail at `lg+`, scrollable chips below, IntersectionObserver highlight). `Switch` replaced the 176px `Toggle` everywhere (`Toggle.jsx` deleted); provider tiles are 3/4/5/6 columns with 40px logos; delete-account confirm + done are `Modal`s.
+- `pages/app/SettingsPage.jsx` is now a thin composer: `features/settings/hooks/useSettingsData.js` (profile row, blocked list, expiry — tier/EA from `useCurrentUser`) + one component per section in `features/settings/sections/` (`Profile`, `Preferences`, `ContentRegion`, `Streaming`, `HomeRows`, `Privacy`, `Plan`, `Data`, `Account`), each owning its own state and writes exactly as the old 1015-line file did. Shell pieces in `components/settings/`: `SettingsSection` (anchored card, `danger` variant), `SettingsRow` (label + hint left, control right; stacks below `sm`; `stack` for wide controls), the section index is `ui/SectionNav` (sticky side rail at `lg+`, scrolling tabs below, IntersectionObserver highlight). `Switch` replaced the 176px `Toggle` everywhere (`Toggle.jsx` deleted); provider tiles are 3/4/5/6 columns with 40px logos; delete-account confirm + done are `Modal`s.
 - **Profile banner** (migration 043): `components/profile/ProfileBanner.jsx` renders a 3:1 band of the chosen favourite's **backdrop** (poster fallback — `useProfileData`/`useEditProfile` now put `backdrop_path` on favourite media) at the saved % crop via `lib/profileBanner.js` (`bannerSource`, `cropStyle` — background-size/position maths, no pixel export or upload). `components/profile/BannerPicker.jsx` on `/profile/edit` picks Auto / favourite 1–5 and opens a `react-easy-crop` `Modal` (aspect 3) whose `croppedArea` percentages are saved by `useEditProfile.saveBanner({position, crop})`.
 - `ProfilePage`: banner (see above) with the `xl`/`2xl` avatar overlapping it — the content block is `relative z-10` because the positioned banner would otherwise paint over it — name + tier/private badges, member-since, actions as `Button`s, counts row (Observers / Observing / Ratings). Recent ratings grid 3/4/5/6/8 columns; favourites always 5 across. `Avatar` gained `xl` (96px) and `2xl` (128px). `EditProfilePage` uses `SettingsSection` cards; `AvatarPicker` shows a 128px preview with three option cards (Initials / Poster / Photo·Pro) and a `Modal`-based crop step; tier comes from `useCurrentUser`.
 

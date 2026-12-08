@@ -5,7 +5,7 @@ These guides show you how to observe people, control your privacy, invite friend
 Screenshots show a demo account with real titles from The Movie Database (TMDB).
 
 > [!NOTE]
-> <sub>Some features depend on your plan. The Free plan allows three followed shows, one followed movie and one watchlist. Premium and Pro allow more. The [Plans & Perks](https://watchpapa.tv/subscription) page lists every limit.</sub>
+> <sub>Some features depend on your plan. The Free plan allows three followed shows, one followed movie and one watchlist. Premium and Pro allow more. The [Plans & perks](https://watchpapa.tv/subscription) page lists every limit.</sub>
 
 This page is part of the [how-to guides](../how-to.md).
 
@@ -162,7 +162,7 @@ You earn upgrades by inviting friends and by claiming reward codes. This guide s
 > <sub>When your friend opens the link, the sign-up form already contains your code. If your friend has only the code, your friend enters it in the **Referral or gift code** field at sign-up. Each account can use one code, and only at sign-up.</sub>
 
 > [!NOTE]
-> <sub>You both receive an upgrade of 30 days after your friend follows at least three shows or upcoming movies and signs in on at least two different days. The upgrade is automatic. The **Plans & Perks** page explains which plan you get.</sub>
+> <sub>You both receive an upgrade of 30 days after your friend follows at least three shows or upcoming movies and signs in on at least two different days. The upgrade is automatic. The **Plans & perks** page explains which plan you get.</sub>
 
 ### Claiming a reward code
 

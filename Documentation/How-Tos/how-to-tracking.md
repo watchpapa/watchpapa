@@ -5,7 +5,7 @@ These guides show you how to follow shows and movies, read the releases calendar
 Screenshots show a demo account with real titles from The Movie Database (TMDB).
 
 > [!NOTE]
-> <sub>Some features depend on your plan. The Free plan allows three followed shows, one followed movie and one watchlist. Premium and Pro allow more. The [Plans & Perks](https://watchpapa.tv/subscription) page lists every limit.</sub>
+> <sub>Some features depend on your plan. The Free plan allows three followed shows, one followed movie and one watchlist. Premium and Pro allow more. The [Plans & perks](https://watchpapa.tv/subscription) page lists every limit.</sub>
 
 This page is part of the [how-to guides](../how-to.md).
 
