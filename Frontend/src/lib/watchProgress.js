@@ -120,12 +120,21 @@ const isSurelyWhole = (season, day, { seasons, lastEpisode }) =>
   lastEpisode?.air_date <= day ||
   seasons.some((later) => later.season_number > season.season_number && later.air_date <= day);
 
-// The seasons whose episode air days are needed to know what their marks stand for.
+// What counts as a mark: a finished watch or a rating.
+const marksOf = ({ watches, ratings }) => [...watches.filter((row) => row.watched_at || row.is_undated), ...ratings];
+
+// The seasons whose episode air days are needed: to know what their marks stand
+// for, and, for the furthest one logged episode by episode, whether the viewer
+// was ever up to date.
 export function seasonsToDate(diary) {
+  const furthest = Math.max(0, ...marksOf(diary).map((row) => row.season_number ?? 0));
   return diary.seasons
     .filter((season) => {
       const day = newestMarkDay(season, diary);
-      return day !== null && !isSurelyWhole(season, day, diary);
+      if (day !== null) return !isSurelyWhole(season, day, diary);
+      if (season.season_number !== furthest) return false;
+      const logged = episodeNumbers(seenOfSeason(diary.watches, diary.ratings, furthest)).size;
+      return logged > 0 && logged < season.episode_count;
     })
     .map((season) => season.season_number);
 }
@@ -155,6 +164,40 @@ export function highestSeen(season, diary) {
   const logged = episodeNumbers(seenOfSeason(diary.watches, diary.ratings, season.season_number));
   const marked = markedEpisodes(season, diary);
   return Math.max(0, ...logged, ...(marked === "all" ? [] : marked));
+}
+
+// Whether the marks in `diary`, none newer than `day`, cover every episode of the
+// season that was out by then.
+function coversAllOutBy(season, day, diary) {
+  const { watched, total } = seasonProgress(season, diary);
+  if (season.air_date > day || watched === total) return true;
+  const dated = diary.episodeDays?.get(season.season_number);
+  if (!dated) return false;
+  const seen = episodeNumbers(seenOfSeason(diary.watches, diary.ratings, season.season_number));
+  const marked = markedEpisodes(season, diary);
+  return dated.filter((episode) => episode.air_date <= day).every((episode) => seen.has(episode.episode_number) || marked.includes(episode.episode_number));
+}
+
+// Whether on `day` the viewer had seen everything of these seasons that was out.
+function wasUpToDate(seasons, day, diary) {
+  if (seasons.every((season) => season.air_date > day)) return false;
+  const byThen = (rows) => rows.filter((row) => markDay(row, diary.today) <= day);
+  const then = { ...diary, watches: byThen(diary.watches), ratings: byThen(diary.ratings) };
+  return seasons.every((season) => coversAllOutBy(season, day, then));
+}
+
+// How many episodes are unseen for a viewer who was once up to date, in the whole
+// show or in one season; 0 if they never were. Takes the diary `showProgress` does.
+export function newEpisodes(diary, seasonNumber) {
+  const wanted = diary.seasons.filter((season) => season.season_number > 0 && (seasonNumber === undefined || season.season_number === seasonNumber));
+  const unseen = wanted.reduce((count, season) => {
+    const { watched, total } = seasonProgress(season, diary);
+    return count + total - watched;
+  }, 0);
+  if (unseen === 0) return 0;
+
+  const days = new Set(marksOf(diary).map((row) => markDay(row, diary.today)));
+  return [...days].some((day) => wasUpToDate(wanted, day, diary)) ? unseen : 0;
 }
 
 // Episodes seen out of those aired, for each season and for the show. Specials

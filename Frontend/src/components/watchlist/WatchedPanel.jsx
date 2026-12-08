@@ -165,8 +165,9 @@ function History({ mediaType, entries, fromParts, busy, onRemove }) {
 }
 
 // What the button says for each state of the diary.
-function chipFor({ isWatched, unfinished, count }) {
+function chipFor({ isWatched, unfinished, count, newEpisodes }) {
   if (unfinished) return { icon: EyeIcon, label: "Watching", sublabel: `since ${fmtMonthDay(unfinished.started_at)}` };
+  if (newEpisodes > 0) return { icon: CheckIcon, tone: "warning", label: "Watched", sublabel: `${newEpisodes} new episode${newEpisodes === 1 ? "" : "s"}` };
   if (!isWatched) return { icon: EyeIcon, label: "Log watch" };
   return { icon: CheckIcon, tone: "success", label: count > 1 ? `Watched ${count}×` : "Watched", sublabel: "tap for diary" };
 }
@@ -174,8 +175,9 @@ function chipFor({ isWatched, unfinished, count }) {
 // The watch diary control (MediaActionPanel). `log` comes from useWatchLog.
 // An unwatched movie or episode logs today in one tap; everything else opens the
 // diary, a popover on a computer and a bottom sheet on a phone. `impliedWatched`
-// stands in only while the diary is still loading.
-function WatchedPanel({ log, impliedWatched, onAuthPrompt, session }) {
+// stands in only while the diary is still loading. `newEpisodes` counts those out
+// since you were up to date on a show or season.
+function WatchedPanel({ log, impliedWatched, newEpisodes, onAuthPrompt, session }) {
   const isPhone = useIsPhone();
   const [open, setOpen] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -195,7 +197,7 @@ function WatchedPanel({ log, impliedWatched, onAuthPrompt, session }) {
   const logWatch = (days) => save(() => log.logWatch(days));
   const remove = (id) => save(() => log.removeEntry(id));
 
-  const chip = chipFor({ isWatched, unfinished, count: entries.length });
+  const chip = chipFor({ isWatched, unfinished, count: entries.length, newEpisodes });
   const press = () => {
     if (!session) { onAuthPrompt?.(); return; }
     if (isOneTap) logWatch();

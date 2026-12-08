@@ -16,7 +16,7 @@ import { cn } from "../../lib/cn.js";
 //   watched   { log (useWatchLog), impliedWatched? } or undefined
 //   watchlist { mediaType, entityId } or undefined
 //   onShare   () => void or undefined
-//   progress  { watched, total } of a show or season, shown once something is watched
+//   progress  { watched, total, newEpisodes } of a show or season, shown once something is watched
 //   onCatchUp () => void, offers marking a show up to an episode, or undefined
 function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, onShare, progress, onCatchUp, tmdbVoteAvg, className }) {
   const chips = [watched, watchlist, onShare].filter(Boolean).length;
@@ -36,7 +36,7 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
 
       {chips > 0 && (
         <div className={cn("mt-4 grid gap-2", chips === 3 ? "grid-cols-3" : chips === 2 ? "grid-cols-2" : "grid-cols-1")}>
-          {watched && <WatchedPanel key={watched.log.tmdbId} {...watched} session={session} onAuthPrompt={onAuthPrompt} />}
+          {watched && <WatchedPanel key={watched.log.tmdbId} {...watched} newEpisodes={progress?.newEpisodes} session={session} onAuthPrompt={onAuthPrompt} />}
           {watchlist && (
             <AddToWatchlistButton
               variant="chip"

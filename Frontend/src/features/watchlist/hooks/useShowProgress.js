@@ -3,7 +3,7 @@ import { supabase } from "../../../lib/supabase.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
 import { apiFetch } from "../../../lib/api.js";
 import { localDay } from "../../../lib/watchActivity.js";
-import { seasonsToDate, showProgress } from "../../../lib/watchProgress.js";
+import { newEpisodes, seasonsToDate, showProgress } from "../../../lib/watchProgress.js";
 import { WATCH_LOGGED } from "../lib/watchLog.js";
 
 // Everything about one show: the rows of the show itself and of its parts.
@@ -37,9 +37,17 @@ async function readRecord(show, profileId, showId, today) {
 
 const NOTHING = { key: null, watches: [], ratings: [], episodeDays: new Map() };
 
-// How far the viewer is through a show (`showProgress`), or null when signed out,
-// not read yet or not readable: no count is better than a wrong one. `show` is
-// the show as the API gives it.
+// The progress of the show and of each season, with the episodes that came out
+// since the viewer was up to date.
+function progressWithNew(diary) {
+  const { watched, total, bySeason } = showProgress(diary);
+  const seasonsWithNew = [...bySeason].map(([seasonNumber, season]) => [seasonNumber, { ...season, newEpisodes: newEpisodes(diary, seasonNumber) }]);
+  return { watched, total, newEpisodes: newEpisodes(diary), bySeason: new Map(seasonsWithNew) };
+}
+
+// How far the viewer is through a show (`showProgress` and `newEpisodes`), or null
+// when signed out, not read yet or not readable: no count is better than a wrong
+// one. `show` is the show as the API gives it.
 export function useShowProgress(show, session) {
   const profileId = session?.user?.id ?? null;
   const showId = Number(show?.tmdb_id) || null;
@@ -72,7 +80,7 @@ export function useShowProgress(show, session) {
   return useMemo(() => {
     if (!wanted || record.key !== wanted) return null;
     const { watches, ratings, episodeDays } = record;
-    const progress = showProgress({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, episodeDays, watches, ratings, today });
+    const progress = progressWithNew({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, episodeDays, watches, ratings, today });
     return { ...progress, watches, ratings, episodeDays, today };
   }, [wanted, record, show, today]);
 }

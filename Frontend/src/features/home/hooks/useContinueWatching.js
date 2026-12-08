@@ -36,7 +36,12 @@ async function readShows(profileId) {
 // The card of one show, or null when there is nothing left of it to watch.
 async function cardFor({ showId, watches, ratings }, today) {
   const show = await apiFetch(`/api/content/show/${showId}`);
-  const seasonList = (seasonNumber) => apiFetch(`/api/content/show/${showId}/season/${seasonNumber}`);
+  // One season can be needed both to date a mark and to find the next episode.
+  const lists = new Map();
+  const seasonList = (seasonNumber) => {
+    if (!lists.has(seasonNumber)) lists.set(seasonNumber, apiFetch(`/api/content/show/${showId}/season/${seasonNumber}`));
+    return lists.get(seasonNumber);
+  };
   const diary = { seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, watches, ratings, today };
   const marked = await Promise.all(seasonsToDate(diary).map(async (n) => [n, (await seasonList(n)).episodes ?? []]));
   diary.episodeDays = new Map(marked);
