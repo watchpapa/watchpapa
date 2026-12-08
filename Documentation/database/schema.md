@@ -121,7 +121,7 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 | Function | Purpose |
 |---|---|
 | `get_effective_tier(p_profile_id)` | The one source of truth for a user's plan (handles expiry, early adopters, god) |
-| `get_limit_status(p_profile_id)` | Follow/watchlist usage vs. plan limits |
+| `get_limit_status(p_profile_id)` | The caller's follow/watchlist usage vs. plan limits (own account only from migration 053, **not applied yet**) |
 | `get_community_rating_stats(p_media_type, p_entity_id)` | Rating histogram / average for a title |
 | `get_observed_ratings_for_entity(...)` | Ratings by people the viewer observes |
 | `get_activity_feed_v2(p_limit, p_offset)` | Activity feed of observed users |
@@ -129,7 +129,7 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 | `get_notifications`, `get_unread_notification_count`, `mark_notifications_read` | Notifications |
 | `acknowledge_tier_rewards(p_ids)` | Dismiss the tier-reward popup |
 | `dismiss_banner`, `record_login_day`, `complete_profile_username`, `delete_account` | Account/onboarding helpers; `delete_account` **soft-deletes** (see CONTEXT.md) |
-| `can_view_ratings(p_viewer, p_target)` | Used by the `user_rating` read policy |
+| `can_view_ratings(p_viewer, p_target)` | Used by the `user_rating` read policy; from 053 it answers only when `p_viewer` is the caller |
 
 **Not callable by clients** (`EXECUTE` revoked): `apply_tier_upgrade`, `_tier_rank`, `check_and_complete_referral`, `check_referral_tasks`, `audit_write`, `audit_skip`, and every trigger function — follow/watchlist limit enforcement (`enforce_follow_limit`, `enforce_watchlist_limit`), username cooldown, referral code and rewards, early-adopter grant, rating history (`log_user_rating_change`), observe/block side effects and notifications, plan guards (`guard_avatar_tier`, `guard_watch_providers_tier`, `guard_profile_sensitive_columns`), tier-reward notification, and the audit triggers (`audit_row_change`, `audit_profile_change`, `audit_user_follow_change`, `audit_notifications_cleared`).
 

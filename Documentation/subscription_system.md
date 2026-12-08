@@ -140,7 +140,7 @@ Three independent layers block self-escalation:
 
 2. **No-write RLS** on `user_subscriptions`, `referrals`, `reward_code_claims`: no INSERT, UPDATE, or DELETE policies for `authenticated`. The Supabase API returns 403 for any direct write.
 
-3. **SECURITY DEFINER functions** are the only path to write subscription data. They run as the database owner. Users can EXECUTE `get_effective_tier` and `record_login_day` — both are read-or-no-op from the user's perspective.
+3. **SECURITY DEFINER functions** are the only path to write subscription data. They run as the database owner. Signed-in users can EXECUTE `get_effective_tier` (read only) and `record_login_day`, which from migration 053 counts a day for the caller's own account only.
 
 ### BEFORE UPDATE guard trigger on `profile`
 
