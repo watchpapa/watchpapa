@@ -13,6 +13,7 @@ import CookieConsentBanner from "./components/ui/CookieConsentBanner.jsx";
 import ReportBugButton from "./components/ui/ReportBugButton.jsx";
 import AdminRoute from "./components/auth/AdminRoute.jsx";
 // AppHomePage stays eager — it's the landing route almost every first visit hits.
+import RouteError from "./components/RouteError.jsx";
 import AppHomePage from "./pages/app/AppHomePage.jsx";
 
 // Everything else is route-level code-split: each page (and anything heavy it
@@ -289,6 +290,7 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
     <>
     <CookieConsentBanner />
     <ReportBugButton />
+    <RouteError>
     <Suspense fallback={<RouteFallback />}>
     <Routes>
       <Route
@@ -692,6 +694,7 @@ function RouteTree({ session, needsUsernameSetup, initialUsername, onUsernameCom
       <Route path="*" element={<NotFoundPage session={session} />} />
     </Routes>
     </Suspense>
+    </RouteError>
     </>
   );
 }
