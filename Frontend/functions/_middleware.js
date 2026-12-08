@@ -48,6 +48,7 @@ const KNOWN_ROUTES = [
   /^\/feed$/,
   /^\/observe-requests$/,
   /^\/notifications$/,
+  /^\/(continue-watching|new-episodes)$/,
   /^\/u\/[^/]+$/,
   /^\/u\/[^/]+\/(observers|observing|ratings|activity)$/,
   /^\/profile\/edit$/,
