@@ -4,6 +4,7 @@ import RatingHistoryPanel from "../rating/RatingHistoryPanel.jsx";
 import { ObservedRatingsPanel } from "../observe/ObservedRatingsPanel.jsx";
 import WatchedPanel, { UndatedPrompt } from "../watchlist/WatchedPanel.jsx";
 import AddToWatchlistButton from "../watchlist/AddToWatchlistButton.jsx";
+import WatchProgress from "../watchlist/WatchProgress.jsx";
 import ActionChip from "../ui/ActionChip.jsx";
 import { ShareIcon } from "../icons/index.jsx";
 import { cn } from "../../lib/cn.js";
@@ -14,7 +15,8 @@ import { cn } from "../../lib/cn.js";
 //   watched   { log (useWatchLog), impliedWatched? } or undefined
 //   watchlist { mediaType, entityId } or undefined
 //   onShare   () => void or undefined
-function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, onShare, tmdbVoteAvg, className }) {
+//   progress  { watched, total } of a show or season, shown once something is watched
+function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, onShare, progress, tmdbVoteAvg, className }) {
   const chips = [watched, watchlist, onShare].filter(Boolean).length;
 
   return (
@@ -46,6 +48,7 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
         </div>
       )}
       {watched && <UndatedPrompt key={watched.log.tmdbId} log={watched.log} session={session} />}
+      {progress?.watched > 0 && <WatchProgress watched={progress.watched} total={progress.total} className="mt-4" />}
 
       <div className="mt-4">
         <RatingHistogram mediaType={rating.mediaType} entityId={rating.entityId} tmdbVoteAvg={tmdbVoteAvg} />

@@ -1,4 +1,5 @@
 // The rules of the watch diary for shows, seasons and episodes.
+import { localDay } from "./watchActivity.js";
 
 // The watch_log row of a title. A season or episode also names its show.
 export function watchRow(profileId, { mediaType, tmdbId, showId, seasonNumber, episodeNumber }) {
@@ -68,4 +69,49 @@ export function completesShow(parts, seasons, { mediaType, seasonNumber, episode
     .filter((row) => mediaType !== "episode" || row.episode_number === episodeNumber)
     .sort((a, b) => b.id - a.id);
   return Boolean(newest) && !showFromSeasons(parts.filter((row) => row !== newest), seasons);
+}
+
+// How many episodes of a season are out. `lastEpisode` is TMDB's newest aired
+// one; without it only the day a season started is known.
+function airedEpisodes({ season_number: seasonNumber, episode_count: episodeCount, air_date: airDate }, lastEpisode, today) {
+  if (!lastEpisode || seasonNumber === 0) return airDate && airDate <= today ? episodeCount : 0;
+  if (seasonNumber < lastEpisode.season_number) return episodeCount;
+  if (seasonNumber > lastEpisode.season_number) return 0;
+  return Math.min(episodeCount, lastEpisode.episode_number);
+}
+
+// The days the show was marked watched as a whole: by a watch, or by a rating
+// unless you are still in the middle of it.
+function wholeShowDays(watches, ratings, today) {
+  const own = watches.filter((row) => row.media_type === "show");
+  const days = own.filter((row) => row.watched_at || row.is_undated).map((row) => row.watched_at ?? today);
+  if (own.some((row) => !row.watched_at && !row.is_undated)) return days;
+  return [...days, ...ratings.filter((row) => row.media_type === "show").map((row) => localDay(row.created_at))];
+}
+
+// What was watched or rated of one season: finished watches only.
+const seenOfSeason = (watches, ratings, seasonNumber) =>
+  [...watches.filter((row) => row.watched_at || row.is_undated), ...ratings].filter((row) => row.season_number === seasonNumber);
+
+const episodeNumbers = (rows) => new Set(rows.filter((row) => row.media_type === "episode").map((row) => row.episode_number));
+
+function seasonProgress(season, { lastEpisode, watches, ratings, today, showDays }) {
+  const seen = seenOfSeason(watches, ratings, season.season_number);
+  const episodes = episodeNumbers(seen);
+  const total = Math.max(airedEpisodes(season, lastEpisode, today), Math.min(episodes.size, season.episode_count));
+
+  const isCoveredByShow = season.season_number > 0 && showDays.some((day) => (season.air_date ?? day) <= day);
+  const isWholeSeason = isCoveredByShow || seen.some((row) => row.media_type === "season");
+  return { watched: isWholeSeason ? total : Math.min(episodes.size, total), total };
+}
+
+// Episodes seen out of those aired, for each season and for the show. Specials
+// are extra, as everywhere.
+export function showProgress({ seasons, lastEpisode, watches, ratings, today }) {
+  const showDays = wholeShowDays(watches, ratings, today);
+  const context = { lastEpisode, watches, ratings, today, showDays };
+  const bySeason = new Map(seasons.map((season) => [season.season_number, seasonProgress(season, context)]));
+  const numbered = [...bySeason].filter(([seasonNumber]) => seasonNumber > 0).map(([, progress]) => progress);
+  const sum = (key) => numbered.reduce((all, progress) => all + progress[key], 0);
+  return { watched: sum("watched"), total: sum("total"), bySeason };
 }

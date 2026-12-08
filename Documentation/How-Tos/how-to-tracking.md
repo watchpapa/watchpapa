@@ -20,6 +20,7 @@ This page is part of the [how-to guides](../how-to.md).
 - [Logging a watch](#logging-a-watch)
 - [Logging another watch](#logging-another-watch)
 - [Removing a watch](#removing-a-watch)
+- [Seeing how far through a show you are](#seeing-how-far-through-a-show-you-are)
 - [Looking back at your activity](#looking-back-at-your-activity)
 - [Creating and using watchlists](#creating-and-using-watchlists)
 
@@ -189,6 +190,14 @@ The title shows as watched, and the diary lists the watch as **No date**. It cou
 
 > [!NOTE]
 > <sub>If you remove every entry, the title counts as unwatched again, unless all its episodes or seasons are still logged. A watched movie or show leaves any watchlist that holds it.</sub>
+
+### Seeing how far through a show you are
+
+1. Open the show page. Under the buttons, a bar counts the episodes you have watched out of those that have aired.
+2. Look down the **Seasons and episodes** list. Each season has its own bar.
+
+> [!NOTE]
+> <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub>
 
 ### Looking back at your activity
 

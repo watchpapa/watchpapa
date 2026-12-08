@@ -1023,6 +1023,10 @@ Three long-standing bugs: (1) detail pages opened mid-scroll instead of at the t
 
 - **"Popular on my streamings" renamed to "Popular · On Your Services"** to match "Suggested For You · On Your Services" — both now follow one `· On Your Services` suffix convention (`lib/homeRows.js` `HOME_ROW_LABELS`).
 - **Home page rows are now user-controllable** — migration 035 adds `setting_home_row_order`/`setting_home_hidden_rows` to `profile`. New `lib/homeRows.js` is the row registry (stable keys, default order, labels — keys are independent of display text so a rename never breaks a saved order); `AppHomePage.jsx` renders `effectiveHomeRowOrder(homeRowOrder)` filtered by `homeHiddenRows` instead of a hardcoded array. New "Home page" section in Settings (`HomeRowsEditor`) with up/down reorder buttons and a show/hide toggle per row — no drag-and-drop dependency, free for every tier.
+- **Show progress.** `useShowProgress(show, session)` reads the watches and ratings of one show and
+  `showProgress` (`lib/watchProgress.js`) counts the aired episodes seen, per season and without
+  specials: an episode once logged or rated, a season or the show as a whole, the latter only for
+  seasons started by that day. `watchlist/WatchProgress.jsx` draws it on the show and season pages.
 - **Watch diary (`watch_log`, migrations 038 and 051).** Each (re)watch is one row; `watchlist_item.watched` is a legacy flag it replaced. `useWatchLog({mediaType, tmdbId, showId, seasonNumber, episodeNumber, seasons}, session)` serves all four kinds of title and `components/watchlist/WatchedPanel.jsx` draws it, as a `Popover` or on phones a `Sheet`:
   - **Movie, episode:** unwatched, one tap logs today. Watched, a green "Watched N×" chip opens the diary: another dated watch, and the history with remove.
   - **Show, season:** the button opens a form with "Started" and "Finished". Without a finish the row is unfinished: the chip reads "Watching", and the diary offers "Finish". Only a finished watch counts (activity, figures, streak), as one watch on its finish day.

@@ -1,5 +1,6 @@
 // Writes to the watch diary that more than one hook needs.
 import { supabase } from "../../../lib/supabase.js";
+import { fetchAll } from "../../../lib/fetchAll.js";
 import { localDay } from "../../../lib/watchActivity.js";
 import { completesShow, watchRow } from "../../../lib/watchProgress.js";
 
@@ -21,12 +22,15 @@ export async function leaveWatchlists(mediaType, tmdbId) {
 
 // Every season and episode watch of one show.
 export async function fetchShowParts(profileId, showId) {
-  const { data } = await supabase
-    .from("watch_log")
-    .select("id, media_type, season_number, episode_number, started_at, watched_at, is_undated")
-    .eq("profile_id", profileId)
-    .eq("tmdb_show_id", showId);
-  return data ?? [];
+  const { rows } = await fetchAll(() =>
+    supabase
+      .from("watch_log")
+      .select("id, media_type, season_number, episode_number, started_at, watched_at, is_undated")
+      .eq("profile_id", profileId)
+      .eq("tmdb_show_id", showId)
+      .order("id"),
+  );
+  return rows;
 }
 
 // The last season or episode of a show makes the whole show watched.

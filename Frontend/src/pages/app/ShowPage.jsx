@@ -15,6 +15,8 @@ import AuthPromptModal from "../../components/AuthPromptModal.jsx";
 import { useShowData } from "../../features/show/hooks/useShowData.js";
 import { showFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { useShowProgress } from "../../features/watchlist/hooks/useShowProgress.js";
+import { ProgressBar } from "../../components/watchlist/WatchProgress.jsx";
 import WhereToWatch from "../../components/detail/WhereToWatch.jsx";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -37,7 +39,8 @@ function fmtDate(val) {
   return new Date(val).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-function SeasonRow({ season, showId }) {
+// `progress` is given once the viewer has started the show.
+function SeasonRow({ season, showId, progress }) {
   const episodeCount = season.episode_count ?? 0;
   const imgSrc = tmdbImg(season.poster_path, "w185");
   return (
@@ -52,9 +55,16 @@ function SeasonRow({ season, showId }) {
           <div className="flex h-full w-full items-center justify-center text-text-faint"><TvIcon size={16} /></div>
         )}
       </div>
-      <p className="min-w-0 flex-1 font-bold text-white underline-offset-4 group-hover:underline">{season.name}</p>
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-white underline-offset-4 group-hover:underline">{season.name}</p>
+        {progress?.total > 0 && (
+          <ProgressBar watched={progress.watched} total={progress.total} label={`${season.name} watched`} className="mt-2 h-1.5 max-w-64" />
+        )}
+      </div>
       <p className="shrink-0 text-right text-sm text-text-muted">
-        <span className="block">{episodeCount} episode{episodeCount !== 1 ? "s" : ""}</span>
+        <span className="block">
+          {progress?.total > 0 ? `${progress.watched} of ${progress.total}` : episodeCount} episode{episodeCount !== 1 ? "s" : ""}
+        </span>
         {season.air_date && <span className="block">{new Date(season.air_date).getFullYear()}</span>}
       </p>
     </Link>
@@ -70,6 +80,7 @@ function ShowPage({ session, showAdult }) {
   const { value: ratingValue } = useRating("show", id ? Number(id) : null, session);
   const seasonsComplete = useShowCompletion(id ? Number(id) : null, seasons, session);
   const watchLog = useWatchLog({ mediaType: "show", tmdbId: id ? Number(id) : null, seasons: show?.seasons }, session);
+  const progress = useShowProgress(show, session);
 
   const breadcrumbs = [{ label: "Shows", to: "/shows" }, ...(show ? [{ label: show.name }] : [])];
 
@@ -132,6 +143,7 @@ function ShowPage({ session, showAdult }) {
             watched={{ log: watchLog, impliedWatched: ratingValue != null || seasonsComplete }}
             watchlist={{ mediaType: "show", entityId: show.id }}
             onShare={() => setShareOpen(true)}
+            progress={progress}
             tmdbVoteAvg={show.tmdb_vote_avg}
           />
         }
@@ -168,7 +180,9 @@ function ShowPage({ session, showAdult }) {
           <ContentPanel label="Seasons and episodes">
             <ScrollBox className="max-h-[min(36rem,70svh)]">
               <div>
-                {seasons.map((s) => <SeasonRow key={s.id} season={s} showId={id} />)}
+                {seasons.map((s) => (
+                  <SeasonRow key={s.id} season={s} showId={id} progress={progress?.watched > 0 ? progress.bySeason.get(s.season_number) : null} />
+                ))}
               </div>
             </ScrollBox>
           </ContentPanel>

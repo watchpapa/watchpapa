@@ -259,6 +259,8 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Rating a season or an episode now logs just that, not the whole show.
 - Watched something long ago? Choose **I don't remember when** to log it without a date.
 
+- A show page counts the episodes you have watched, with a bar for the show and each season.
+
 ### Top 100 (December 2026)
 
 - New **Top 100** pages for movies and shows, under **More**.

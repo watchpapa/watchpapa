@@ -314,6 +314,12 @@ function HelpPage({ session }) {
           page, or inside the diary. It shows as watched and counts in your totals, but not towards
           your streak, this month, this year or your day-by-day activity.
         </p>
+        <h3>How far through a show am I?</h3>
+        <p>
+          Once you have watched something of a show, its page counts the episodes you have seen out
+          of those that have aired, with a bar for the show and one for each season. Specials are
+          left out of the total. A season page shows its own bar.
+        </p>
         <h3>Do I have to mark things manually?</h3>
         <p>
           Rating something logs a watch of it. Once every episode of a season is logged, the

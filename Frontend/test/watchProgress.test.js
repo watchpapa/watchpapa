@@ -2,7 +2,7 @@
 // when logged parts make a season or a show watched.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow } from "../src/lib/watchProgress.js";
+import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow, showProgress } from "../src/lib/watchProgress.js";
 
 const episode = (season, number, day) => ({ media_type: "episode", season_number: season, episode_number: number, watched_at: day });
 const season = (number, startedAt, watchedAt) => ({ media_type: "season", season_number: number, started_at: startedAt, watched_at: watchedAt });
@@ -156,5 +156,64 @@ describe("parts with no date", () => {
     const parts = [{ ...season(1, null, null), is_undated: true }, season(2, null, "2026-10-25")];
 
     assert.deepEqual(showFromSeasons(parts, SEASONS), NO_DATES);
+  });
+});
+
+// Contract: showProgress({seasons, lastEpisode, watches, ratings, today}) counts
+// the aired episodes seen, per season and for the show without its specials. An
+// episode is seen once logged or rated; a season once it is; the whole show once
+// it is, for the seasons that had started by that day.
+describe("showProgress", () => {
+  const seasons = [
+    { season_number: 0, episode_count: 3, air_date: "2019-12-01" },
+    { season_number: 1, episode_count: 10, air_date: "2020-01-01" },
+    { season_number: 2, episode_count: 8, air_date: "2026-01-01" },
+  ];
+  const episode = (seasonNumber, episodeNumber, more = {}) => ({ media_type: "episode", season_number: seasonNumber, episode_number: episodeNumber, watched_at: "2026-02-01", is_undated: false, ...more });
+  const season = (seasonNumber, more = {}) => ({ media_type: "season", season_number: seasonNumber, watched_at: "2026-02-01", is_undated: false, ...more });
+  const show = (more) => ({ media_type: "show", watched_at: null, is_undated: false, ...more });
+  const progress = (more = {}) => showProgress({ seasons, lastEpisode: null, watches: [], ratings: [], today: "2026-12-08", ...more });
+  const counts = (more) => {
+    const { watched, total } = progress(more);
+    return [watched, total];
+  };
+
+  for (const [name, more, expected] of [
+    ["nothing", {}, [0, 18]],
+    ["two episodes, one of them twice", { watches: [episode(1, 1), episode(1, 1), episode(1, 2)] }, [2, 18]],
+    ["a season", { watches: [season(1)] }, [10, 18]],
+    ["an undated season", { watches: [season(1, { watched_at: null, is_undated: true })] }, [10, 18]],
+    ["a season still being watched", { watches: [season(1, { watched_at: null })] }, [0, 18]],
+    ["a rated season and a rated episode", { ratings: [{ media_type: "season", season_number: 1 }, { media_type: "episode", season_number: 2, episode_number: 1 }] }, [11, 18]],
+    ["the show, before the second season", { watches: [show({ watched_at: "2021-05-01" })] }, [10, 18]],
+    ["the show, at an unknown time", { watches: [show({ is_undated: true })] }, [18, 18]],
+    ["a rated show", { ratings: [{ media_type: "show", created_at: "2026-11-03T12:00:00" }] }, [18, 18]],
+    ["a rated show still being watched", { watches: [show({ started_at: "2026-11-01" })], ratings: [{ media_type: "show", created_at: "2026-11-03T12:00:00" }] }, [0, 18]],
+    ["a special", { watches: [episode(0, 1)] }, [0, 18]],
+  ]) {
+    it(`counts ${name}`, () => {
+      assert.deepEqual(counts(more), expected);
+    });
+  }
+
+  it("leaves out what has not aired yet", () => {
+    assert.deepEqual(counts({ lastEpisode: { season_number: 2, episode_number: 3 } }), [0, 13]);
+  });
+
+  it("leaves out a season that has not started", () => {
+    assert.deepEqual(counts({ today: "2025-06-01" }), [0, 10]);
+  });
+
+  it("counts an episode logged before TMDB says it aired", () => {
+    assert.deepEqual(counts({ lastEpisode: { season_number: 1, episode_number: 10 }, watches: [episode(2, 1)] }), [1, 11]);
+  });
+
+  it("gives each season its own count, specials included", () => {
+    const { bySeason } = progress({ watches: [episode(0, 1), episode(1, 4)] });
+
+    assert.deepEqual(
+      [bySeason.get(0), bySeason.get(1), bySeason.get(2)],
+      [{ watched: 1, total: 3 }, { watched: 1, total: 10 }, { watched: 0, total: 8 }],
+    );
   });
 });

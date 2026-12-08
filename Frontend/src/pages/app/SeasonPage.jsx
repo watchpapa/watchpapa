@@ -14,6 +14,7 @@ import { useSeasonData } from "../../features/season/hooks/useSeasonData.js";
 import { useShowFollow } from "../../features/show/hooks/useShowFollow.js";
 import { showFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { useShowProgress } from "../../features/watchlist/hooks/useShowProgress.js";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import ErrorNote from "../../components/ui/ErrorNote.jsx";
@@ -35,6 +36,7 @@ function SeasonPage({ session }) {
     { mediaType: "season", tmdbId: season?.id, showId: show?.tmdb_id, seasonNumber: season?.season_number, seasons: show?.seasons },
     session,
   );
+  const progress = useShowProgress(show, session);
 
   const currentIdx = seasons.findIndex((s) => s.season_number === season?.season_number);
   const prevSeason = currentIdx > 0 ? seasons[currentIdx - 1] : null;
@@ -91,6 +93,7 @@ function SeasonPage({ session }) {
               isUnreleased: !!(season.air_date && new Date(season.air_date) > new Date()),
             }}
             watched={{ log: watchLog }}
+            progress={progress?.bySeason.get(season.season_number)}
           />
         }
         aside={
