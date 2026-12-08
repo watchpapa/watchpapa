@@ -18,6 +18,16 @@ export const STATIC_PAGES = {
     title: "Collections",
     description: "Search movie franchises and collections on watchpapa.",
   },
+  "/top/movies": {
+    title: "Top 100 movies",
+    description:
+      "The 100 best rated movies of all time, and how many of them you have seen.",
+  },
+  "/top/shows": {
+    title: "Top 100 shows",
+    description:
+      "The 100 best rated TV shows of all time, and how many of them you have seen.",
+  },
   "/calendar": {
     title: "Releases Calendar",
     description:

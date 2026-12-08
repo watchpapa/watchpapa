@@ -137,6 +137,12 @@ describe("sitemaps", () => {
     expect(body).toContain("<lastmod>");
   });
 
+  it.each(["/top/movies", "/top/shows"])("lists %s", async (path) => {
+    const body = await xml("/sitemap-static.xml");
+
+    expect(body).toContain(`<loc>https://watchpapa.tv${path}</loc>`);
+  });
+
   it.each([
     ["/sitemap-movies.xml", "movie", "movies"],
     ["/sitemap-shows.xml", "tv", "shows"],

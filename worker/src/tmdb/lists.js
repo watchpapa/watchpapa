@@ -62,6 +62,7 @@ export const TTL = {
   person: 86400,
   list: 21600,
   discover: 21600,
+  top: 86400,
   genres: 604800,
   search: 600,
   sitemap: 86400,

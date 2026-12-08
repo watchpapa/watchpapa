@@ -30,6 +30,8 @@ describe("GET /api/meta", () => {
   it.each([
     ["/", "Discover Films, Shows & People — watchpapa", 0],
     ["/about", "About watchpapa — watchpapa", 0],
+    ["/top/movies", "Top 100 movies — watchpapa", 0],
+    ["/top/shows", "Top 100 shows — watchpapa", 0],
     ["/movies/5", "Heat — watchpapa", 1],
     ["/shows/5", "Dune — watchpapa", 1],
     ["/shows/5/seasons/0", "Specials — Dune — watchpapa", 2],

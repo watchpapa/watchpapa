@@ -18,6 +18,7 @@ import {
   parseNsfwKeywordIds,
 } from "../../tmdb/nsfw.js";
 import { toCard } from "../../tmdb/cards.js";
+import { loadTop } from "../../tmdb/top.js";
 import { BAD_REQUEST, NOT_FOUND } from "../../httpStatus.js";
 import { cached } from "./cached.js";
 
@@ -111,6 +112,21 @@ browse.get("/discover/:type", async (c) => {
   const params = discoverParams(request);
   const list = await runDiscover(c.env, { type, params, locale });
   return cached(c, list, TTL.discover);
+});
+
+const TOP_TYPES = { movie: "movie", show: "tv" };
+
+browse.get("/top/:type", async (c) => {
+  const type = TOP_TYPES[c.req.param("type")];
+  if (!type) {
+    return c.json({ error: "Bad type" }, BAD_REQUEST);
+  }
+  const results = await loadTop(c.env, {
+    type,
+    locale: readLocale(c),
+    today: new Date().toISOString().slice(0, "YYYY-MM-DD".length),
+  });
+  return cached(c, { results }, TTL.top);
 });
 
 // The category filter of the /adult page; fixed, so cached for long.
