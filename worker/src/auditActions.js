@@ -69,6 +69,8 @@ export const AUDIT_ACTIONS = [
   fromDb("notifications_cleared", "social", "Notifications cleared"),
   fromDb("title_muted", "social", "Title muted in notifications"),
   fromDb("title_unmuted", "social", "Title unmuted in notifications"),
+  fromDb("show_stopped", "social", "Stopped watching a show"),
+  fromDb("show_resumed", "social", "Show back in Continue watching"),
   fromDb(
     "notification_settings_changed",
     "social",

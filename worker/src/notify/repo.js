@@ -75,6 +75,10 @@ const profilesOf = (sql, title) => sql`
   where not exists (
     select 1 from public.notification_mute as mute
     where mute.profile_id = profile.id and mute.media_type = ${title.mediaType} and mute.tmdb_id = ${title.tmdbId}
+  )
+  and not exists (
+    select 1 from public.stopped_show as stopped
+    where stopped.profile_id = profile.id and ${title.mediaType} = 'show' and stopped.tmdb_id = ${title.tmdbId}
   )`;
 
 // The rows of the diary that are about this title, for these profiles.

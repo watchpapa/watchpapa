@@ -30,6 +30,7 @@ before(async () => {
       "049_profile_timezone.sql",
       "051_watch_log_ranges.sql",
       "052_title_notifications.sql",
+      "054_stopped_show.sql",
     ],
   });
 });
