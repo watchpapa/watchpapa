@@ -94,6 +94,8 @@ export default [
       "test/locale.test.js",
       "test/importResolve.test.js",
       "test/importRoutes.test.js",
+      "test/rewardsRoute.test.js",
+      "test/announcementsRoute.test.js",
     ],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
