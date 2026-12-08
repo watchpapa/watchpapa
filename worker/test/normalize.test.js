@@ -204,6 +204,17 @@ describe("toCard", () => {
     expect(card.title).toBe("Y");
     expect(card.year).toBe("2019");
   });
+  // The home page shows the lead title's synopsis without a second request.
+  it.each([
+    ["movie", "A story.", "A story."],
+    ["movie", undefined, ""],
+    ["show", "A story.", "A story."],
+    ["show", undefined, ""],
+  ])("%s card carries its synopsis (%j)", (type, overview, expected) => {
+    const card = toCard(type, { id: 3, overview });
+
+    expect(card.overview).toBe(expected);
+  });
 });
 
 describe("normalizeSearchResults", () => {
