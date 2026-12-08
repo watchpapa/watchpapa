@@ -237,3 +237,10 @@ export function catchUp({ showId, seasons, episodeDays, episodes, upTo, watches,
     .map((episode) => ({ mediaType: "episode", tmdbId: episode.id, showId, seasonNumber: chosen.season_number, episodeNumber: episode.episode_number }));
   return [...earlier, ...rest];
 }
+// The watch_log rows of many parts watched at once: on `day`, or at some unknown
+// time when it is null.
+export function catchUpRows(profileId, targets, day, today) {
+  if (day !== null && !(day && day <= today)) throw new RangeError(`catchUpRows: ${day || "no day"} is not a day up to ${today}`);
+  const when = day === null ? { is_undated: true } : { watched_at: day };
+  return targets.map((target) => ({ ...watchRow(profileId, target), ...when }));
+}

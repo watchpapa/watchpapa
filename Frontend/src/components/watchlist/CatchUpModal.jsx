@@ -6,6 +6,7 @@ import ErrorNote from "../ui/ErrorNote.jsx";
 import { useSeason } from "../../features/content/hooks/useContent.js";
 import { logCatchUp, removeWatches } from "../../features/watchlist/lib/watchLog.js";
 import { catchUp } from "../../lib/watchProgress.js";
+import { shortDay } from "../../lib/dates.js";
 
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
@@ -25,13 +26,38 @@ function Field({ label, ...select }) {
   );
 }
 
-// For a show you are well into: say how far, and everything up to there is
-// logged without dates. `progress` is what useShowProgress gives.
-export default function CatchUpModal({ show, progress, session, onClose }) {
+// The day watched, or none: `day` is null when it is not remembered.
+function WhenField({ day, today, onChange }) {
+  return (
+    <div className="space-y-2">
+      <label className="block">
+        <span className="mb-1 block text-sm text-text-muted">Watched on</span>
+        <input
+          type="date"
+          value={day ?? ""}
+          max={today}
+          disabled={day === null}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-11 w-full rounded-md border border-border-strong bg-surface-3 px-3 text-sm text-white outline-none focus:border-brand-light disabled:opacity-50"
+        />
+      </label>
+      <label className="flex min-h-8 items-center gap-2 text-sm text-text-muted">
+        <input type="checkbox" checked={day === null} onChange={(e) => onChange(e.target.checked ? null : today)} />
+        I don't remember when
+      </label>
+    </div>
+  );
+}
+
+// Say how far you are and everything up to there is logged: on one day, for a
+// binge, or without dates, for a show you were already well into. `progress` is
+// what useShowProgress gives. `from` is the episode to offer first.
+export default function CatchUpModal({ show, progress, session, onClose, onChange, from, isDatedAtFirst = false, title = "Mark where you are up to" }) {
   const seasons = (show.seasons ?? []).filter((season) => season.season_number > 0 && progress.bySeason.get(season.season_number)?.total > 0);
   const firstUnseen = seasons.find((season) => progress.bySeason.get(season.season_number).watched < progress.bySeason.get(season.season_number).total);
-  const [seasonNumber, setSeasonNumber] = useState((firstUnseen ?? seasons[0])?.season_number);
-  const [episodeNumber, setEpisodeNumber] = useState(null); // null: not chosen yet
+  const [seasonNumber, setSeasonNumber] = useState(from?.seasonNumber ?? (firstUnseen ?? seasons[0])?.season_number);
+  const [episodeNumber, setEpisodeNumber] = useState(from?.episodeNumber ?? null); // null: not chosen yet
+  const [day, setDay] = useState(isDatedAtFirst ? progress.today : null);
   const [saved, setSaved] = useState(null); // { ids, summary } once marked
   const [isBusy, setBusy] = useState(false);
   const [hasFailed, setFailed] = useState(false);
@@ -67,18 +93,20 @@ export default function CatchUpModal({ show, progress, session, onClose }) {
 
   const mark = () =>
     run(async () => {
-      const ids = await logCatchUp(session.user.id, show.tmdb_id, show.seasons, targets);
+      const ids = await logCatchUp(session.user.id, show.tmdb_id, show.seasons, targets, day);
       setSaved({ ids, summary: describe(targets) });
+      onChange?.();
     });
 
   const undo = () =>
     run(async () => {
       await removeWatches(show.tmdb_id, saved.ids);
       setSaved(null);
+      onChange?.();
     });
 
   return (
-    <Modal open onClose={onClose} title="Mark where you are up to" size="sm">
+    <Modal open onClose={onClose} title={title} size="sm">
       <div className="space-y-4">
         {saved ? (
           <>
@@ -113,14 +141,15 @@ export default function CatchUpModal({ show, progress, session, onClose }) {
               onChange={(value) => setEpisodeNumber(Number(value))}
               options={episodes.map((episode) => ({ value: episode.episode_number, label: `${episode.episode_number}. ${episode.name}` }))}
             />
+            <WhenField day={day} today={progress.today} onChange={setDay} />
             <p className="text-sm text-text-muted">
               {loading || !chosen
                 ? "Reading the episodes…"
                 : targets.length > 0
-                  ? `Marks ${describe(targets)} as watched, without dates.`
+                  ? `Marks ${describe(targets)} as watched${day === null ? ", without dates" : day ? ` on ${shortDay(day)}` : ""}.`
                   : "You have already marked this far."}
             </p>
-            <Button full loading={isBusy} disabled={targets.length === 0} onClick={mark}>
+            <Button full loading={isBusy} disabled={targets.length === 0 || day === ""} onClick={mark}>
               Mark as watched
             </Button>
           </>

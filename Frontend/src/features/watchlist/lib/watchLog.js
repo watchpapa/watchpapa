@@ -2,7 +2,7 @@
 import { supabase } from "../../../lib/supabase.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
 import { localDay } from "../../../lib/watchActivity.js";
-import { completesShow, showFromSeasons, watchRow } from "../../../lib/watchProgress.js";
+import { catchUpRows, completesShow, showFromSeasons, watchRow } from "../../../lib/watchProgress.js";
 
 // Tells the page that the diary changed, so each part of it can reload.
 // `isNewWatch` says a watch was just finished, not removed or only started.
@@ -39,11 +39,11 @@ export async function leaveWatchlistsIfShowCompleted(profileId, seasons, target)
   if (completesShow(parts, seasons, target, localDay(Date.now()))) await leaveWatchlists("show", target.showId);
 }
 
-// Logs many parts of a show at once, as watched at some unknown time, and gives
-// back the new rows' ids so it can be undone. The show leaves the to-watch lists
-// if that completes it.
-export async function logCatchUp(profileId, showId, seasons, targets) {
-  const rows = targets.map((target) => ({ ...watchRow(profileId, target), is_undated: true }));
+// Logs many parts of a show at once, as watched on `day` or at some unknown time
+// (null), and gives back the new rows' ids so it can be undone. The show leaves the
+// to-watch lists if that completes it.
+export async function logCatchUp(profileId, showId, seasons, targets, day) {
+  const rows = catchUpRows(profileId, targets, day, localDay(Date.now()));
   const { data, error } = await supabase.from("watch_log").insert(rows).select("id");
   if (error) throw error;
   const parts = await fetchShowParts(profileId, showId);

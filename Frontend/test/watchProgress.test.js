@@ -2,7 +2,7 @@
 // when logged parts make a season or a show watched.
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow, catchUp, showProgress, seasonsToDate, newEpisodes } from "../src/lib/watchProgress.js";
+import { completesShow, rangeProblem, seasonFromEpisodes, showFromSeasons, watchRow, catchUp, showProgress, seasonsToDate, newEpisodes, catchUpRows } from "../src/lib/watchProgress.js";
 
 const episode = (season, number, day) => ({ media_type: "episode", season_number: season, episode_number: number, watched_at: day });
 const season = (number, startedAt, watchedAt) => ({ media_type: "season", season_number: number, started_at: startedAt, watched_at: watchedAt });
@@ -415,6 +415,28 @@ describe("catchUp", () => {
   for (const seasonNumber of [0, 9]) {
     it(`refuses season ${seasonNumber}`, () => {
       assert.throws(() => targets({ upTo: { seasonNumber, episodeNumber: 1 } }), RangeError);
+    });
+  }
+});
+
+// Contract: catchUpRows(profileId, targets, day, today) gives the watch_log rows of
+// many parts watched at once: on `day`, or without a date when it is null. A day
+// that is empty or after today throws a RangeError.
+describe("catchUpRows", () => {
+  const targets = [{ mediaType: "episode", tmdbId: 5, showId: 7, seasonNumber: 2, episodeNumber: 3 }];
+  const part = { profile_id: "u1", media_type: "episode", tmdb_id: 5, tmdb_show_id: 7, season_number: 2, episode_number: 3 };
+
+  it("dates each row with the day given", () => {
+    assert.deepEqual(catchUpRows("u1", targets, "2026-12-07", "2026-12-08"), [{ ...part, watched_at: "2026-12-07" }]);
+  });
+
+  it("marks each row undated without a day", () => {
+    assert.deepEqual(catchUpRows("u1", targets, null, "2026-12-08"), [{ ...part, is_undated: true }]);
+  });
+
+  for (const day of ["", "2026-12-09"]) {
+    it(`refuses the day "${day}"`, () => {
+      assert.throws(() => catchUpRows("u1", targets, day, "2026-12-08"), RangeError);
     });
   }
 });
