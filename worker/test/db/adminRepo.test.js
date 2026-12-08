@@ -7,6 +7,7 @@ import {
 import { insertUser } from "./helpers/fixtures.js";
 import { findRecipients } from "../../src/admin/tierRewardRepo.js";
 import { setSubscription } from "../../src/admin/userRepo.js";
+import { applyBulkAction } from "../../src/admin/rewardCodes.js";
 
 // The admin statements that are put together from parts, against the real
 // subscription tables and functions (migrations 004 and 005):
@@ -67,6 +68,42 @@ describe("setSubscription", () => {
         tier: "premium",
         days: null,
       });
+    });
+  });
+});
+
+describe("bulk actions on reward codes", () => {
+  async function insertCodes(sql) {
+    const rows = await sql`
+      insert into public.reward_codes (code, tier)
+      values ('BULK1', 'pro'), ('BULK2', 'pro'), ('KEPT', 'pro')
+      returning id`;
+    return rows.map((row) => row.id);
+  }
+
+  const codesIn = async (sql) => {
+    const rows = await sql`
+      select code, is_active from public.reward_codes order by code`;
+    return rows.map((row) => [row.code, row.is_active]);
+  };
+
+  test("disables, enables and deletes exactly the picked codes", async () => {
+    await inRolledBackTransaction(database.sql, async (sql) => {
+      const ids = (await insertCodes(sql)).slice(0, 2);
+
+      await applyBulkAction(sql, { action: "disable", ids });
+      assert.deepEqual(await codesIn(sql), [
+        ["BULK1", false],
+        ["BULK2", false],
+        ["KEPT", true],
+      ]);
+      await applyBulkAction(sql, { action: "enable", ids: [ids[0]] });
+      assert.deepEqual((await codesIn(sql))[0], ["BULK1", true]);
+      assert.deepEqual(
+        await applyBulkAction(sql, { action: "delete", ids }),
+        [],
+      );
+      assert.deepEqual(await codesIn(sql), [["KEPT", true]]);
     });
   });
 });

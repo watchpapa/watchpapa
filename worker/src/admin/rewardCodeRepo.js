@@ -103,18 +103,18 @@ export async function deleteCode(sql, id) {
 }
 
 export async function setActiveMany(sql, ids, isActive) {
-  await sql`UPDATE public.reward_codes SET is_active = ${isActive} WHERE id = ANY(${ids})`;
+  await sql`UPDATE public.reward_codes SET is_active = ${isActive} WHERE id IN ${sql(ids)}`;
 }
 
 export async function findClaimedCodes(sql, ids) {
   const rows = await sql`
     SELECT rc.code FROM public.reward_codes rc
-    WHERE rc.id = ANY(${ids})
+    WHERE rc.id IN ${sql(ids)}
       AND EXISTS (SELECT 1 FROM public.reward_code_claims rcc WHERE rcc.code_id = rc.id)
   `;
   return rows.map((row) => row.code);
 }
 
 export async function deleteMany(sql, ids) {
-  await sql`DELETE FROM public.reward_codes WHERE id = ANY(${ids})`;
+  await sql`DELETE FROM public.reward_codes WHERE id IN ${sql(ids)}`;
 }
