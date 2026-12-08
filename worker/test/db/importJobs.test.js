@@ -13,6 +13,7 @@ import { insertUser } from "./helpers/fixtures.js";
 // - a rating that exists is kept ("skip") or replaced ("overwrite"); a watched
 //   item never becomes unwatched
 // - a TMDB failure leaves the job for the next tick
+// - rows the database refuses fail the job, so that it cannot block the others
 
 const USER = "00000000-0000-0000-0000-000000000001";
 
@@ -253,6 +254,47 @@ describe("runImportTick", () => {
     const job = await readJob(id);
     assert.equal(job.status, "failed");
     assert.equal(job.error, "Your free plan allows up to 1 watchlist(s).");
+  });
+});
+
+describe("a chunk the database refuses", () => {
+  test("fails the job at the watchlist limit and lets the next one run", async () => {
+    await addWatchlist();
+    const stuck = await createJob({ watchlist: [["A", false]] });
+    const next = await createJob();
+
+    await runImportTick(env);
+    await runImportTick(env);
+
+    const job = await readJob(stuck);
+    assert.equal(job.status, "failed");
+    assert.equal(job.error, "Your free plan allows up to 1 watchlist(s).");
+    assert.equal((await readJob(next)).status, "done");
+  });
+
+  test("fails the job for a date that does not exist", async () => {
+    const id = await createJob({
+      payload: {
+        ratingsSrc: [{ ...film("A"), value: 5, ratedAt: "2020-13-45" }],
+      },
+    });
+
+    await runImportTick(env);
+
+    assert.equal((await readJob(id)).status, "failed");
+  });
+
+  test("fails the job when its watchlist is gone", async () => {
+    const id = await createJob({
+      watchlist: [["A", false]],
+      payload: { watchlistId: 123456, newWatchlistName: null },
+    });
+
+    await runImportTick(env);
+
+    const job = await readJob(id);
+    assert.equal(job.status, "failed");
+    assert.equal(job.error, "Watchlist not found or does not belong to you");
   });
 });
 

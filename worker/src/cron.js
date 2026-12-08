@@ -2,7 +2,7 @@ import { getSqlFromEnv, pgErrorMessage } from "./db.js";
 import { writeAuditRowEnv } from "./audit.js";
 import { config } from "./env.js";
 import { resolveChunk } from "./import/resolve.js";
-import { commitImport } from "./import/commit.js";
+import { commitImport, WatchlistGone } from "./import/commit.js";
 import { filmKey } from "./import/filmKey.js";
 
 // Import-job background processor, driven entirely by the Cron Trigger
@@ -74,6 +74,25 @@ async function failJob(sql, id, message) {
   }
 }
 
+// Postgres error classes that come back on every retry: bad data (22), a broken
+// constraint (23) and a rule raised by a trigger (P0), e.g. a plan limit.
+const PERMANENT_SQLSTATE = /^(22|23|P0)/;
+
+function isPermanent(error) {
+  return (
+    error instanceof WatchlistGone ||
+    // The driver cannot encode the value, e.g. the date 2020-13-45.
+    error instanceof RangeError ||
+    PERMANENT_SQLSTATE.test(error?.code ?? "")
+  );
+}
+
+async function refuseJob(sql, job, error) {
+  const message = pgErrorMessage(error).replace("WATCHLIST_LIMIT_REACHED: ", "");
+  await failJob(sql, job.id, message || "Import failed");
+  return { ...job, status: "failed" };
+}
+
 const EMPTY_RESULT = { ratingsImported: 0, ratingsSkipped: 0, watchlistAdded: 0, watchlistSkipped: 0 };
 
 // Advances `job` by one step and returns the updated in-memory job (so a
@@ -113,14 +132,24 @@ async function advanceJob(env, sql, job) {
     let payload = job.payload;
     let result = job.result ?? EMPTY_RESULT;
     if (ratings.length > 0 || watchlistItems.length > 0) {
-      const commitResult = await commitImport(sql, {
-        profileId: job.profile_id,
-        ratings,
-        watchlistItems,
-        watchlistId,
-        newWatchlistName,
-        conflictMode,
-      });
+      let commitResult;
+      try {
+        commitResult = await commitImport(sql, {
+          profileId: job.profile_id,
+          ratings,
+          watchlistItems,
+          watchlistId,
+          newWatchlistName,
+          conflictMode,
+        });
+      } catch (error) {
+        // A job that can never succeed must not stay first in the queue: only
+        // one job runs per tick.
+        if (!isPermanent(error)) {
+          throw error;
+        }
+        return refuseJob(sql, job, error);
+      }
       result = {
         ratingsImported: result.ratingsImported + commitResult.ratingsImported,
         ratingsSkipped: result.ratingsSkipped + commitResult.ratingsSkipped,
@@ -206,13 +235,8 @@ async function advanceJob(env, sql, job) {
         body: JSON.stringify({ jobId: job.id, conflictMode, ...result }),
       });
       return { ...job, status: "done" };
-    } catch (e) {
-      const msg = pgErrorMessage(e);
-      const cleaned = msg.includes("WATCHLIST_LIMIT_REACHED")
-        ? msg.replace("WATCHLIST_LIMIT_REACHED: ", "")
-        : e?.message || "Import failed";
-      await failJob(sql, job.id, cleaned);
-      return { ...job, status: "failed" };
+    } catch (error) {
+      return refuseJob(sql, job, error);
     }
   }
 

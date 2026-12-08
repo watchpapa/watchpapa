@@ -1,3 +1,10 @@
+export class WatchlistGone extends Error {
+  constructor() {
+    super("Watchlist not found or does not belong to you");
+    this.name = "WatchlistGone";
+  }
+}
+
 // Called once per resolved chunk (cron.js) so ratings/watchlist rows land
 // as soon as their films resolve, rather than in one commit at the very end
 // — the profile fills in gradually as the import progresses. Takes a raw
@@ -22,7 +29,7 @@ export async function commitImport(
   let watchlistId = rawWatchlistId != null ? Number(rawWatchlistId) : null;
   if (watchlistId != null) {
     const [owner] = await sql`SELECT id FROM public.watchlist WHERE id = ${watchlistId} AND profile_id = ${profileId}`;
-    if (!owner) throw new Error("Watchlist not found or does not belong to you");
+    if (!owner) throw new WatchlistGone();
   }
 
   // One transaction so a single `watchpapa.audit_skip` (SET LOCAL — scoped to
