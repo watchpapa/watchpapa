@@ -75,7 +75,7 @@ This document records all processing activities that watchpapa undertakes with p
 | **Processing Activity** | A daily job matches release dates and streaming availability with what each user tracks, and writes in-app notifications |
 | **Purpose** | Tell users about new episodes, releases and arrivals on their services |
 | **Lawful Basis** | Art. 6(1)(b) — Part of the follow, watchlist and diary features; each kind can be switched off |
-| **Data Categories** | Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent |
+| **Data Categories** | Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent, shows marked as stopped watching |
 | **Data Source** | The user's own activity and settings; release dates and availability from TMDB |
 | **Recipients / Processors** | **Supabase Database** and **Cloudflare Workers** (existing processors). No user data is sent to TMDB |
 | **Retention Period** | Record of what was sent: 60 days. Notifications and mutes: until the user clears or removes them, or the account purge |
@@ -316,6 +316,7 @@ watchpapa ensures the following GDPR rights are implemented:
 |---|---|---|
 | 1.0 | 2026-06-03 | Initial RoPA created for GDPR compliance |
 | 1.1 | 2026-12-08 | Added 3a, title notifications |
+| 1.2 | 2026-12-08 | 3a: shows marked as stopped watching |
 | — | — | — |
 
 ---

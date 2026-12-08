@@ -43,6 +43,14 @@
 | `title_offer` | Provider ids that offered a title per country, forgotten after 30 days unseen. No client access |
 | `audit_notification_mute()`, `audit_notification_settings()` | Audit triggers; no `EXECUTE` for users |
 
+## Migration 054 (`stopped_show`, applied 2026-12-08)
+
+| Object | What it is |
+|---|---|
+| `stopped_show` | Shows a user stopped watching (`profile_id`, `tmdb_id`, `stopped_at`). Own rows: select, insert, delete |
+| `resume_stopped_show()` + trigger `trg_resume_stopped_show` | `AFTER INSERT` on `watch_log` for shows, seasons and episodes: removes the row |
+| `audit_stopped_show()` + trigger `trg_audit_stopped_show` | Writes `show_stopped` and `show_resumed`; no `EXECUTE` for users |
+
 ## Migration 053 (`own_account_functions`, applied 2026-12-08)
 
 | Object | What it is |

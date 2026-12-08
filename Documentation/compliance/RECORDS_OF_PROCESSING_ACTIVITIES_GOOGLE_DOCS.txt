@@ -108,7 +108,7 @@ PURPOSE: Tell users about new episodes, releases and arrivals on their services
 
 LAWFUL BASIS: Art. 6(1)(b) — Part of the follow, watchlist and diary features; each kind can be switched off
 
-DATA CATEGORIES: Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent
+DATA CATEGORIES: Follows, watchlist names and items, watch diary and ratings of tracked titles, chosen services, countries, timezone, plan; the notifications written (title IDs and wording facts), muted titles, a record of what was sent, shows marked as stopped watching
 
 DATA SOURCE: The user's own activity and settings; release dates and availability from TMDB
 
@@ -423,6 +423,7 @@ Review Frequency: Annually (or immediately if new processing activity added, dat
 VERSION | DATE | CHANGES
 1.0 | 2026-06-03 | Initial RoPA created for GDPR compliance
 1.1 | 2026-12-08 | Added 3a, title notifications
+1.2 | 2026-12-08 | 3a: shows marked as stopped watching
 — | — | —
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

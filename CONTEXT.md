@@ -452,8 +452,9 @@ Each resolved chunk **commits its own `ratings`/`watchlistItems` immediately** v
 | 051 | `watch_log_ranges` | **Applied 2026-12-08** (rollback: `051_watch_log_ranges_down.sql`, which deletes season, episode and unfinished watches). `watch_log` takes seasons and episodes (`tmdb_show_id`, `season_number`, `episode_number`) and a `started_at` for shows and seasons; `watched_at` may be empty while still watching; `is_undated` is a watch with no day at all. Date trigger also on update; changes of days audited as `watch_updated`. Tests: `worker/test/db/watchLogRange.test.js`. |
 | 052 | `title_notifications` | `notification` gains title columns, `detail` and `deliver_at` (hidden until due); `get_notifications` takes `p_types`; three `setting_notify_*` switches; tables `notification_mute`, `notification_sent`, `title_check`, `title_offer`. Apply before pushing the code. |
 | 053 | `own_account_functions` | `get_limit_status`, `record_login_day` and `can_view_ratings` serve the caller only; `anon`/`authenticated` lose `TRUNCATE`, `REFERENCES`, `TRIGGER` and `MAINTAIN` on every table, new ones included |
+| 054 | `stopped_show` | Table `stopped_show` (own rows, RLS), emptied for a show by a trigger when a watch of it is logged; audit actions `show_stopped`/`show_resumed` |
 
-To add the next migration: create `Backend/src/db/migrations/054_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
+To add the next migration: create `Backend/src/db/migrations/055_<name>.sql`, apply via `mcp__claude_ai_Supabase__apply_migration`.
 
 ---
 
@@ -829,6 +830,17 @@ where they mention a colour or effect, `design.md` wins.
 ---
 
 ## Recent Fixes & Features
+
+### Continue watching (2026-12-08)
+
+- `Frontend/src/lib/continueWatching.js` holds the rules: shows from the diary, most recently watched first; the
+  next episode is the first one out after the furthest seen (an earlier gap is not offered); "left" counts from
+  there; new for a week after it airs. `watchProgress.js` gained `highestSeen`.
+- `features/home/hooks/useContinueWatching.js` reads the diary and `stopped_show`, then a show page and a season
+  list for each of the 12 most recent shows (the API's existing endpoints). `components/home/ContinueWatching.jsx`
+  draws it; it is the home row `continueWatching`, first by default and also for orders saved before it existed.
+- **Stopped watching** writes `stopped_show` (migration 054). The notification job leaves that show out for that
+  person, and logging a watch of it removes the row.
 
 ### Title notifications (2026-12-08, live)
 

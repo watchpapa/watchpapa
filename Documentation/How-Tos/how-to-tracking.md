@@ -212,6 +212,15 @@ Use this for a show that you are already well into, so that you do not log each 
 > [!NOTE]
 > <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub> A mark on a season or a show stands for the episodes that were out on that day: later ones stay unwatched.
 
+### Continuing a show
+
+1. Sign in and open the home page. **Continue watching** lists the shows you have started that have more episodes out, the one you watched most recently first.
+2. Choose **Watched** when you have seen the episode shown. The card moves on to the next one. **Undo** takes it back.
+3. To give up on a show, choose **Stopped watching**. It leaves the list and its notifications stop. Logging any episode of it brings it back.
+
+> [!NOTE]
+> <sub>The next episode is the one after the furthest you have seen, so episodes you skipped are not offered. The list looks at the 12 shows you watched most recently. To move or hide it, go to **Settings** and then **Home page**.</sub>
+
 ### Looking back at your activity
 
 1. Select your avatar and then **View profile**.

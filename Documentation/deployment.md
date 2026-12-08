@@ -27,7 +27,7 @@
 | Worker (fallback) | `.github/workflows/deploy-worker.yml` (`npm ci && npm test && wrangler deploy`) | manual `workflow_dispatch` only |
 | Database schema | Apply the next-numbered file from `Backend/src/db/migrations/` with the Supabase MCP `apply_migration` (or the SQL editor). Migrations are one-way — never edit an applied file. The daily job of 050 permanently erases accounts closed more than 29 days ago | manual |
 
-Apply a migration **before** pushing code that needs it (052: the new bell calls `get_notifications` with a filter the old function does not take). The Worker imports `Frontend/src/lib/watchProgress.js`: if build watch paths are ever set for Workers Builds, include it.
+Apply a migration **before** pushing code that needs it (052: the new bell calls `get_notifications` with a filter the old function does not take; 054: the notification job and Continue watching read `stopped_show`). The Worker imports `Frontend/src/lib/watchProgress.js`: if build watch paths are ever set for Workers Builds, include it.
 
 Do **not** add a `wrangler.toml` to `Frontend/`. With `pages_build_output_dir` set, Pages treats it as the authoritative project config and stops injecting the dashboard's Production environment variables into the build (this broke production on 2026-10-13). `Frontend/functions/_middleware.js` is picked up automatically without one.
 

@@ -281,3 +281,14 @@ We changed how this works, and our privacy policy with it. Your account still cl
 - Mute any title from its notification, or switch a kind off under **Settings → Notifications**.
 - Fixed: marking a show or season as watched while it is still airing no longer counts the episodes that come out later, and an announced season no longer stops a show from counting as watched.
 - Fixed: when only one of your countries has a title, **Where to watch** now says which country it is showing.
+
+---
+
+## v3.3
+
+### Continue watching (December 2026)
+
+- The home page has **Continue watching**: every show you are part way through, with its next episode and how many are left.
+- **Watched** logs that episode and moves on to the next, without opening the show.
+- Given up on one? **Stopped watching** takes it off the list and stops its notifications, until you log an episode of it again.
+
