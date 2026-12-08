@@ -60,3 +60,57 @@ export async function markFailed(sql, jobId, message) {
     console.error("[IMPORT] failed to record job failure:", error?.message);
   }
 }
+
+// The queries of the routes. Every one is scoped to the signed-in user: the
+// Worker's database role bypasses row level security.
+
+export async function ownsWatchlist(sql, watchlistId, profileId) {
+  const [owner] =
+    await sql`SELECT id FROM public.watchlist WHERE id = ${watchlistId} AND profile_id = ${profileId}`;
+  return Boolean(owner);
+}
+
+export async function insertJob(sql, profileId, payload) {
+  const [row] = await sql`
+    INSERT INTO public.import_job (profile_id, status, payload, total)
+    VALUES (${profileId}, 'pending', ${sql.json(payload)}, ${payload.uniqueFilms.length})
+    RETURNING id
+  `;
+  return row.id;
+}
+
+export async function findJob(sql, jobId, profileId) {
+  const [job] = await sql`
+    SELECT status, resolve_cursor, total, unresolved, result, error
+    FROM public.import_job
+    WHERE id = ${jobId} AND profile_id = ${profileId}
+  `;
+  return job ?? null;
+}
+
+// true when an unfinished job was cancelled.
+export async function cancelJob(sql, jobId, profileId) {
+  const rows = await sql`
+    UPDATE public.import_job SET status = 'cancelled', updated_at = now()
+    WHERE id = ${jobId} AND profile_id = ${profileId} AND status IN ('pending', 'resolving', 'committing')
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function exportRows(sql, profileId) {
+  const ratings = await sql`
+    SELECT tmdb_id, value, created_at
+    FROM public.user_rating
+    WHERE profile_id = ${profileId} AND media_type = 'movie'
+    ORDER BY created_at DESC
+  `;
+  const watchlistItems = await sql`
+    SELECT wi.tmdb_id, wi.watched, wi.added_at, w.name AS watchlist_name
+    FROM public.watchlist_item wi
+    JOIN public.watchlist w ON w.id = wi.watchlist_id
+    WHERE w.profile_id = ${profileId} AND wi.media_type = 'movie'
+    ORDER BY wi.added_at DESC
+  `;
+  return { ratings, watchlistItems };
+}

@@ -15,6 +15,7 @@ src/*.js
 !src/ratelimit.js
 !src/trafficGuard.js
 src/routes/*
+!src/routes/import.js
 !src/routes/insights.js
 !src/routes/referral.js
 src/tmdb/*
@@ -32,6 +33,7 @@ src/import/*
 !src/import/filmKey.js
 !src/import/jobRepo.js
 !src/import/rows.js
+!src/import/validateJob.js
 !src/import/resolve.js
 !src/lib/csv.js
 !src/lib/letterboxdUri.js

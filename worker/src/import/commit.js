@@ -1,3 +1,5 @@
+import { ownsWatchlist } from "./jobRepo.js";
+
 export class WatchlistGone extends Error {
   constructor() {
     super("Watchlist not found or does not belong to you");
@@ -17,14 +19,6 @@ export class WatchlistGone extends Error {
 // chunks reuse that id instead of creating a duplicate watchlist each time.
 //
 const MAX_WATCHLIST_NAME_LENGTH = 100;
-
-async function assertOwnsWatchlist(sql, watchlistId, profileId) {
-  const [owner] =
-    await sql`SELECT id FROM public.watchlist WHERE id = ${watchlistId} AND profile_id = ${profileId}`;
-  if (!owner) {
-    throw new WatchlistGone();
-  }
-}
 
 async function createWatchlist(tx, profileId, name) {
   const [row] = await tx`
@@ -141,7 +135,9 @@ export async function commitImport(sql, request) {
     });
   }
   if (input.watchlistId !== null) {
-    await assertOwnsWatchlist(sql, input.watchlistId, input.profileId);
+    if (!(await ownsWatchlist(sql, input.watchlistId, input.profileId))) {
+      throw new WatchlistGone();
+    }
   }
   return summarize(input, await writeBatch(sql, input));
 }
