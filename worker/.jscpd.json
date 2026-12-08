@@ -31,7 +31,6 @@
     "src/routes/admin",
     "src/index.js",
     "src/routes/content.js",
-    "src/routes/publicContent.js",
     "src/routes/meta.js",
     "src/lib/meta.js",
     "src/lib/structuredData.js",
@@ -41,7 +40,11 @@
     "src/content",
     "src/routes/content",
     "src/cacheHeaders.js",
-    "src/searchQuery.js"
+    "src/searchQuery.js",
+    "src/sitemap",
+    "src/routes/search.js",
+    "src/routes/images.js",
+    "src/routes/sitemap.js"
   ],
   "minLines": 3,
   "minTokens": 20,

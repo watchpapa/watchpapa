@@ -6,12 +6,9 @@ import { TmdbError } from "./tmdb/client.js";
 import { globalRateLimit, mutationRateLimit } from "./ratelimit.js";
 import { content } from "./routes/content.js";
 import { meta } from "./routes/meta.js";
-import {
-  search,
-  posters,
-  imageProxy,
-  sitemap,
-} from "./routes/publicContent.js";
+import { imageProxy, posters } from "./routes/images.js";
+import { search } from "./routes/search.js";
+import { sitemap } from "./routes/sitemap.js";
 import { createReferralRoutes } from "./routes/referral.js";
 import { rewards } from "./routes/rewards.js";
 import { createInsightsRoutes } from "./routes/insights.js";

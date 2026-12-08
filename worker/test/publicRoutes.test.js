@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import {
-  search,
-  posters,
-  imageProxy,
-  sitemap,
-} from "../src/routes/publicContent.js";
+import { imageProxy, posters } from "../src/routes/images.js";
+import { search } from "../src/routes/search.js";
+import { sitemap } from "../src/routes/sitemap.js";
 import { send } from "./helpers/request.js";
 import { fakeTmdb, TMDB_ENV } from "./helpers/fakeTmdb.js";
 

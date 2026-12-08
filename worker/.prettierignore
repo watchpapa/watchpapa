@@ -22,10 +22,12 @@ src/*.js
 !src/ratelimit.js
 !src/trafficGuard.js
 src/routes/*
+!src/routes/sitemap.js
+!src/routes/images.js
+!src/routes/search.js
 !src/routes/content
 !src/routes/content.js
 !src/routes/meta.js
-!src/routes/publicContent.js
 !src/routes/content.js
 !src/routes/admin
 src/routes/admin/*
