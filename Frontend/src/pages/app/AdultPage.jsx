@@ -61,7 +61,7 @@ function Warning({ onConfirm }) {
       <Badge variant="danger" size="md">18+ content</Badge>
       <h1 className="text-2xl font-extrabold text-white">You're about to view adult content</h1>
       <p className="text-sm text-text-muted">
-        This page lists movies and shows flagged as adult/erotica — unblurred, unlike everywhere else in the app. It's only reachable because you turned on the Adult tab in Settings.
+        This page lists movies and shows flagged as adult/erotica, unblurred, unlike everywhere else in the app. It's only reachable because you turned on the Adult tab in Settings.
       </p>
       <div className="mt-2 grid w-full grid-cols-1 gap-2 xs:grid-cols-2">
         <Button to="/" variant="secondary" size="lg">Take me back</Button>
@@ -148,7 +148,7 @@ function AdultPage({ session, showAdult }) {
           <PageHeader
             title="Adult"
             badge={<Badge variant="danger" size="xs" className="ml-2">18+</Badge>}
-            subtitle="Titles flagged as adult or erotica. Shown unblurred — you opted in via Settings."
+            subtitle="Titles flagged as adult or erotica. Shown unblurred because you opted in via Settings."
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
               <PillTabs aria-label="Type" tabs={TYPES} value={type} onChange={changeType} className="w-fit" />

@@ -41,7 +41,7 @@ function EarlyAdopterBanner({ session }) {
         <StarIcon size={18} fill="currentColor" className="shrink-0 text-amber-400 sm:hidden" aria-hidden />
         <p className="min-w-0 flex-1 text-xs leading-snug text-amber-200/85 sm:text-sm">
           <strong className="font-bold text-amber-300">You're an Early Adopter</strong>
-          <span className="hidden sm:inline"> — thank you for joining early. You have </span>
+          <span className="hidden sm:inline">, thank you for joining early. You have </span>
           <span className="sm:hidden"> · </span>
           <strong className="font-semibold text-amber-300">lifetime Premium</strong>
           <span className="hidden sm:inline">, already active.</span>{" "}

@@ -75,7 +75,7 @@ function UpgradePromptToast({ message, onDismiss, session }) {
           {/* Body */}
           <div className="px-5 py-4">
             <p className="text-sm text-amber-100/60">
-              Upgrade your plan to follow more shows and movies. Invite a friend with your referral link and you both unlock a higher limit for free.
+              Upgrade your plan to follow more shows and movies. Invite a friend with your referral link and you both get a higher limit for free.
             </p>
 
             {/* Referral link */}

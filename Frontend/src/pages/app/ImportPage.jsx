@@ -419,7 +419,7 @@ export default function ImportPage({ session }) {
                 </li>
                 <li className="flex gap-3">
                   <StepNumber n={6} />
-                  <span>Click the upload area below and <strong>select the unzipped folder</strong> — watchpapa will find the right files automatically.</span>
+                  <span>Click the upload area below and <strong>select the unzipped folder</strong>. watchpapa will find the right files automatically.</span>
                 </li>
               </ol>
             </div>
@@ -628,7 +628,7 @@ export default function ImportPage({ session }) {
                 )}
                 <p className="text-sm text-text-dim">
                   {job ? `${job.done}/${job.total} films matched. ` : ""}
-                  Your import is running in the background — feel free to close this page. Check back here anytime to see progress.
+                  Your import is running in the background, so you can close this page. Check back here anytime to see progress.
                 </p>
                 {job?.result && (job.result.ratingsImported > 0 || job.result.watchlistAdded > 0) && (
                   <p className="text-xs text-text-dim">

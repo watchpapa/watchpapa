@@ -76,7 +76,7 @@ function TierRewardModal({ session }) {
         </span>
         <div>
           <p className="text-lg font-bold text-white">Your plan is now {tierLabel(best.tier)}</p>
-          <p className="mt-0.5 text-sm text-text-muted">Active {when} — on the house.</p>
+          <p className="mt-0.5 text-sm text-text-muted">Active {when}, on the house.</p>
         </div>
         {best.message && (
           <p className="mt-1 w-full rounded-xl border border-border/50 bg-bg px-4 py-3 text-sm text-text">
