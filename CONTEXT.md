@@ -123,7 +123,7 @@ watchpapa/
 │   │   ├── rating/                   # HeartDisplay, RatingInput, RatingButton, RatingSidebar (always-visible sidebar widget), RatingHistogram (bar tooltips on hover), RatingHistoryPanel (only renders once a rating has changed at least once — see useRatingHistory.js)
 │   │   ├── profile/
 │   │   │   ├── generateProfileShareCard.js # Canvas card of a profile, story (9:16) or square: avatar, name, favourites, ratings chart where there is room, figures, top genres/decade (story). Rules in lib/profileShareCard.js
-│   │   │   ├── ProfileShareModal.jsx # Story/Square, preview (1x) beside the controls, Download (2x) and Share (lib/shareImage.js)
+│   │   │   ├── ProfileShareModal.jsx # Draws the profile card in ui/ShareCardModal.jsx (Story/Square, preview at 1x beside the controls, Download at 2x and Share), which the Top 100 card uses too
 │   │   │   └── AvatarPicker.jsx      # Avatar section on /profile/edit — initials (default, any tier) / TMDB movie or show poster (any tier, via MediaSearchModal) / cropped photo upload (Pro+ only, react-easy-crop) — see useEditProfile.js
 │   │   │   # Also: ProfileFavourites, FavouritesEditor, ProfileStats (tier-gated blur), ProfileActivity, ProfileActivityRow
 │   │   ├── detail/
