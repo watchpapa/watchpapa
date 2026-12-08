@@ -830,7 +830,7 @@ where they mention a colour or effect, `design.md` wins.
 
 ## Recent Fixes & Features
 
-### Title notifications (2026-12-08)
+### Title notifications (2026-12-08, live)
 
 - **Job:** `worker/src/notify/`, on its own cron trigger (`NOTIFY_CRON`, every two minutes, four titles
   a run) so it does not share the import job's 50-request limit. `tick.js` takes the titles due today
@@ -867,7 +867,7 @@ where they mention a colour or effect, `design.md` wins.
 - The audit middleware now builds its row with `buildAuditEntry` / `pickBodyFields` (before, the tests covered those two while the middleware used its own copy).
 - Two fixes: alert messages can no longer ping Discord (`allowed_mentions`), and the TMDB key is redacted before an error body is shortened.
 
-**2026-12-04 profile page redesign with Hallmark (working tree on `production`, not committed, not deployed):**
+**2026-12-04 profile page redesign with Hallmark (live since v3.0):**
 - Full-depth redesign of `pages/app/ProfilePage.jsx` and the profile components, keeping the app's brand (indigo/violet tokens) and adding a fire accent used only for the streak (`--color-fire-core`, `--color-fire`, `--color-fire-deep` and `--animate-flame-flicker` in `styles/globals.css`, which also carries the Hallmark stamp and one waiver). The scaffold's `base.css`/`tokens.css` were NOT imported (global resets would change every page).
 - **Streak flame:** `components/profile/StreakFlame.jsx` (drawn SVG, no emoji, flickers only under `motion-safe`) and `StreakStat.jsx`; the size comes from `lib/streakFlame.js` (cold ember at 0 days, then spark from 1, lit from 3, burning from 7, blazing from 30). The header now ends in a strip: counts on the left, the streak on the right (full-width band on mobile). The E2E hooks are unchanged: `data-testid="streak-current"` (the number only), `streak-longest`, the text "Day streak"; "Best N" replaces "(best N)".
 - Other changes: stats area re-composed (`ProfileStats.jsx`: one `StatPanel` recipe, three panels side by side on wide screens, sentence-case titles, colours from tokens instead of hex), `ProfileRatingCard`/`ProfileFavourites` on tokens with focus rings and no hover zoom, `ProfileBanner` fallback is a flat tone instead of the purple gradient, "✓ Observing" and "See all →" use icons, new `ProfileSection.jsx` heading (the shared `SectionTitle` is untouched). Dead `fakeHistogram`/`fakeHist` removed.

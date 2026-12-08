@@ -43,6 +43,14 @@
 | `title_offer` | Provider ids that offered a title per country, forgotten after 30 days unseen. No client access |
 | `audit_notification_mute()`, `audit_notification_settings()` | Audit triggers; no `EXECUTE` for users |
 
+## Migration 053 (`own_account_functions`, applied 2026-12-08)
+
+| Object | What it is |
+|---|---|
+| `get_limit_status`, `record_login_day` | Serve the caller's own account, else `FORBIDDEN`; no `EXECUTE` for `anon` |
+| `can_view_ratings` | False unless `p_viewer` is the caller |
+| Table grants | `anon` and `authenticated` have no `TRUNCATE`, `REFERENCES`, `TRIGGER` or `MAINTAIN` on any table, new ones included |
+
 ## Migration 050 (`purge_deleted_accounts`, applied 2026-12-08)
 
 | Object | What it is |
@@ -57,7 +65,7 @@
 
 | Object | What it is |
 |---|---|
-| `profile.timezone` | `text NOT NULL DEFAULT 'Europe/Berlin'` — where the user is; existing rows get the default. The client can write this column (unless the grants of migration 010 say otherwise, to be checked), so a trigger checks it |
+| `profile.timezone` | `text NOT NULL DEFAULT 'Europe/Berlin'` — where the user is; existing rows get the default. The client can write this column, so a trigger checks it; a change is not written to the audit log (checked 2026-12-08) |
 | `profile_check_timezone()` + trigger `trg_profile_check_timezone` | `BEFORE INSERT OR UPDATE OF timezone`: rejects a name that is not in `pg_timezone_names` (`INVALID_TIMEZONE`) |
 | `local_date(p_instant timestamptz, p_timezone text) → date` | The calendar date of an instant in a timezone (23:30 UTC on 5 November is 6 November in Auckland) |
 | `watch_log.watched_at` | The column default `(now() AT TIME ZONE 'utc')::date` is **dropped**; the trigger below fills the date |
@@ -73,8 +81,6 @@ Migration 051 (`watch_log_ranges`, applied 2026-12-08) changes these:
 | `audit_watch_dates()` + trigger `trg_audit_watch_log_dates` | `SECURITY DEFINER`, `EXECUTE` revoked: writes `watch_updated` when the days of a watch change |
 
 The streak shown on profiles (`GET /api/insights/streaks/:profileId`) has **no table**: it is computed on request from the distinct `watch_log.watched_at` dates, in the profile's timezone. Because it reads `watch_log`, it follows the same rules as the data it comes from: rows cascade away if the profile row is ever hard-deleted, and a soft-deleted profile (`deleted_at` set by `delete_account()`) is treated as not existing by the endpoint.
-
-To check before applying: that migration 010's column grants allow or forbid the client writing `timezone` as intended, and whether `audit_profile_change()` should record a timezone change.
 
 ## Plans, rewards and referrals
 

@@ -90,6 +90,8 @@ The releases calendar collects the upcoming episodes of every title that you fol
 
 The calendar stays empty until you follow a title. Every show that you follow later adds its episodes here.
 
+You do not have to keep checking it: the bell at the top tells you about new episodes of what you follow, together each morning.
+
 ## 4. Save a movie to your watchlist
 
 A watchlist holds titles that you plan to watch. It differs from a follow. A follow waits for something that is not released yet, and a watchlist holds something that you can watch today.
@@ -164,6 +166,7 @@ You also learned how the three lists fit together. Follows track what is coming.
 
 Use the how-to guides to solve a specific problem:
 
+- [Choose what you are notified about](How-Tos/how-to-tracking.md#getting-notified)
 - [Unfollow a title](How-Tos/how-to-tracking.md#unfollowing-a-title) or [check your follow limit](How-Tos/how-to-tracking.md#checking-your-follow-limit)
 - [Change a rating](How-Tos/how-to-tracking.md#changing-or-clearing-a-rating) or [log a rewatch](How-Tos/how-to-tracking.md#logging-another-watch)
 - [Create more watchlists](How-Tos/how-to-tracking.md#creating-and-using-watchlists)

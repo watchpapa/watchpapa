@@ -36,6 +36,8 @@ When you rate a title or log a watch, the site removes the title from every watc
 
 A rating records what you think of a title. A watch log records when you saw it. They are separate because you can watch a title without rating it, and you can watch it more than once. Several logged watches form a rewatch diary. A show or a season can be logged from the day you started to the day you finished, and episodes one by one; a season or show whose parts are all logged counts as watched.
 
+A season or a show that you mark counts the episodes that were out on that day. Episodes released later stay unwatched, so a new season of a finished show shows up as new.
+
 A score runs from one to 10. Your first rating also counts as your first watch. The site keeps a history of your ratings, so a change does not erase what you thought before.
 
 The community rating of a title appears after 10 people rate it. Until then, the page shows the average from The Movie Database (TMDB).
@@ -43,6 +45,12 @@ The community rating of a title appears after 10 people rate it. Until then, the
 ### Recommendations
 
 The titles that you rate 6 out of 10 or higher become the starting point for the **Suggested for you** row. The row never suggests a title that you already rated, listed or followed, because a suggestion should show you something new.
+
+### Notifications
+
+The bell reads the same records and speaks only when there is something to do. A follow asks for every release. A watchlist entry asks for the release of a movie, or the start of a season. Your watch log says where you are in a show: while you are caught up, or at most two episodes behind, you hear about each new episode, and further behind you hear about new seasons only. Nothing is said about what you already watched.
+
+On Pro and above, a followed or listed title that arrives on one of your streaming services is announced too. Everything arrives together in the morning, and you can mute a title or switch a kind off.
 
 ## The path of a title
 

@@ -12,17 +12,16 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Watch diary
 
-- [ ] After the push: log an episode, and start and finish a show, on the live site.
+- [ ] On the live site: log an episode, and start and finish a show, on the live site.
 - [ ] "Suggested for you" does not read the watch diary, so a logged but unrated title can still be suggested.
 
 ## Top 100
 
-- [ ] After the push: open both lists on the live site, mark and unmark a title, and download a share card.
+- [ ] On the live site: open both lists, mark and unmark a title, and download a share card.
 - [ ] Add screenshots to the "Working through the Top 100" guide.
 
 ## Notifications
 
-- [ ] Run `npm run test:rls` for the notification tables (it creates and removes two test accounts).
 - [ ] The morning after: check that notifications arrived and that `[NOTIFY]` errors are not in `wrangler tail`.
 - [ ] Phone and browser push, and an email summary: decided against for now. Push would need notice to users 30 days ahead.
 
