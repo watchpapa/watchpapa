@@ -399,7 +399,7 @@ function HelpPage({ session }) {
         <h3>What does “observe” mean?</h3>
         <p>
           Observing someone is a one-way follow. Find people by username on{" "}
-          <Link to="/users">Find People</Link>; public accounts are observed instantly, private
+          <Link to="/users">Find people</Link>; public accounts are observed instantly, private
           accounts receive a request they can accept or decline on their{" "}
           <Link to="/observe-requests">Observe requests</Link> page. Your{" "}
           <Link to="/feed">Activity</Link> feed shows recent ratings from everyone you observe, and

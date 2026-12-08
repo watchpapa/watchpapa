@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import AppLayout from "../../layouts/AppLayout.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
+import PageContainer from "../../components/ui/PageContainer.jsx";
+import PageHeader from "../../components/ui/PageHeader.jsx";
+import SectionTitle from "../../components/ui/SectionTitle.jsx";
+import Button from "../../components/ui/Button.jsx";
+import Input from "../../components/ui/Input.jsx";
+import Select from "../../components/ui/Select.jsx";
+import ErrorNote from "../../components/ui/ErrorNote.jsx";
+import { ChevronLeftIcon, ChevronRightIcon } from "../../components/icons/index.jsx";
+import { cn } from "../../lib/cn.js";
 import { supabase } from "../../lib/supabase.js";
 import { apiFetch } from "../../lib/api.js";
 import { readStoredImportJob, writeStoredImportJob, clearStoredImportJob, ACTIVE_STATUSES } from "../../lib/importJob.js";
@@ -117,19 +125,6 @@ function parseWatchpapaCsv(rows) {
 }
 
 // ── Step UI helpers ───────────────────────────────────────────────────────────
-
-function StepNumber({ n, active, done }) {
-  return (
-    <span
-      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition
-        ${done ? "border-emerald-600 bg-emerald-900/40 text-emerald-400" :
-          active ? "border-border-hover bg-surface-3 text-text-muted" :
-          "border-border bg-surface text-text-faint"}`}
-    >
-      {done ? "✓" : n}
-    </span>
-  );
-}
 
 // ── Main component ────────────────────────────────────────────────────────────
 
@@ -361,217 +356,109 @@ export default function ImportPage({ session }) {
   return (
     <AppLayout session={session} breadcrumbs={breadcrumbs}>
       <PageHead title="Import data" path="/import" noindex />
-      <div className="mx-auto max-w-xl space-y-6">
-        <h1 className="flex items-center text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-          Import data
-        </h1>
+      <PageContainer width="reading">
+        <PageHeader size="lg" ruled title="Import data" subtitle="Bring your ratings, watchlist and watch history from Letterboxd, or from an earlier watchpapa export." />
 
         {/* ── Step 0: Choose source ─────────────────────────────────────────── */}
         {step === STEPS.SOURCE && (
-          <div className="space-y-3">
-            <p className="text-sm text-text-dim">
-              Import your watch history, ratings, and watchlist from another service or from a previous watchpapa export.
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            {SOURCES.map(({ value, label, hint }) => (
               <button
-                onClick={() => { setSource("letterboxd"); setStep(STEPS.UPLOAD); }}
-                className="group rounded-2xl border border-border/50 bg-bg p-5 text-left transition hover:border-border-strong hover:bg-surface"
+                key={value}
+                type="button"
+                onClick={() => { setSource(value); setStep(STEPS.UPLOAD); }}
+                className="group flex w-full items-center justify-between gap-4 border-b border-border py-4 text-left"
               >
-                <p className="mb-1 font-semibold text-white group-hover:text-text-muted">Letterboxd</p>
-                <p className="text-xs text-text-faint">Import ratings, watchlist, and watched history from your Letterboxd data export.</p>
+                <span className="min-w-0">
+                  <span className="block text-lg font-extrabold text-white underline-offset-4 group-hover:underline">{label}</span>
+                  <span className="block text-sm text-text-muted">{hint}</span>
+                </span>
+                <ChevronRightIcon className="shrink-0 text-text-muted" />
               </button>
-              <button
-                onClick={() => { setSource("watchpapa"); setStep(STEPS.UPLOAD); }}
-                className="group rounded-2xl border border-border/50 bg-bg p-5 text-left transition hover:border-border-strong hover:bg-surface"
-              >
-                <p className="mb-1 font-semibold text-white group-hover:text-text-muted">watchpapa CSV</p>
-                <p className="text-xs text-text-faint">Re-import a previously exported watchpapa CSV file.</p>
-              </button>
-            </div>
+            ))}
           </div>
         )}
 
         {/* ── Step 1: Upload ────────────────────────────────────────────────── */}
-        {step === STEPS.UPLOAD && source === "letterboxd" && (
-          <div className="space-y-5">
-            <div className="rounded-2xl border border-border/50 bg-bg p-5">
-              <h2 className="mb-4 text-sm font-semibold first-letter:capitalize text-text-dim">How to export from Letterboxd</h2>
-              <ol className="space-y-3 text-sm text-text">
-                <li className="flex gap-3">
-                  <StepNumber n={1} />
-                  <span>Go to <span className="font-mono text-text-muted">letterboxd.com</span>.</span>
-                </li>
-                <li className="flex gap-3">
-                  <StepNumber n={2} />
-                  <span>Go to <strong>Settings</strong>.</span>
-                </li>
-                <li className="flex gap-3">
-                  <StepNumber n={3} />
-                  <span>Open the <strong>DATA</strong> tab.</span>
-                </li>
-                <li className="flex gap-3">
-                  <StepNumber n={4} />
-                  <span>Press <strong>Export your data</strong> and wait for the email with a download link.</span>
-                </li>
-                <li className="flex gap-3">
-                  <StepNumber n={5} />
-                  <span>Download and <strong>unzip</strong> the file. You'll get a folder containing several CSV files.</span>
-                </li>
-                <li className="flex gap-3">
-                  <StepNumber n={6} />
-                  <span>Click the upload area below and <strong>select the unzipped folder</strong>. watchpapa will find the right files automatically.</span>
-                </li>
-              </ol>
-            </div>
-
-            <DropZone
-              label="Select your unzipped Letterboxd folder"
-              folder
-              fileInputRef={fileInputRef}
-              onFiles={handleFiles}
-              onDrop={handleDrop}
-            />
-            {parseError && <p className="text-sm text-red-400">{parseError}</p>}
-
-            <button
-              onClick={() => setStep(STEPS.SOURCE)}
-              className="text-xs text-text-dim underline hover:text-white"
-            >
-              ← Back
-            </button>
-          </div>
-        )}
-
-        {step === STEPS.UPLOAD && source === "watchpapa" && (
-          <div className="space-y-5">
-            <p className="text-sm text-text-dim">
-              Upload a <strong className="text-text">watchpapa-export-*.csv</strong> file you downloaded from Settings.
-            </p>
-
-            <DropZone
-              label="Select your watchpapa CSV file"
-              multiple={false}
-              fileInputRef={fileInputRef}
-              onFiles={handleFiles}
-              onDrop={handleDrop}
-            />
-            {parseError && <p className="text-sm text-red-400">{parseError}</p>}
-
-            <button
-              onClick={() => setStep(STEPS.SOURCE)}
-              className="text-xs text-text-dim underline hover:text-white"
-            >
-              ← Back
-            </button>
+        {step === STEPS.UPLOAD && (
+          <div className="space-y-6">
+            {source === "letterboxd" ? (
+              <>
+                <section>
+                  <SectionTitle>How to export from Letterboxd</SectionTitle>
+                  <ol className="border-t border-border">
+                    {LETTERBOXD_STEPS.map((text, index) => (
+                      <li key={index} className="flex gap-4 border-b border-border py-2.5 text-sm text-text">
+                        <span className="w-4 shrink-0 font-extrabold text-white">{index + 1}</span>
+                        <span>{text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+                <DropZone label="Select your unzipped Letterboxd folder" folder fileInputRef={fileInputRef} onFiles={handleFiles} onDrop={handleDrop} />
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-text-muted">
+                  Upload a <strong className="text-text">watchpapa-export-*.csv</strong> file you downloaded from Settings.
+                </p>
+                <DropZone label="Select your watchpapa CSV file" fileInputRef={fileInputRef} onFiles={handleFiles} onDrop={handleDrop} />
+              </>
+            )}
+            {parseError && <ErrorNote>{parseError}</ErrorNote>}
+            <Button variant="ghost" size="sm" icon={ChevronLeftIcon} onClick={() => setStep(STEPS.SOURCE)}>Back</Button>
           </div>
         )}
 
         {/* ── Step 2: Configure ─────────────────────────────────────────────── */}
         {step === STEPS.CONFIGURE && (
-          <div className="space-y-4">
-            {/* Data preview */}
-            <div className="rounded-2xl border border-border/50 bg-bg">
-              <div className="border-b border-border/50 px-5 py-4">
-                <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Detected data</h2>
+          <div className="space-y-8">
+            <section>
+              <SectionTitle>Detected data</SectionTitle>
+              <div className="border-t border-border">
+                <ChoiceRow title="Ratings" hint={filmCount(lbRatings.length)}>
+                  <input type="checkbox" checked={includeRatings} onChange={(e) => setIncludeRatings(e.target.checked)} disabled={lbRatings.length === 0} className="h-4 w-4 accent-ink" />
+                </ChoiceRow>
+                <ChoiceRow title="Watchlist" hint={`${filmCount(lbWatchlist.length)} to watch`}>
+                  <input type="checkbox" checked={includeWatchlist} onChange={(e) => setIncludeWatchlist(e.target.checked)} disabled={lbWatchlist.length === 0} className="h-4 w-4 accent-ink" />
+                </ChoiceRow>
+                <ChoiceRow title="Watched history" hint={`${filmCount(lbWatched.length)} already seen`}>
+                  <input type="checkbox" checked={includeWatched} onChange={(e) => setIncludeWatched(e.target.checked)} disabled={lbWatched.length === 0} className="h-4 w-4 accent-ink" />
+                </ChoiceRow>
               </div>
-              <div className="divide-y divide-border/40">
-                <label className="flex cursor-pointer items-center justify-between px-5 py-3">
-                  <div>
-                    <p className="text-sm font-medium text-text">Ratings</p>
-                    <p className="text-xs text-text-faint">{lbRatings.length} film{lbRatings.length !== 1 ? "s" : ""}</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={includeRatings}
-                    onChange={(e) => setIncludeRatings(e.target.checked)}
-                    disabled={lbRatings.length === 0}
-                    className="h-4 w-4 accent-ink"
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between px-5 py-3">
-                  <div>
-                    <p className="text-sm font-medium text-text">Watchlist</p>
-                    <p className="text-xs text-text-faint">{lbWatchlist.length} film{lbWatchlist.length !== 1 ? "s" : ""} to watch</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={includeWatchlist}
-                    onChange={(e) => setIncludeWatchlist(e.target.checked)}
-                    disabled={lbWatchlist.length === 0}
-                    className="h-4 w-4 accent-ink"
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-between px-5 py-3">
-                  <div>
-                    <p className="text-sm font-medium text-text">Watched history</p>
-                    <p className="text-xs text-text-faint">{lbWatched.length} film{lbWatched.length !== 1 ? "s" : ""} already seen</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={includeWatched}
-                    onChange={(e) => setIncludeWatched(e.target.checked)}
-                    disabled={lbWatched.length === 0}
-                    className="h-4 w-4 accent-ink"
-                  />
-                </label>
-              </div>
-            </div>
+            </section>
 
-            {/* Rating conflict */}
             {includeRatings && lbRatings.length > 0 && (
-              <div className="rounded-2xl border border-border/50 bg-bg">
-                <div className="border-b border-border/50 px-5 py-4">
-                  <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Rating conflicts</h2>
-                </div>
-                <div className="space-y-0 divide-y divide-border/40">
-                  <label className="flex cursor-pointer items-center justify-between px-5 py-3">
-                    <div>
-                      <p className="text-sm font-medium text-text">Skip existing ratings</p>
-                      <p className="text-xs text-text-faint">Keep your current watchpapa ratings unchanged</p>
-                    </div>
+              <section>
+                <SectionTitle>Rating conflicts</SectionTitle>
+                <div className="border-t border-border">
+                  <ChoiceRow title="Skip existing ratings" hint="Keep your current watchpapa ratings unchanged">
                     <input type="radio" name="conflict" value="skip" checked={conflictMode === "skip"} onChange={() => setConflictMode("skip")} className="accent-ink" />
-                  </label>
-                  <label className="flex cursor-pointer items-center justify-between px-5 py-3">
-                    <div>
-                      <p className="text-sm font-medium text-text">Overwrite existing ratings</p>
-                      <p className="text-xs text-text-faint">Replace your watchpapa ratings with imported ones</p>
-                    </div>
+                  </ChoiceRow>
+                  <ChoiceRow title="Overwrite existing ratings" hint="Replace your watchpapa ratings with imported ones">
                     <input type="radio" name="conflict" value="overwrite" checked={conflictMode === "overwrite"} onChange={() => setConflictMode("overwrite")} className="accent-ink" />
-                  </label>
+                  </ChoiceRow>
                 </div>
-              </div>
+              </section>
             )}
 
-            {/* Watchlist target */}
             {hasWatchlistData && (
-              <div className="rounded-2xl border border-border/50 bg-bg">
-                <div className="border-b border-border/50 px-5 py-4">
-                  <h2 className="text-sm font-semibold first-letter:capitalize text-text-dim">Watchlist destination</h2>
-                </div>
-                <div className="px-5 py-4 space-y-3">
+              <section>
+                <SectionTitle>Watchlist destination</SectionTitle>
+                <div className="space-y-3 border-t border-border pt-3">
                   {watchlistsLoading ? (
-                    <span className="text-sm text-text-faint">Loading watchlists…</span>
+                    <p className="text-sm text-text-faint">Loading watchlists…</p>
                   ) : (
                     <>
-                      <select
+                      <Select
+                        full
+                        aria-label="Watchlist"
                         value={selectedWatchlistId}
-                        onChange={(e) => setSelectedWatchlistId(e.target.value)}
-                        className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-white outline-none focus:border-border-hover transition"
-                      >
-                        {watchlists.map((w) => (
-                          <option key={w.id} value={String(w.id)}>{w.name}</option>
-                        ))}
-                        <option value="new">+ Create new watchlist</option>
-                      </select>
+                        onChange={setSelectedWatchlistId}
+                        options={[...watchlists.map((w) => ({ value: String(w.id), label: w.name })), { value: "new", label: "+ Create new watchlist" }]}
+                      />
                       {selectedWatchlistId === "new" && (
-                        <input
-                          type="text"
-                          value={newWatchlistName}
-                          onChange={(e) => setNewWatchlistName(e.target.value)}
-                          placeholder="Watchlist name"
-                          maxLength={100}
-                          className="w-full rounded-xl border border-border bg-surface-2 px-3 py-2 text-sm text-white placeholder-text-faint outline-none focus:border-border-hover transition"
-                        />
+                        <Input size="md" value={newWatchlistName} onChange={(e) => setNewWatchlistName(e.target.value)} placeholder="Watchlist name" aria-label="Watchlist name" maxLength={100} className="rounded-sm" />
                       )}
                       <p className="text-xs text-text-faint">
                         Items already in the selected watchlist will be skipped (or upgraded to watched if applicable).
@@ -579,118 +466,82 @@ export default function ImportPage({ session }) {
                     </>
                   )}
                 </div>
-              </div>
+              </section>
             )}
 
-            {createError && <p className="text-sm text-red-400">{createError}</p>}
+            {createError && <ErrorNote>{createError}</ErrorNote>}
 
             <div className="flex items-center gap-3">
-              <button
-                onClick={handleStart}
-                disabled={creatingJob}
-                className="rounded-xl border border-border-hover bg-surface-3 px-5 py-2.5 text-sm font-semibold text-text-muted transition hover:border-border-hover hover:text-white disabled:opacity-50"
-              >
-                {creatingJob ? (
-                  <span className="flex items-center gap-2">
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-border-hover" />
-                    Starting…
-                  </span>
-                ) : "Start import"}
-              </button>
-              <button
-                onClick={() => { setStep(STEPS.UPLOAD); setParseError(null); }}
-                className="text-xs text-text-dim underline hover:text-white"
-              >
-                ← Back
-              </button>
+              <Button onClick={handleStart} loading={creatingJob}>{creatingJob ? "Starting…" : "Start import"}</Button>
+              <Button variant="ghost" icon={ChevronLeftIcon} onClick={() => { setStep(STEPS.UPLOAD); setParseError(null); }}>Back</Button>
             </div>
           </div>
         )}
 
         {/* ── Step 3: Job in progress / done / failed ─────────────────────── */}
         {step === STEPS.JOB && (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {(!job || ACTIVE_STATUSES.has(job.status)) && (
-              <div className="rounded-2xl border border-border/50 bg-bg p-5 space-y-3">
-                <div className="flex items-center gap-3">
-                  <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-border border-t-border-hover" />
-                  <p className="font-semibold text-white">
-                    {job?.status === "committing" ? "Saving your import…" : "Matching your films…"}
-                  </p>
-                </div>
+              <section className="space-y-3" aria-live="polite">
+                <SectionTitle>{job?.status === "committing" ? "Saving your import…" : "Matching your films…"}</SectionTitle>
                 {job && job.total > 0 && (
-                  <div className="h-2 overflow-hidden rounded-full bg-surface-2">
-                    <div
-                      className="h-full rounded-full bg-surface-4 transition"
-                      style={{ width: `${Math.min(100, (job.done / job.total) * 100)}%` }}
-                    />
+                  <div className="h-2 overflow-hidden bg-surface-3">
+                    <div className="h-full bg-ink" style={{ width: `${Math.min(100, (job.done / job.total) * 100)}%` }} />
                   </div>
                 )}
-                <p className="text-sm text-text-dim">
+                <p className="text-sm text-text-muted">
                   {job ? `${job.done}/${job.total} films matched. ` : ""}
                   Your import is running in the background, so you can close this page. Check back here anytime to see progress.
                 </p>
                 {job?.result && (job.result.ratingsImported > 0 || job.result.watchlistAdded > 0) && (
-                  <p className="text-xs text-text-dim">
+                  <p className="text-xs text-text-muted">
                     Already on your profile: {job.result.ratingsImported} rating{job.result.ratingsImported !== 1 ? "s" : ""}, {job.result.watchlistAdded} watchlist item{job.result.watchlistAdded !== 1 ? "s" : ""} so far.
                   </p>
                 )}
-              </div>
+              </section>
             )}
 
             {job?.status === "done" && (
-              <div className="rounded-2xl border border-emerald-800/40 bg-emerald-950/20 p-5 space-y-2">
-                <p className="font-semibold text-emerald-400">Import complete</p>
-                <p className="text-sm text-text-dim">
+              <section className="space-y-2">
+                <SectionTitle>Import complete</SectionTitle>
+                <p className="text-sm text-text-muted">
                   {job.result ? (
                     <>
-                      <span className="text-white font-medium">{job.result.ratingsImported}</span> rating{job.result.ratingsImported !== 1 ? "s" : ""} imported
+                      <span className="font-bold text-white">{job.result.ratingsImported}</span> rating{job.result.ratingsImported !== 1 ? "s" : ""} imported
                       {job.result.ratingsSkipped > 0 && <> ({job.result.ratingsSkipped} skipped)</>}
-                      {" · "}
-                      <span className="text-white font-medium">{job.result.watchlistAdded}</span> watchlist item{job.result.watchlistAdded !== 1 ? "s" : ""} added
+                      {", "}
+                      <span className="font-bold text-white">{job.result.watchlistAdded}</span> watchlist item{job.result.watchlistAdded !== 1 ? "s" : ""} added
                       {job.result.watchlistSkipped > 0 && <> ({job.result.watchlistSkipped} skipped)</>}.
                     </>
                   ) : "Your data has been imported."}
                 </p>
                 {job.unresolved?.length > 0 && (
-                  <details className="text-xs text-text-dim">
+                  <details className="text-sm text-text-muted">
                     <summary className="cursor-pointer">
                       {job.unresolved.length} film{job.unresolved.length !== 1 ? "s" : ""} couldn&apos;t be matched on TMDB
                     </summary>
-                    <ul className="mt-2 max-h-40 space-y-0.5 overflow-y-auto">
-                      {job.unresolved.map((u) => <li key={u}>{u}</li>)}
+                    <ul className="mt-2 max-h-60 overflow-y-auto border-t border-border">
+                      {job.unresolved.map((u) => <li key={u} className="border-b border-border py-1.5">{u}</li>)}
                     </ul>
                   </details>
                 )}
-              </div>
+              </section>
             )}
 
             {job?.status === "failed" && (
-              <div className="rounded-2xl border border-red-800/40 bg-red-950/20 p-5 space-y-2">
-                <p className="font-semibold text-red-400">Import failed</p>
-                <p className="text-sm text-text-dim">{job.error || "Something went wrong. Please try again."}</p>
-              </div>
+              <ErrorNote>Import failed. {job.error || "Something went wrong. Please try again."}</ErrorNote>
             )}
 
             {job?.status === "cancelled" && (
-              <p className="text-sm text-text-dim">This import was cancelled.</p>
+              <p className="text-sm text-text-muted">This import was cancelled.</p>
             )}
 
             {job && !ACTIVE_STATUSES.has(job.status) && (
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  to="/watchlists"
-                  className="rounded-xl border border-border bg-surface-3 px-4 py-2 text-sm font-semibold text-text-muted transition hover:border-border-hover hover:text-white"
-                >
-                  View watchlists
-                </Link>
-                <Link
-                  to="/settings"
-                  className="rounded-xl border border-border bg-surface px-4 py-2 text-sm text-text-dim transition hover:text-white"
-                >
-                  Back to Settings
-                </Link>
-                <button
+              <div className="flex flex-wrap items-center gap-3">
+                <Button to="/watchlists">View watchlists</Button>
+                <Button to="/settings" variant="outline">Back to Settings</Button>
+                <Button
+                  variant="ghost"
                   onClick={() => {
                     setStep(STEPS.SOURCE);
                     setSource(null);
@@ -698,16 +549,43 @@ export default function ImportPage({ session }) {
                     setCreateError(null); setJobId(null); setJob(null);
                     setParseError(null);
                   }}
-                  className="text-xs text-text-dim underline hover:text-white self-center"
                 >
                   Import more
-                </button>
+                </Button>
               </div>
             )}
           </div>
         )}
-      </div>
+      </PageContainer>
     </AppLayout>
+  );
+}
+
+const SOURCES = [
+  { value: "letterboxd", label: "Letterboxd", hint: "Import ratings, watchlist and watched history from your Letterboxd data export." },
+  { value: "watchpapa", label: "watchpapa CSV", hint: "Re-import a previously exported watchpapa CSV file." },
+];
+
+const LETTERBOXD_STEPS = [
+  <>Go to <strong>letterboxd.com</strong>.</>,
+  <>Go to <strong>Settings</strong>.</>,
+  <>Open the <strong>DATA</strong> tab.</>,
+  <>Press <strong>Export your data</strong> and wait for the email with a download link.</>,
+  <>Download and <strong>unzip</strong> the file. You’ll get a folder containing several CSV files.</>,
+  <>Click the upload area below and <strong>select the unzipped folder</strong>. watchpapa will find the right files automatically.</>,
+];
+
+const filmCount = (count) => `${count} film${count !== 1 ? "s" : ""}`;
+
+function ChoiceRow({ title, hint, children }) {
+  return (
+    <label className="flex cursor-pointer items-center justify-between gap-4 border-b border-border py-3">
+      <span className="min-w-0">
+        <span className="block font-bold text-white">{title}</span>
+        <span className="block text-sm text-text-muted">{hint}</span>
+      </span>
+      {children}
+    </label>
   );
 }
 
@@ -717,27 +595,21 @@ function DropZone({ label, folder, fileInputRef, onFiles, onDrop }) {
   const [dragging, setDragging] = useState(false);
 
   return (
-    <div
-      onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => { setDragging(false); onDrop(e); }}
-      onClick={() => fileInputRef.current?.click()}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed p-10 transition
-        ${dragging ? "border-border-hover bg-surface" : "border-border bg-bg hover:border-border-strong"}`}
-    >
-      {folder ? (
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-text-faint">
-          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-        </svg>
-      ) : (
-        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-text-faint">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <polyline points="17 8 12 3 7 8" />
-          <line x1="12" y1="3" x2="12" y2="15" />
-        </svg>
-      )}
-      <p className="text-center text-sm text-text-dim">{label}</p>
-      <p className="text-xs text-text-faint">{folder ? "Drag & drop the folder or click to browse" : "Drag & drop or click to browse"}</p>
+    <>
+      <button
+        type="button"
+        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { setDragging(false); onDrop(e); }}
+        onClick={() => fileInputRef.current?.click()}
+        className={cn(
+          "flex w-full flex-col items-center gap-1 rounded-sm border border-dashed p-8 text-center transition-colors",
+          dragging ? "border-ink bg-surface-2" : "border-field hover:border-ink",
+        )}
+      >
+        <span className="font-bold text-white">{label}</span>
+        <span className="text-sm text-text-muted">{folder ? "Drag the folder here, or select to browse" : "Drag the file here, or select to browse"}</span>
+      </button>
       <input
         ref={fileInputRef}
         type="file"
@@ -746,6 +618,6 @@ function DropZone({ label, folder, fileInputRef, onFiles, onDrop }) {
         className="hidden"
         onChange={(e) => onFiles(e.target.files)}
       />
-    </div>
+    </>
   );
 }

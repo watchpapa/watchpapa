@@ -14,11 +14,11 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Redesign (branch `redesign/hallmark`)
 
-The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, both share cards, the activity feed, admin and footer pages are done.
+The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, both share cards, the activity feed, admin and footer pages, notifications, observe lists and requests, Find people, import, adult and 404 are done.
 
-- [ ] Review the redone pages, then apply the same layout rules to the remaining ones (notifications, observe lists and requests, Find people, import, adult, 404).
+- [ ] Review the redone pages.
 - [ ] The published release post still has emoji and dashes. It is database content: edit it on /updates.
-- [ ] Clear the copy findings left by the design check on pages not redone yet.
+- [ ] Clear the copy findings left by the design check.
 - [ ] Finish review of the redesign (Hallmark `references/gates.md`, section 6).
 - [ ] Before shipping: update the user guides where they describe the old layout, including retaking the screenshots of the watchlist, calendar, profile, settings and share windows.
 - [ ] Run the frontend tests (`npm test` in `Frontend/`) in CI.

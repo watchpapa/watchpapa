@@ -15,7 +15,6 @@ import { SkeletonPosterGrid } from "../../components/ui/Skeleton.jsx";
 import { useAdultPageData } from "../../features/adult/hooks/useAdultPageData.js";
 import { useContent } from "../../features/content/hooks/useContent.js";
 import { usePreferences } from "../../features/preferences/PreferencesContext.jsx";
-import { AlertIcon } from "../../components/icons/index.jsx";
 
 const CONFIRM_KEY = "wp:adultPageConfirmed";
 
@@ -54,22 +53,18 @@ function parseCategory(value) {
 // poster renders. Posters here are deliberately NOT blurred — this is the gate.
 function Warning({ onConfirm }) {
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center sm:py-24">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/40 bg-red-500/10 text-red-400">
-        <AlertIcon size={26} />
-      </span>
-      <Badge variant="danger" size="md">18+ content</Badge>
-      <h1 className="text-2xl font-extrabold text-white">You're about to view adult content</h1>
-      <p className="text-sm text-text-muted">
-        This page lists movies and shows flagged as adult/erotica, unblurred, unlike everywhere else in the app. It's only reachable because you turned on the Adult tab in Settings.
-      </p>
-      <div className="mt-2 grid w-full grid-cols-1 gap-2 xs:grid-cols-2">
-        <Button to="/" variant="secondary" size="lg">Take me back</Button>
-        <Button onClick={onConfirm} size="lg" className="border-red-600 bg-red-600 text-white hover:bg-red-500">
-          I understand, continue
-        </Button>
+    <PageContainer width="reading">
+      <PageHeader
+        size="lg"
+        ruled
+        title="You’re about to view adult content"
+        subtitle="This page lists movies and shows flagged as adult or erotica, unblurred, unlike everywhere else in the app. It’s only reachable because you turned on the Adult tab in Settings."
+      />
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button onClick={onConfirm} size="lg">I understand, continue</Button>
+        <Button to="/" variant="outline" size="lg">Take me back</Button>
       </div>
-    </div>
+    </PageContainer>
   );
 }
 
@@ -134,8 +129,8 @@ function AdultPage({ session, showAdult }) {
 
   const categoryOptions = [
     { value: "", label: "All categories" },
-    ...categories.map((c) => ({ value: `k:${c.ids}`, label: `Type · ${c.label}` })),
-    ...genres.map((g) => ({ value: `g:${g.id}`, label: `Genre · ${g.name}` })),
+    ...categories.map((c) => ({ value: `k:${c.ids}`, label: `Type: ${c.label}` })),
+    ...genres.map((g) => ({ value: `g:${g.id}`, label: `Genre: ${g.name}` })),
   ];
 
   return (
@@ -146,8 +141,10 @@ function AdultPage({ session, showAdult }) {
       ) : (
         <PageContainer width="wide" className="space-y-6">
           <PageHeader
+            size="lg"
+            ruled
             title="Adult"
-            badge={<Badge variant="danger" size="xs" className="ml-2">18+</Badge>}
+            badge={<Badge variant="danger" size="xs">18+</Badge>}
             subtitle="Titles flagged as adult or erotica. Shown unblurred because you opted in via Settings."
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -167,7 +164,7 @@ function AdultPage({ session, showAdult }) {
             <EmptyState title={`Nothing here${activeLabel ? ` for ${activeLabel}` : ""}`} description="Try another category or sort." />
           ) : (
             <MediaGrid
-              title={`${type === "movie" ? "Movies" : "Shows"}${activeLabel ? ` · ${activeLabel}` : ""}`}
+              title={activeLabel}
               items={items}
               session={session}
               hasMore={hasMore}

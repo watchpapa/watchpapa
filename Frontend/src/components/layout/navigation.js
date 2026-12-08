@@ -50,8 +50,8 @@ export const LIBRARY_LINKS = [
 
 export const SOCIAL_LINKS = [
   { label: "Activity", to: "/feed", icon: ActivityIcon },
-  { label: "Find People", to: "/users", icon: UsersIcon },
-  { label: "Observe Requests", to: "/observe-requests", icon: UserPlusIcon, badgeKey: "pendingRequests" },
+  { label: "Find people", to: "/users", icon: UsersIcon },
+  { label: "Observe requests", to: "/observe-requests", icon: UserPlusIcon, badgeKey: "pendingRequests" },
   { label: "Notifications", to: "/notifications", icon: BellIcon, badgeKey: "unreadNotifications" },
 ];
 

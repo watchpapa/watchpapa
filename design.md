@@ -5,9 +5,9 @@ The look of the frontend since the redesign on the `redesign/hallmark` branch. T
 
 **State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
 search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages,
-sign-in and sign-up, settings, edit profile, the activity feed, the admin pages and the footer pages are laid
-out in this style. Notifications, observe lists and requests, Find people, import, adult and the 404 page
-have the new colours and font but their old layouts.
+sign-in and sign-up, settings, edit profile, the activity feed, the admin pages, the footer pages,
+notifications, the observe lists and requests, Find people, import, adult and the 404 page: every page is laid
+out in this style.
 
 ## Idea
 
@@ -67,6 +67,11 @@ spaced capital labels. Headings are extrabold or black; text is regular.
   each section under a 2px rule. Running text keeps a reading measure; rules and tables run the full
   column.
 - **Admin:** the sections as a grouped text list (tabs on phones), figures and tables ruled, no cards.
+- **People and notifications:** ruled rows at reading width, people two beside each other
+  (`UserList`). An unread notification is bold and marked "New".
+- **Steps** (import): one thing at a time under the title: ruled choices, then ruled sections.
+- **404:** the search on the title rule, then places to go as ruled rows. It requests no content,
+  because crawlers hit it with every wrong address.
 - **Share card:** posters are the colour; the name on a 2px rule, figures under ruled lines, logo and
   address at the foot. The dialog shows the preview beside the controls, stacked on phones.
 - **Sign-in and sign-up:** a wall of posters beside the form (above it on phones); no card around the

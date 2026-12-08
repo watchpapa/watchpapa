@@ -668,8 +668,8 @@ stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self
 branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
 person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar,
 profile, ratings and activity pages, sign-in and sign-up, settings, edit profile, the activity feed,
-admin and footer pages recomposed; notifications, observe lists and requests, Find people, import,
-adult and 404 only take the new tokens so far. The dated sections below describe structure and behaviour;
+admin and footer pages, notifications, observe lists and requests, Find people, import, adult and 404:
+every page is recomposed. The dated sections below describe structure and behaviour;
 where they mention a colour or effect, `design.md` wins.
 
 - **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
@@ -705,6 +705,8 @@ where they mention a colour or effect, `design.md` wins.
 - **Footer pages**: `static/InfoPageShell` gives each direct `h2` child an anchor and, from three
   sections up, lists them beside the text with `ui/SectionNav` (also used by Settings). The anchors
   come from `lib/infoSections.js`, tested by `npm test` in `Frontend/`.
+- **People**: `observe/UserResultRow` exports `UserList` (Find people, observer lists). Find people
+  shows the people you observe until you type.
 - **Share cards**: drawn with `lib/shareCanvas.js`, handed over by `lib/shareImage.js`.
 
 ### UI foundations (2026-09 redesign)

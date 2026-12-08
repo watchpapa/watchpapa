@@ -8,8 +8,9 @@ function MediaGrid({ title, items, session, onLoadMore, hasMore = false, isLoadi
     <section>
       {title && <SectionTitle size="lg" count={count}>{title}</SectionTitle>}
       <PosterGrid>
+        {/* The one page using this grid has already said which kind it lists. */}
         {items.map((item) => (
-          <MediaCard key={`${item.type}-${item.id}`} {...item} isAuthenticated={!!session} />
+          <MediaCard key={`${item.type}-${item.id}`} {...item} hideType isAuthenticated={!!session} />
         ))}
       </PosterGrid>
       <LoadMoreButton onClick={onLoadMore} loading={isLoadingMore} hasMore={hasMore && !!onLoadMore} className="mt-6" />

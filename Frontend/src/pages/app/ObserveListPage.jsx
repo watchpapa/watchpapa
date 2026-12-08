@@ -4,11 +4,10 @@ import { PageHead } from "../../components/ui/PageHead.jsx";
 import PageContainer from "../../components/ui/PageContainer.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
-import { Skeleton } from "../../components/ui/Skeleton.jsx";
+import { Skeleton, SkeletonLines } from "../../components/ui/Skeleton.jsx";
 import { useProfileData } from "../../features/profile/hooks/useProfileData.js";
 import { useObserveList } from "../../features/observe/hooks/useObserveList.js";
-import { UserResultRow } from "../../components/observe/UserResultRow.jsx";
-import { LockIcon, UserIcon, UsersIcon } from "../../components/icons/index.jsx";
+import { UserList } from "../../components/observe/UserResultRow.jsx";
 
 // A profile's observers or observing list. kind: 'observers' | 'observing'.
 function ObserveListPage({ session, kind }) {
@@ -19,25 +18,25 @@ function ObserveListPage({ session, kind }) {
   const breadcrumbs = [{ label: username, to: `/u/${username}` }, { label: heading }];
 
   if (loading) {
-    return <AppLayout session={session} breadcrumbs={breadcrumbs}><PageContainer width="narrow" className="space-y-4"><div className="space-y-2"><Skeleton className="h-7 w-40" /><Skeleton className="h-4 w-28" /></div><div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[62px] rounded-xl" />)}</div></PageContainer></AppLayout>;
+    return <AppLayout session={session} breadcrumbs={breadcrumbs}><PageContainer width="reading" className="space-y-6"><Skeleton className="h-10 w-56" /><SkeletonLines lines={6} /></PageContainer></AppLayout>;
   }
   if (notFound || !profile) {
-    return <AppLayout session={session}><EmptyState icon={UserIcon} title="Profile not found" description={`@${username} doesn't exist.`} /></AppLayout>;
+    return <AppLayout session={session}><EmptyState title="Profile not found" description={`@${username} doesn't exist.`} /></AppLayout>;
   }
 
   return (
     <AppLayout session={session} breadcrumbs={breadcrumbs}>
-      <PageHead title={`${heading} — ${profile.username}`} path={`/u/${profile.username}/${kind}`} noindex />
-      <PageContainer width="narrow" className="space-y-4">
-        <PageHeader size="sm" title={heading} subtitle={`@${profile.username}`} />
+      <PageHead title={`${heading}: ${profile.username}`} path={`/u/${profile.username}/${kind}`} noindex />
+      <PageContainer width="reading">
+        <PageHeader size="lg" ruled title={heading} subtitle={`@${profile.username}`} />
         {!canViewRatings ? (
-          <EmptyState icon={LockIcon} title="This account is private" className="rounded-2xl border border-border/50 bg-surface" />
+          <EmptyState title="This account is private" />
         ) : listLoading ? (
-          <div className="space-y-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[62px] rounded-xl" />)}</div>
+          <SkeletonLines lines={6} />
         ) : list.length === 0 ? (
-          <EmptyState compact icon={UsersIcon} title={kind === "observers" ? "No observers yet." : "Not observing anyone yet."} />
+          <EmptyState title={kind === "observers" ? "No observers yet" : "Not observing anyone yet"} />
         ) : (
-          <div className="space-y-2">{list.map((u) => <UserResultRow key={u.id} user={u} session={session} />)}</div>
+          <UserList users={list} session={session} />
         )}
       </PageContainer>
     </AppLayout>

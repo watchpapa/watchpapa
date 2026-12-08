@@ -7,11 +7,14 @@ import PageHeader from "../../components/ui/PageHeader.jsx";
 import Button from "../../components/ui/Button.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import LoadMoreButton from "../../components/ui/LoadMoreButton.jsx";
-import { Skeleton } from "../../components/ui/Skeleton.jsx";
+import { SkeletonLines } from "../../components/ui/Skeleton.jsx";
+import Avatar from "../../components/ui/Avatar.jsx";
+import Badge from "../../components/ui/Badge.jsx";
+import { cn } from "../../lib/cn.js";
 import { useNotifications } from "../../features/notifications/hooks/useNotifications.js";
 import { notificationContent } from "../../features/notifications/lib/notificationContent.js";
 import { useCurrentUser } from "../../features/profile/CurrentUserContext.jsx";
-import { BellIcon, TrashIcon } from "../../components/icons/index.jsx";
+import { TrashIcon } from "../../components/icons/index.jsx";
 
 function timeAgo(dateStr) {
   const d = new Date(dateStr);
@@ -25,15 +28,20 @@ function timeAgo(dateStr) {
 
 function NotificationRow({ n }) {
   const { text, to, icon: Icon } = notificationContent(n);
+  const isUnread = !n.read_at;
   return (
-    <Link to={to} className={`flex min-h-16 items-center gap-3 rounded-xl border px-3 py-3 transition hover:border-border-hover ${n.read_at ? "border-border/50 bg-surface" : "border-brand/40 bg-surface-2"}`}>
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface-3 text-sm font-bold text-text-link">{Icon ? <Icon size={18} /> : (n.actor_username?.[0] ?? "?").toUpperCase()}</div>
-      <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 text-sm text-white">{text}</p>
-        <p className="text-xs text-text-faint">{timeAgo(n.created_at)}</p>
-      </div>
-      {!n.read_at && <span className="h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
-    </Link>
+    <li className="border-b border-border">
+      <Link to={to} className="flex min-h-16 items-center gap-3 py-3 hover:[&_p]:underline">
+        {Icon ? (
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center text-text-link"><Icon size={20} /></span>
+        ) : (
+          <Avatar username={n.actor_username} />
+        )}
+        <p className={cn("min-w-0 flex-1 underline-offset-4", isUnread ? "font-bold text-white" : "text-text-muted")}>{text}</p>
+        {isUnread && <Badge size="xs">New</Badge>}
+        <span className="shrink-0 text-sm text-text-faint">{timeAgo(n.created_at)}</span>
+      </Link>
+    </li>
   );
 }
 
@@ -57,12 +65,12 @@ function NotificationsPage({ session }) {
   return (
     <AppLayout session={session} breadcrumbs={[{ label: "Notifications" }]}>
       <PageHead title="Notifications" path="/notifications" noindex />
-      <PageContainer width="narrow" className="space-y-4">
-        <PageHeader title="Notifications" actions={items.length > 0 && <Button variant="ghost" size="sm" icon={TrashIcon} onClick={handleClearAll} loading={clearing}>Clear all</Button>} />
-        {loading && items.length === 0 && <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}</div>}
-        {!loading && items.length === 0 && <EmptyState icon={BellIcon} title="No notifications yet" description="Observe requests, accepted requests and mentions show up here." className="rounded-2xl border border-border/50 bg-surface" />}
-        {items.length > 0 && <div className="space-y-2">{items.map((n) => <NotificationRow key={n.id} n={n} />)}</div>}
-        {items.length > 0 && <LoadMoreButton onClick={loadMore} loading={loading} hasMore={hasMore} />}
+      <PageContainer width="reading">
+        <PageHeader size="lg" ruled title="Notifications" actions={items.length > 0 && <Button variant="outline" size="sm" icon={TrashIcon} onClick={handleClearAll} loading={clearing}>Clear all</Button>} />
+        {loading && items.length === 0 && <SkeletonLines lines={5} />}
+        {!loading && items.length === 0 && <EmptyState title="No notifications yet" description="Observe requests, accepted requests and plan upgrades show up here." action={<Button to="/users" variant="outline" size="sm">Find people</Button>} />}
+        {items.length > 0 && <ul>{items.map((n) => <NotificationRow key={n.id} n={n} />)}</ul>}
+        {items.length > 0 && <LoadMoreButton onClick={loadMore} loading={loading} hasMore={hasMore} className="mt-6" />}
       </PageContainer>
     </AppLayout>
   );

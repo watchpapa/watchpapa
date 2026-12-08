@@ -34,7 +34,7 @@ When you observe a person, you see their ratings in your activity feed and on th
 
 ### Steps
 
-1. Select your avatar and then **Find People**. On a phone, select the **You** tab first.
+1. Select your avatar and then **Find people**. On a phone, select the **You** tab first.
 2. Enter a username in the **Search usernames** field. Results appear as you type.
 3. Select the name of a person to open their profile.
 4. Select **Observe**.
@@ -60,7 +60,7 @@ When you observe a person, you see their ratings in your activity feed and on th
 > [!NOTE]
 > <sub>If you observe nobody yet, the page shows "Nothing here yet". Select **Find people** to start.</sub>
 
-6. If your account is private, a number appears next to **Observe Requests** in your account menu. Select **Observe Requests**.
+6. If your account is private, a number appears next to **Observe requests** in your account menu. Select **Observe requests**.
 7. Select **Accept** to allow the request, or **Deny** to refuse it.
 
 ### Summary
@@ -96,7 +96,7 @@ Privacy settings decide who can observe you and see your ratings. This guide sho
    </p>
 
 > [!NOTE]
-> <sub>You answer requests on the **Observe Requests** page. Read [Observing other people](#observing-other-people).</sub>
+> <sub>You answer requests on the **Observe requests** page. Read [Observing other people](#observing-other-people).</sub>
 
 ### Controlling profile sharing
 
@@ -105,7 +105,7 @@ Privacy settings decide who can observe you and see your ratings. This guide sho
 
 ### Blocking a person
 
-1. Open the profile of the person. Use **Find People** to locate the profile, as in [Observing other people](#observing-other-people).
+1. Open the profile of the person. Use **Find people** to locate the profile, as in [Observing other people](#observing-other-people).
 2. Select **Block**.
 3. In the "Block this user?" message, select **OK**. The button changes to **Unblock**, and any observe relationship between you ends.
 
