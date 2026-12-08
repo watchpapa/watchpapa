@@ -121,7 +121,7 @@ See [../subscription_system.md](../subscription_system.md) for the rules.
 | Function | Purpose |
 |---|---|
 | `get_effective_tier(p_profile_id)` | The one source of truth for a user's plan (handles expiry, early adopters, god) |
-| `get_limit_status(p_profile_id)` | The caller's follow/watchlist usage vs. plan limits (own account only from migration 053, **not applied yet**) |
+| `get_limit_status(p_profile_id)` | The caller's follow/watchlist usage vs. plan limits (own account only, migration 053) |
 | `get_community_rating_stats(p_media_type, p_entity_id)` | Rating histogram / average for a title |
 | `get_observed_ratings_for_entity(...)` | Ratings by people the viewer observes |
 | `get_activity_feed_v2(p_limit, p_offset)` | Activity feed of observed users |
