@@ -22,7 +22,7 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Notifications
 
-- [ ] Apply migration 052, then push. Afterwards run `npm run test:rls` (it creates and removes two test accounts).
+- [ ] Run `npm run test:rls` for the notification tables (it creates and removes two test accounts).
 - [ ] The morning after: check that notifications arrived and that `[NOTIFY]` errors are not in `wrangler tail`.
 - [ ] Phone and browser push, and an email summary: decided against for now. Push would need notice to users 30 days ahead.
 

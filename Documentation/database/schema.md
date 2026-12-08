@@ -29,7 +29,7 @@
 | `notification` | In-app notifications | `recipient_id`, `actor_id` (null for system notifications), `type`, `read_at`; from migration 052: `media_type`, `tmdb_id`, `detail` (jsonb), `deliver_at` |
 | `user_banner_dismissals` | Banners a user has dismissed | `profile_id`, `banner_key`, `dismissed_at` |
 
-## Migration 052 (`title_notifications`, **not applied yet**)
+## Migration 052 (`title_notifications`)
 
 | Object | What it is |
 |---|---|
