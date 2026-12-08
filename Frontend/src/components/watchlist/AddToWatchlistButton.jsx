@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { supabase } from "../../lib/supabase.js";
+import { addToWatchlist } from "../../features/watchlist/lib/addToWatchlist.js";
 import { useItemWatchlistStatus } from "../../features/watchlist/hooks/useItemWatchlistStatus.js";
 import { useIsPhone } from "../../hooks/useMediaQuery.js";
 import ActionChip from "../ui/ActionChip.jsx";
@@ -73,23 +73,9 @@ export default function AddToWatchlistButton({ mediaType, entityId, session, onA
     setAutoAdding(true);
     dismiss();
     try {
-      let target = watchlists[0] ?? null;
-      if (!target) {
-        const { data, error } = await supabase.from("watchlist").insert({ profile_id: session.user.id, name: "My Watchlist" }).select("id, name").single();
-        if (error) throw error;
-        target = data;
-        setWatchlists((prev) => [...prev, data]);
-        setMembershipMap((prev) => ({ ...prev, [data.id]: null }));
-      }
-      // Upsert, not insert: a pre-migration watched=true row may still occupy
-      // this (watchlist_id, media_type, tmdb_id) slot — re-adding clears it.
-      const { data: item, error: itemErr } = await supabase
-        .from("watchlist_item")
-        .upsert({ watchlist_id: target.id, media_type: mediaType, tmdb_id: entityId, watched: false }, { onConflict: "watchlist_id,media_type,tmdb_id" })
-        .select("id")
-        .single();
-      if (itemErr) throw itemErr;
-      setMembershipMap((prev) => ({ ...prev, [target.id]: item.id }));
+      const { list, itemId } = await addToWatchlist({ profileId: session.user.id, list: watchlists[0], mediaType, tmdbId: entityId });
+      if (!watchlists[0]) setWatchlists((prev) => [...prev, list]);
+      setMembershipMap((prev) => ({ ...prev, [list.id]: itemId }));
       openToast();
       onMembershipChange?.();
     } catch {
