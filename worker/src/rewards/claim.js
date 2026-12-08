@@ -1,9 +1,9 @@
 import {
   applyUpgrade,
-  countUse,
   findActiveCode,
   hasClaimed,
   insertClaim,
+  takeUse,
 } from "./repo.js";
 
 export const REFUSAL = Object.freeze({
@@ -36,10 +36,13 @@ export async function claimRewardCode(sql, { code, profileId }) {
   }
 
   const { id: codeId, tier, duration_days: durationDays } = rewardCode;
-  await sql.begin(async (tx) => {
+  const isGranted = await sql.begin(async (tx) => {
+    if (!(await takeUse(tx, codeId))) {
+      return false;
+    }
     await insertClaim(tx, { codeId, profileId });
-    await countUse(tx, codeId);
     await applyUpgrade(tx, { profileId, tier, durationDays });
+    return true;
   });
-  return { tier, durationDays };
+  return isGranted ? { tier, durationDays } : { refusal: REFUSAL.USED_UP };
 }

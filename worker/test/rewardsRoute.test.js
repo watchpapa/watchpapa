@@ -22,6 +22,7 @@ let database;
 beforeEach(() => {
   database = current.database = fakeSql();
   database.on("FROM public.reward_codes WHERE code", [CODE]);
+  database.on("SET current_uses", [{ id: CODE.id }]);
 });
 
 const statements = () =>
@@ -94,7 +95,7 @@ describe("POST /claim", () => {
     ]);
   });
 
-  it("writes the claim, the counter and the upgrade", async () => {
+  it("writes the counter, the claim and the upgrade", async () => {
     const res = await claim();
 
     expect(res.status).toBe(200);
@@ -107,8 +108,17 @@ describe("POST /claim", () => {
       statements()
         .slice(2)
         .map((q) => q.values),
-    ).toEqual([[7, "user-1"], [7], ["user-1", "pro", 30]]);
+    ).toEqual([[7], [7, "user-1"], ["user-1", "pro", 30]]);
     expect(database.isClosed).toBe(true);
+  });
+
+  it("answers 410 when the last use went to someone else", async () => {
+    database.on("SET current_uses", []);
+
+    const res = await claim();
+
+    expect(res.status).toBe(410);
+    expect(statements()).toHaveLength(3);
   });
 
   it("lets a code without a limit be claimed", async () => {

@@ -22,8 +22,15 @@ export async function insertClaim(sql, { codeId, profileId }) {
   await sql`INSERT INTO public.reward_code_claims (code_id, profile_id) VALUES (${codeId}, ${profileId})`;
 }
 
-export async function countUse(sql, codeId) {
-  await sql`UPDATE public.reward_codes SET current_uses = current_uses + 1 WHERE id = ${codeId}`;
+// Takes one use if one is left. The condition is part of the update, so the row
+// lock makes claims that arrive together see each other.
+export async function takeUse(sql, codeId) {
+  const rows = await sql`
+    UPDATE public.reward_codes SET current_uses = current_uses + 1
+    WHERE id = ${codeId} AND (max_uses IS NULL OR current_uses < max_uses)
+    RETURNING id
+  `;
+  return rows.length > 0;
 }
 
 export async function applyUpgrade(sql, { profileId, tier, durationDays }) {
