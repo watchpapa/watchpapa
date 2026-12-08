@@ -6,9 +6,9 @@ import {
   normalizeEpisode,
   normalizePerson,
   normalizeCollection,
-  toCard,
-  normalizeSearchResults,
 } from "../src/tmdb/normalize.js";
+import { toCard } from "../src/tmdb/cards.js";
+import { normalizeSearchResults } from "../src/tmdb/searchResults.js";
 
 describe("normalizeMovie", () => {
   const raw = {

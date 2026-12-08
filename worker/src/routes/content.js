@@ -36,8 +36,8 @@ import {
   normalizeEpisode,
   normalizePerson,
   normalizeCollection,
-  toCard,
 } from "../tmdb/normalize.js";
+import { toCard } from "../tmdb/cards.js";
 
 export const content = new Hono();
 

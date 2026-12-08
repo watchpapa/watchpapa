@@ -7,7 +7,7 @@
 import { withoutKeywordsParam, withKeywordsParam } from "./nsfw.js";
 import { TTL } from "./lists.js";
 import { tmdbFetch } from "./client.js";
-import { toCard } from "./normalize.js";
+import { toCard } from "./cards.js";
 import { filterNsfw } from "./nsfw.js";
 import { config } from "../env.js";
 

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { config } from "../env.js";
 import { tmdbFetch, tmdbFetchAllSettled } from "../tmdb/client.js";
 import { TTL } from "../tmdb/lists.js";
-import { normalizeSearchResults } from "../tmdb/normalize.js";
+import { normalizeSearchResults } from "../tmdb/searchResults.js";
 import { readLocale } from "../tmdb/locale.js";
 import { backfillShowStatus } from "../tmdb/discover.js";
 
