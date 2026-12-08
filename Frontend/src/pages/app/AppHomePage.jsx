@@ -56,7 +56,7 @@ function AppHomePage({ session, showAdult }) {
           </p>
         )}
         {/* Wide screens have the search field in the header. */}
-        <div className="lg:hidden">
+        <div className="xl:hidden">
           <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         {!d.isLoading && d.popular.length > 0 ? (

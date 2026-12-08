@@ -109,8 +109,9 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
 
         {/* Right cluster */}
         <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
-          {/* lg+: inline search field; below that an icon toggles the panel */}
-          <div className="hidden w-[200px] shrink lg:block xl:w-[300px]">
+          {/* xl+: inline search field; below that an icon toggles the panel, because
+              the text nav and a field do not both fit. */}
+          <div className="hidden w-[280px] shrink xl:block 2xl:w-[300px]">
             <SearchBar value={searchValue} onChange={(e) => setSearchValue(e.target.value)} maxWidthClass="max-w-none" dense />
           </div>
           <IconButton
@@ -118,7 +119,7 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
             onClick={() => setSearchOpen((v) => !v)}
             active={searchOpen}
             aria-expanded={searchOpen}
-            className="h-9 w-9 md:h-10 md:w-10 lg:hidden"
+            className="h-9 w-9 md:h-10 md:w-10 xl:hidden"
           >
             {searchOpen ? <XIcon size={20} /> : <SearchIcon size={20} />}
           </IconButton>
@@ -150,9 +151,9 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
         </div>
       </div>
 
-      {/* Search panel — phone/tablet only; lg+ has the inline field above */}
+      {/* Search panel below xl, where there is no inline field above */}
       {searchOpen && (
-        <div className="animate-slide-down border-t border-border/50 bg-surface px-3 py-3 sm:px-5 lg:hidden">
+        <div className="animate-slide-down border-t border-border/50 bg-surface px-3 py-3 sm:px-5 xl:hidden">
           <SearchBar value={searchValue} onChange={(e) => setSearchValue(e.target.value)} autoFocus />
         </div>
       )}
