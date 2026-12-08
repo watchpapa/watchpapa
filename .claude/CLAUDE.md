@@ -20,7 +20,7 @@ Read the parts of these that cover what you are about to change. They are the so
 - No duplication, and build nothing that has no caller yet.
 - Prefer platform features over a new dependency; a new one needs a one-sentence reason.
 - A refactoring takes one smell at a time, never changes behaviour and has its own commit.
-- New Worker modules go inside the Prettier, ESLint and jscpd scope. An older file is brought in by pinning its behaviour with tests, then formatting, then refactoring, each in its own commit.
+- Prettier, ESLint and jscpd check the whole Worker. Code without tests gets its behaviour pinned by tests before it is refactored, each in its own commit.
 
 ## Testing
 

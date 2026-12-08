@@ -56,7 +56,7 @@ A name says what a thing is, and carries its unit or role when that is not obvio
 - [`startDateStr` (dates.js:80)](../worker/src/time/dates.js#L80) and `endDateStr` name roles, not order (`dateStr1`, `dateStr2`).
 - [`isStillAlive` (streaks.js:32)](../worker/src/insights/streaks.js#L32) is a boolean that reads as a question.
 
-**Enforced by:** ESLint `camelcase` ([eslint.config.js:90](../worker/eslint.config.js#L90)) checks the spelling. Whether a name is a good one is a review.
+**Enforced by:** ESLint `camelcase` ([eslint.config.js:27](../worker/eslint.config.js#L27)) checks the spelling. Whether a name is a good one is a review.
 **Falls short:** error messages in `dates.js` are generic ("Invalid date string") and do not name the parameter, while `ics.js` messages do ("dateStr must be a valid YYYY-MM-DD string").
 
 ## 2. No magic numbers
@@ -66,13 +66,13 @@ A number that means something gets a name.
 - [`monthsInYear` (dates.js:52)](../worker/src/time/dates.js#L52)
 - [`millisecondsPerDay` (dates.js:85)](../worker/src/time/dates.js#L85)
 - [`MIN_CODE_LENGTH` (referral/service.js:12)](../worker/src/referral/service.js#L12) and `MAX_CODE_LENGTH`
-- [`BAD_REQUEST` (httpStatus.js:2)](../worker/src/httpStatus.js#L2) and the other status codes, shared by the routes and middlewares
+- [`BAD_REQUEST` (httpStatus.js:3)](../worker/src/httpStatus.js#L3) and the other status codes, shared by the routes and middlewares
 - [`MAX_LINE_OCTETS` (ics.js:44)](../worker/src/calendar/ics.js#L44), the 75-octet limit of the ICS format
 - [`LINE_END` (ics.js:5)](../worker/src/calendar/ics.js#L5), the CRLF that ends every line of an ICS file
 - [`MIN_YEAR` (dates.js:33)](../worker/src/time/dates.js#L33), the first year the date core supports
 
-**Enforced by:** ESLint `no-magic-numbers` ([eslint.config.js:84](../worker/eslint.config.js#L84)), as a warning. It allows -1, 0, 1 and 2.
-**Falls short:** the rule is a warning, not an error, and it covers only the files on the whitelist. A review found two gaps in `ics.js` on 2026-11-30 and both are closed: the `"\r\n"` that ends output lines was written out six times and is now [`LINE_END` (ics.js:5)](../worker/src/calendar/ics.js#L5), and the `- 1` in [`MAX_LINE_OCTETS - 1` (ics.js:61)](../worker/src/calendar/ics.js#L61) has a comment (principle 4). The `"\r\n"` in the escaping code stays a literal on purpose: there it is a line break in the input text, not the end of an output line, and a comment says so.
+**Enforced by:** ESLint `no-magic-numbers` ([eslint.config.js:21](../worker/eslint.config.js#L21)), as a warning. It allows -1, 0, 1 and 2.
+**Falls short:** the rule is a warning, not an error. A review found two gaps in `ics.js` on 2026-11-30 and both are closed: the `"\r\n"` that ends output lines was written out six times and is now [`LINE_END` (ics.js:5)](../worker/src/calendar/ics.js#L5), and the `- 1` in [`MAX_LINE_OCTETS - 1` (ics.js:61)](../worker/src/calendar/ics.js#L61) has a comment (principle 4). The `"\r\n"` in the escaping code stays a literal on purpose: there it is a line break in the input text, not the end of an output line, and a comment says so.
 
 ## 3. Small functions with one job
 
@@ -82,7 +82,7 @@ A number that means something gets a name.
 - Arguments: a function with several inputs of a similar kind takes one object, so the call site names each one. [`getStreaksForViewer` (insights/service.js:31)](../worker/src/insights/service.js#L31) takes `{ repo, now, viewerId, profileId }`, so the two ids cannot be swapped by position. A function with two plain inputs stays positional: [`computeStreaks(dates, today)` (streaks.js:3)](../worker/src/insights/streaks.js#L3).
 - Return values: an answer is a plain object or a boolean, never a mix. [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) returns, at [`lastWatchedOn: null` (streaks.js:17)](../worker/src/insights/streaks.js#L17), the same shape for "no logs" (zeros and `lastWatchedOn: null`) as for a streak, so the caller needs no special case. [`insertReferral` (referral/repo.js:19)](../worker/src/referral/repo.js#L19) returns `true` or `false`.
 
-**Enforced by:** ESLint `max-lines-per-function` (30 lines, [eslint.config.js:79](../worker/eslint.config.js#L79)) and `complexity` (8, [eslint.config.js:78](../worker/eslint.config.js#L78)), both as warnings. On 2026-12-08 the lint run has 3 warnings, all in [`tmdb/client.js`](../worker/src/tmdb/client.js): `buildUrl` and `tmdbFetch` take four arguments, which every caller depends on, and the defaults of `tmdbFetch` count towards its complexity. They are known and left.
+**Enforced by:** ESLint `max-lines-per-function` (30 lines, [eslint.config.js:16](../worker/eslint.config.js#L16)) and `complexity` (8, [eslint.config.js:15](../worker/eslint.config.js#L15)), both as warnings. On 2026-12-08 the lint run has 3 warnings, all in [`tmdb/client.js`](../worker/src/tmdb/client.js): `buildUrl` and `tmdbFetch` take four arguments, which every caller depends on, and the defaults of `tmdbFetch` count towards its complexity. They are known and left.
 **Falls short:** [`computeStreaks` (streaks.js:3)](../worker/src/insights/streaks.js#L3) validates its input and counts streaks in one function. It stays under the lint limit, so I left it.
 
 ## 4. Comments say why, not what
@@ -156,7 +156,7 @@ Invalid input throws a `RangeError`. A denial is one answer. An error from the d
 - [`partOf` (dates.js:126)](../worker/src/time/dates.js#L126) finds one part of a formatted date; `todayInZone` had three identical lines.
 - [`insertUser` (fixtures.js:7)](../worker/test/db/helpers/fixtures.js#L7) and [`openConnection` (database.js:46)](../worker/test/db/helpers/database.js#L46) replace a "create a user" helper that was written in five database test files, and the Worker's connection settings that were written in three places.
 
-**Enforced by:** jscpd ([worker/.jscpd.json](../worker/.jscpd.json)), which runs on every push in CI. On 2026-12-08 it finds 13 clones, 1.55% of the lines and below the 3% threshold: the lines that close the database connection (`audit.js`, `cron.js`, `monitors.js`), and the imports and route wiring (middleware, then a handler) that several route files repeat. They are short and left.
+**Enforced by:** jscpd ([worker/.jscpd.json](../worker/.jscpd.json)), which runs on every push in CI. On 2026-12-08 it finds 24 clones in `src/`, 1.72% of the lines and below the 3% threshold: the lines that close the database connection (`audit.js`, `cron.js`, `monitors.js`), imports and route wiring (middleware, then a handler) that several files repeat, and a few lists of similar fields or checks. They are short and left.
 **Falls short:** [`TEXT_ESCAPES` (ics.js:7)](../worker/src/calendar/ics.js#L7) and the regular expression in `escapeText` ([ics.js:20](../worker/src/calendar/ics.js#L20)) list the same characters twice. In the E2E test the streak assertion is written out twice ([streak.e2e.test.js:224](../worker/test/e2e/streak.e2e.test.js#L224) and [:247](../worker/test/e2e/streak.e2e.test.js#L247)). jscpd does not flag either, because they are below its threshold. The same was true of the three repeats that the self-review of 2026-12-01 found (above): jscpd found 0 clones both before and after, so a person had to find them.
 
 ## 10. Tests as a specification
@@ -180,7 +180,7 @@ Invalid input throws a `RangeError`. A denial is one answer. An error from the d
 | commitlint | [worker/commitlint.config.js](../worker/commitlint.config.js) | Conventional Commits |
 | GitHub Actions | [ci.yml](../.github/workflows/ci.yml) | format, lint, jscpd and the unit tests in four timezones, and a second job with the database tests, on every push |
 
-**Falls short:** the tools cover a whitelist, not the whole Worker: [`ignores` (eslint.config.js:9)](../worker/eslint.config.js#L9) and [.prettierignore](../worker/.prettierignore) leave the older code alone on purpose, because reformatting it would bury the history. CI runs the database tests in a second job (added 2026-12-01), but not the E2E tests, so those depend on someone running them. I could not run the new job on GitHub from here; it was checked by running the same command on Node 22, the version CI uses.
+**Falls short:** the tools cover the whole Worker ([`ignores` (eslint.config.js:6)](../worker/eslint.config.js#L6) skips only installed and generated files) but not the frontend. CI runs the database tests in a second job (added 2026-12-01), but not the E2E tests, so those depend on someone running them. I could not run the new job on GitHub from here; it was checked by running the same command on Node 22, the version CI uses.
 
 ## 12. Small, safe steps
 
@@ -273,7 +273,7 @@ A module shows what a caller needs and hides how it works.
 Build behaviour by putting parts together, not by extending a base class.
 
 - There is no `class` and no `extends` in `time`, `insights`, `referral`, `calendar` or the two routes (checked with a search).
-- Parts are passed in: [`createInsightsRoutes` (routes/insights.js:15)](../worker/src/routes/insights.js#L15), [`createReferralRoutes` (routes/referral.js:15)](../worker/src/routes/referral.js#L15) and [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) take their collaborators as arguments, and the real parts are chosen in one place, `index.js`: [`createReferralRoutes` (index.js:52)](../worker/src/index.js#L52) and [`createInsightsRoutes` (index.js:62)](../worker/src/index.js#L62).
+- Parts are passed in: [`createInsightsRoutes` (routes/insights.js:15)](../worker/src/routes/insights.js#L15), [`createReferralRoutes` (routes/referral.js:15)](../worker/src/routes/referral.js#L15) and [`getStreaks` (insights/service.js:10)](../worker/src/insights/service.js#L10) take their collaborators as arguments, and the real parts are chosen in one place, `index.js`: [`createReferralRoutes` (index.js:59)](../worker/src/index.js#L59) and [`createInsightsRoutes` (index.js:69)](../worker/src/index.js#L69).
 - For the calendar events the choice was a plain shape instead of a hierarchy. An episode and a movie are both `{ uid, date, summary }` ([`episode` in ics.test.js:269](../worker/test/ics.test.js#L269), [`serializeEvent` (ics.js:71)](../worker/src/calendar/ics.js#L71)). They differ in their data, not in what they do, so subclasses would only add classes.
 
 **Enforced by:** a review.

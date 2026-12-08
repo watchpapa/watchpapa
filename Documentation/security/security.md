@@ -158,7 +158,7 @@
 
 **T10** (application) — 🔧 Tampering — malicious TMDB response data
 
-- ✅ **Prevention:** Nothing from TMDB is stored. `normalize.js` reshapes every payload to known fields; React escapes rendered text.
+- ✅ **Prevention:** Nothing from TMDB is stored. The modules in `worker/src/tmdb/` reshape every payload to known fields; React escapes rendered text.
 - ✅ **Fixed 2026-12-08:** TMDB titles/overviews are community-editable, and the Pages Function wrote JSON-LD into a `<script>` tag as raw HTML, so a `</script>` in a TMDB field could end the tag. `jsonLdScript()` in `Frontend/functions/_middleware.js` now escapes every `<` as `\u003c` (tests in `worker/test/pagesMiddleware.test.js`).
 
 ---
@@ -277,7 +277,7 @@
 
 - 📦 **Worker inputs**: route handlers validate their own bodies (e.g. announcements title ≤ 300 / body ≤ 100,000; import payload shape and caps; tier-reward `validateIssueBody`; `readLocale()` allow-lists `lang`/`region`/`providers` and `nsfw.js` validates keyword ids before they reach TMDB).
 - 🔎 **`/api/search`**: query validated and passed to TMDB `/search/multi`.
-- 🎬 **TMDB data**: never stored; `normalize.js` reshapes every TMDB payload to the fields the UI reads, so unexpected upstream fields are not forwarded.
+- 🎬 **TMDB data**: never stored; the modules in `worker/src/tmdb/` reshape every TMDB payload to the fields the UI reads, so unexpected upstream fields are not forwarded.
 - 🧱 **Output**: React escapes by default; `/updates` posts are staff-authored HTML rendered with `dangerouslySetInnerHTML` (trusted authors only); the Pages Function sets `<head>` text via `HTMLRewriter` `setAttribute`/`setInnerContent`, and escapes `<` in the JSON-LD it appends as raw HTML (T10). `PageHead.jsx` needs no escaping: React sets the script content as text.
 - 🖥️ **UI**: username rules, password policy, age checks, positive integer IDs before follow toggles (`validate.js`, hooks).
 
