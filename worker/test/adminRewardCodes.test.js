@@ -39,11 +39,11 @@ describe("GET /", () => {
   beforeEach(() => database.on("COUNT(*)", [{ total: 3 }]));
 
   it.each([
-    ["", 1, 50, 0],
-    ["?page=3&limit=10", 3, 10, 20],
-    ["?page=-1&limit=1000", 1, 100, 0],
-    ["?page=x&limit=0", 1, 50, 0],
-  ])("pages %j", async (query, page, limit, offset) => {
+    { query: "", page: 1, limit: 50, offset: 0 },
+    { query: "?page=3&limit=10", page: 3, limit: 10, offset: 20 },
+    { query: "?page=-1&limit=1000", page: 1, limit: 100, offset: 0 },
+    { query: "?page=x&limit=0", page: 1, limit: 50, offset: 0 },
+  ])("pages $query", async ({ query, page, limit, offset }) => {
     const res = await get(`/${query}`);
 
     expect(await res.json()).toEqual({ codes: [], total: 3, page, limit });

@@ -32,19 +32,27 @@ const sharedFilters = (query) => ({
   to: query.to || null,
 });
 
-function findEventProblem({ action, source, userId, targetUserId }) {
-  if (action && !ACTION_SET.has(action)) {
-    return `Unknown action "${action}"`;
-  }
-  if (source && !SOURCES.includes(source)) {
-    return `Unknown source "${source}"`;
-  }
-  if (userId && !isUuid(userId)) {
-    return "user_id must be a UUID";
-  }
-  return targetUserId && !isUuid(targetUserId)
-    ? "target_user_id must be a UUID"
-    : null;
+// Checked in this order; the first value that does not pass gives the message.
+const EVENT_CHECKS = [
+  [
+    "action",
+    (action) => ACTION_SET.has(action),
+    (action) => `Unknown action "${action}"`,
+  ],
+  [
+    "source",
+    (source) => SOURCES.includes(source),
+    (source) => `Unknown source "${source}"`,
+  ],
+  ["userId", isUuid, () => "user_id must be a UUID"],
+  ["targetUserId", isUuid, () => "target_user_id must be a UUID"],
+];
+
+function findEventProblem(filters) {
+  const failed = EVENT_CHECKS.find(
+    ([name, isValid]) => filters[name] && !isValid(filters[name]),
+  );
+  return failed ? failed[2](filters[failed[0]]) : null;
 }
 
 // Each returns { error } or { filters }, where a filter not asked for is null.
