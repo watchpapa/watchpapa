@@ -3,8 +3,8 @@
 The look of the frontend since the redesign on the `redesign/hallmark` branch. The tokens live in
 [Frontend/src/styles/globals.css](Frontend/src/styles/globals.css); this file says how to use them.
 
-**State:** the navigation, home, movie, show, season, episode, person, Movies, Shows and People
-pages are laid out in this style. The other pages have the new colours and font but their old layouts.
+**State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
+search, collections and My Services pages are laid out in this style. The other pages have the new colours and font but their old layouts.
 
 ## Idea
 
@@ -42,6 +42,12 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Title page:** wide still, poster and title over its lower edge, then three columns: your
   activity, the story with cast and crew, then where to watch and details.
 - **Lists of titles or episodes:** ruled rows with the picture on the left, never a grid of boxes.
+- **Page title:** large, on a 2px rule. A long page lists its sections under the title (`JumpIndex`).
+- **Tabs:** text on a rule, the chosen one underlined.
+- **Nothing to show yet:** offer something to open (popular titles, well-known franchises) rather
+  than a lone icon in an empty page.
+- **Adult posters:** every view that shows a poster follows the blur setting (`MediaCard`,
+  `PosterThumb`).
 - **Browse page** (Movies, Shows): title and genre index over a 2px rule, then the home lead for
   that kind, then rows. Do not label every card with a kind the page already says.
 - **Ranked chart** (People): the first four large, the rest numbered ruled rows in columns.

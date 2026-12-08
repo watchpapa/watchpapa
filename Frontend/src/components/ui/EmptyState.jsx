@@ -4,8 +4,8 @@ function EmptyState({ icon: Icon, title, description, action, className, compact
   return (
     <div className={cn("flex flex-col items-center justify-center text-center", compact ? "py-8" : "py-14 sm:py-20", className)}>
       {Icon && (
-        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-border/60 bg-surface text-text-dim">
-          <Icon size={22} />
+        <div className="mb-3 text-text-muted">
+          <Icon size={28} />
         </div>
       )}
       {title && <p className="text-base font-semibold text-text">{title}</p>}

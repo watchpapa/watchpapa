@@ -13,18 +13,30 @@ import PillTabs from "../../components/ui/PillTabs.jsx";
 import Select from "../../components/ui/Select.jsx";
 import SectionTitle from "../../components/ui/SectionTitle.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
+import Button from "../../components/ui/Button.jsx";
 import LoadMoreButton from "../../components/ui/LoadMoreButton.jsx";
 import { SkeletonPosterGrid } from "../../components/ui/Skeleton.jsx";
-import { tmdbImg } from "../../lib/tmdbImage.js";
+import PersonRows from "../../components/people/PersonRows.jsx";
+import PopularRows from "../../components/home/PopularRows.jsx";
+import PosterThumb from "../../components/home/PosterThumb.jsx";
+import CollectionCard from "../../components/detail/CollectionCard.jsx";
+import { useCollectionSearch } from "../../features/collection/hooks/useCollectionSearch.js";
+import { LayersIcon } from "../../components/icons/index.jsx";
+import { cn } from "../../lib/cn.js";
 import { followBlock } from "../../lib/followGate.js";
-import { SearchIcon, UserIcon } from "../../components/icons/index.jsx";
 
 const TYPE_TABS = [
   { key: "all", label: "All" },
   { key: "movie", label: "Movies" },
   { key: "show", label: "Shows" },
   { key: "person", label: "People" },
+  { key: "collection", label: "Collections" },
 ];
+
+// Under "All", only the first few sit above the posters; the tab has the rest.
+// Phones stack them, so they show fewer.
+const COLLECTIONS_PREVIEW = 4;
+const COLLECTIONS_PREVIEW_PHONE = 2;
 
 const SORTS = [
   { key: "relevance", label: "Most relevant" },
@@ -50,20 +62,25 @@ function sortResults(results, sort) {
   return arr;
 }
 
-function PersonCard({ person }) {
+function CollectionRows({ collections }) {
   return (
-    <Link to={`/people/${person.tmdbId}`} className="group flex flex-col gap-2">
-      <div className="aspect-[2/3] overflow-hidden rounded-2xl border border-border bg-surface-4 transition group-hover:border-brand">
-        {person.posterPath ? (
-          <img src={tmdbImg(person.posterPath, "w185")} alt={person.title} className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-border-strong"><UserIcon size={32} /></div>
-        )}
-      </div>
-      <p className="line-clamp-2 min-h-[2.5em] text-center text-xs font-semibold leading-tight text-white">{person.title}</p>
-      <span className="mx-auto rounded-full border border-border-strong bg-surface-3 px-3 py-0.5 text-[11px] font-bold text-text-muted">Person</span>
-    </Link>
+    <ul className="grid grid-cols-1 gap-x-8 border-t-2 border-ink sm:grid-cols-2 xl:grid-cols-4">
+      {collections.map((collection, index) => (
+        <li key={collection.id} className={cn("min-w-0 border-b border-border", index >= COLLECTIONS_PREVIEW_PHONE && "max-sm:hidden")}>
+          <Link to={`/collections/${collection.id}`} className="group flex items-center gap-3 py-2 transition-colors hover:bg-surface-2">
+            <PosterThumb posterPath={collection.poster_path} className="h-16 w-11" fallback={<LayersIcon size={16} />} />
+            <span className="min-w-0 break-words font-bold leading-tight text-white underline-offset-4 group-hover:underline">{collection.name}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
+}
+
+// The year already says a film is out; "Ended" or "Canceled" says more.
+function statusBesideYear(item) {
+  const status = followBlock(item.type, item);
+  return status === "Released" && item.year ? null : status;
 }
 
 function SearchPage({ session, showAdult }) {
@@ -85,14 +102,19 @@ function SearchPage({ session, showAdult }) {
 
   const { results, isLoading, isLoadingMore, status, hasMore, loadMore } = useSearch(q, { showAdult, cache: true });
 
+  const collectionSearch = useCollectionSearch(q);
+  // The last query's collections stay in the hook while the next one loads.
+  const collections = collectionSearch.isLoading ? [] : collectionSearch.results;
+
   const counts = useMemo(
     () => ({
-      all: results.length,
+      all: results.length + collections.length,
       movie: results.filter((r) => r.type === "movie").length,
       show: results.filter((r) => r.type === "show").length,
       person: results.filter((r) => r.type === "person").length,
+      collection: collections.length,
     }),
-    [results],
+    [results, collections.length],
   );
 
   // Movies + shows share one sorted grid; people get their own section (a
@@ -106,8 +128,10 @@ function SearchPage({ session, showAdult }) {
     };
   }, [results, typeFilter, sort]);
 
-  const hasResults = results.length > 0;
-  const showEmpty = status !== "loading" && status !== "idle" && !hasResults;
+  const hasResults = results.length > 0 || collections.length > 0;
+  const showEmpty = status !== "loading" && status !== "idle" && !collectionSearch.isLoading && !hasResults;
+  const isCollectionsTab = typeFilter === "collection";
+  const isSortable = !isCollectionsTab && typeFilter !== "person";
 
   function handleSearchChange(e) {
     const v = e.target.value;
@@ -122,18 +146,14 @@ function SearchPage({ session, showAdult }) {
     <AppLayout session={session}>
       <PageHead
         title={q ? `"${q}"` : "Search"}
-        description={q ? `Search results for "${q}" on watchpapa — discover films, shows, and people.` : "Search films, shows, and people on watchpapa."}
+        description={q ? `Search results for "${q}" on watchpapa: films, shows, people and collections.` : "Search films, shows, and people on watchpapa."}
         path={q ? `/search?q=${encodeURIComponent(q)}` : "/search"}
         noindex={!!q}
       />
       <PageContainer width="wide" className="space-y-6">
-        <PageHeader
-          eyebrow={q ? "Search results for" : undefined}
-          title={q ? <>&ldquo;{q}&rdquo;</> : "Search"}
-          subtitle={q ? undefined : "Films, shows and people — start typing."}
-        >
+        <PageHeader title={q ? <>Results for &ldquo;{q}&rdquo;</> : "Search"} size="lg" className="border-b-2 border-ink pb-4">
           {/* Typeahead dropdown suppressed: the full grid is right below. */}
-          <SearchBar value={barValue} onChange={handleSearchChange} showDropdown={false} maxWidthClass="max-w-[640px]" autoFocus={!q} />
+          <SearchBar value={barValue} onChange={handleSearchChange} showDropdown={false} maxWidthClass="max-w-2xl" autoFocus={!q} />
         </PageHeader>
 
         {hasResults && (
@@ -145,28 +165,58 @@ function SearchPage({ session, showAdult }) {
               onChange={setTypeFilter}
               className="w-fit max-w-full"
             />
-            <label className="flex items-center gap-2 text-sm text-text-muted sm:shrink-0">
-              <span className="shrink-0">Sort by</span>
-              <Select value={sort} onChange={setSort} options={SORTS.map((s) => ({ value: s.key, label: s.label }))} className="min-w-0 flex-1 sm:w-48 sm:flex-none" />
-            </label>
+            {isSortable && (
+              <label className="flex items-center gap-2 text-sm text-text-muted sm:shrink-0">
+                <span className="shrink-0">Sort by</span>
+                <Select value={sort} onChange={setSort} options={SORTS.map((s) => ({ value: s.key, label: s.label }))} className="min-w-0 flex-1 sm:w-48 sm:flex-none" />
+              </label>
+            )}
           </div>
         )}
 
         {isLoading && !hasResults && <SkeletonPosterGrid />}
 
-        {!q && !isLoading && (
-          <EmptyState icon={SearchIcon} title="Search watchpapa" description="Try a title, a person, or a franchise — results include movies, shows and people." />
-        )}
+        {!q && !isLoading && <PopularRows session={session} showAdult={showAdult} />}
 
         {showEmpty && q && (
-          <EmptyState icon={SearchIcon} title={<>No results for &ldquo;{q}&rdquo;</>} description="Check the spelling or try a shorter query." />
+          <EmptyState title={<>No results for &ldquo;{q}&rdquo;</>} description="Check the spelling or try a shorter query." />
         )}
 
         {hasResults && (
           <>
+            {typeFilter === "all" && collections.length > 0 && (
+              <section className="space-y-3">
+                <SectionTitle
+                  size="lg"
+                  action={collections.length > COLLECTIONS_PREVIEW_PHONE && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={cn(collections.length <= COLLECTIONS_PREVIEW && "sm:hidden")}
+                      onClick={() => setTypeFilter("collection")}
+                    >
+                      All collections
+                    </Button>
+                  )}
+                >
+                  Collections
+                </SectionTitle>
+                <CollectionRows collections={collections.slice(0, COLLECTIONS_PREVIEW)} />
+              </section>
+            )}
+
+            {isCollectionsTab && (
+              <>
+                <PosterGrid>
+                  {collections.map((c) => <CollectionCard key={c.id} id={c.id} name={c.name} posterPath={c.poster_path} />)}
+                </PosterGrid>
+                <LoadMoreButton onClick={collectionSearch.loadMore} loading={collectionSearch.isLoadingMore} hasMore={collectionSearch.hasMore} label="Load more collections" />
+              </>
+            )}
+
             {mediaVisible.length > 0 && (
               <section className="space-y-3">
-                {typeFilter === "all" && peopleVisible.length > 0 && <SectionTitle size="lg">Movies &amp; Shows</SectionTitle>}
+                {typeFilter === "all" && (peopleVisible.length > 0 || collections.length > 0) && <SectionTitle size="lg">Movies and shows</SectionTitle>}
                 <PosterGrid>
                   {mediaVisible.map((item) => (
                     <MediaCard
@@ -177,7 +227,9 @@ function SearchPage({ session, showAdult }) {
                       posterPath={item.posterPath}
                       isAuthenticated={!!session}
                       nsfw={item.nsfw}
-                      followBlockedLabel={followBlock(item.type, item)}
+                      year={item.year}
+                      followBlockedLabel={statusBesideYear(item)}
+                      hideType={typeFilter !== "all"}
                     />
                   ))}
                 </PosterGrid>
@@ -187,17 +239,15 @@ function SearchPage({ session, showAdult }) {
             {peopleVisible.length > 0 && (
               <section className="space-y-3">
                 {typeFilter === "all" && <SectionTitle size="lg">People</SectionTitle>}
-                <PosterGrid>
-                  {peopleVisible.map((item) => <PersonCard key={`person-${item.tmdbId}`} person={item} />)}
-                </PosterGrid>
+                <PersonRows people={peopleVisible.map((item) => ({ id: item.tmdbId, name: item.title, photoPath: item.posterPath }))} />
               </section>
             )}
 
-            {mediaVisible.length === 0 && peopleVisible.length === 0 && (
+            {!isCollectionsTab && mediaVisible.length === 0 && peopleVisible.length === 0 && !(typeFilter === "all" && collections.length > 0) && (
               <EmptyState compact title="Nothing in this category" description="Try another filter or load more results." />
             )}
 
-            <LoadMoreButton onClick={loadMore} loading={isLoadingMore} hasMore={hasMore} label="Load more results" />
+            <LoadMoreButton onClick={loadMore} loading={isLoadingMore} hasMore={!isCollectionsTab && hasMore} label="Load more results" />
           </>
         )}
       </PageContainer>

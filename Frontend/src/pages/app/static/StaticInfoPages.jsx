@@ -223,12 +223,13 @@ function HelpPage({ session }) {
           The search field is in the header — always visible on desktop, behind the magnifying-glass
           icon on phones and tablets. Suggestions appear as you type; press Enter for the full{" "}
           <Link to="/search">results page</Link>, where you can filter by type (movies, shows,
-          people), sort by relevance, popularity, rating, release date or title, and load more.
+          people, collections), sort movies and shows by relevance, popularity, rating, release date
+          or title, and load more.
         </p>
         <h3>What are Collections?</h3>
         <p>
           Franchises and film series as TMDB groups them — every movie in a collection, in order. A
-          movie page that belongs to a collection links to it, and the{" "}
+          movie page that belongs to a collection links to it, they turn up in search, and the{" "}
           <Link to="/collections">Collections</Link> page lets you search for one by name. There is
           no “browse all” list, because TMDB doesn’t offer one. Collections are movies only.
         </p>

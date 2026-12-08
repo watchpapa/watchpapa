@@ -69,6 +69,8 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
   // Close the search panel whenever the route changes — covers picking a
   // result, hitting Enter for "explore all results", and any other navigation.
   // (State adjusted during render rather than in an effect.)
+  // The search page has its own field; a second one in the header would compete with it.
+  const hasHeaderSearch = location.pathname !== "/search";
   const [seenPath, setSeenPath] = useState(location.pathname);
   if (seenPath !== location.pathname) {
     setSeenPath(location.pathname);
@@ -109,20 +111,24 @@ function Navbar({ session, onOpenDrawer, onAuthPrompt }) {
 
         {/* Right cluster */}
         <div className="ml-auto flex min-w-0 items-center gap-0 sm:gap-1">
-          {/* xl+: inline search field; below that an icon toggles the panel, because
-              the text nav and a field do not both fit. */}
-          <div className="hidden w-[280px] shrink xl:block 2xl:w-[300px]">
-            <SearchBar value={searchValue} onChange={(e) => setSearchValue(e.target.value)} maxWidthClass="max-w-none" dense />
-          </div>
-          <IconButton
-            label={searchOpen ? "Close search" : "Search"}
-            onClick={() => setSearchOpen((v) => !v)}
-            active={searchOpen}
-            aria-expanded={searchOpen}
-            className="h-9 w-9 md:h-10 md:w-10 xl:hidden"
-          >
-            {searchOpen ? <XIcon size={20} /> : <SearchIcon size={20} />}
-          </IconButton>
+          {hasHeaderSearch && (
+            <>
+            {/* xl+: inline search field; below that an icon toggles the panel, because
+                the text nav and a field do not both fit. */}
+            <div className="hidden w-[280px] shrink xl:block 2xl:w-[300px]">
+              <SearchBar value={searchValue} onChange={(e) => setSearchValue(e.target.value)} maxWidthClass="max-w-none" dense />
+            </div>
+            <IconButton
+              label={searchOpen ? "Close search" : "Search"}
+              onClick={() => setSearchOpen((v) => !v)}
+              active={searchOpen}
+              aria-expanded={searchOpen}
+              className="h-9 w-9 md:h-10 md:w-10 xl:hidden"
+            >
+              {searchOpen ? <XIcon size={20} /> : <SearchIcon size={20} />}
+            </IconButton>
+            </>
+          )}
 
           {signedIn ? (
             <IconButton label="Releases Radar" to="/calendar" className="hidden lg:inline-flex" active={location.pathname === "/calendar"}>

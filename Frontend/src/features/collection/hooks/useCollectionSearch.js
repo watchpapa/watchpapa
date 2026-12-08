@@ -1,14 +1,25 @@
 // Used by:
 // - Frontend/src/pages/app/CollectionsPage.jsx
+// - Frontend/src/pages/app/SearchPage.jsx
+// - Frontend/src/components/home/SearchBar.jsx
 //
 // Debounced search against GET /api/content/search/collections (TMDB has no
 // "browse all collections" endpoint, only /search/collection — so this page
 // is search-only). Same debounce/pagination shape as
 // features/search/hooks/useSearch.js, trimmed down for one result type.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiFetch } from "../../../lib/api.js";
 
 const DEBOUNCE_MS = 300;
+
+// TMDB can rank "Alien Sharks Collection" above "Alien Collection", so the
+// collection named exactly after the query goes first.
+function exactNameFirst(collections, query) {
+  const wanted = query.toLowerCase();
+  const names = new Set([wanted, `${wanted} collection`, `the ${wanted} collection`]);
+  const isExact = (collection) => names.has(collection.name.toLowerCase());
+  return [...collections.filter(isExact), ...collections.filter((c) => !isExact(c))];
+}
 
 export function useCollectionSearch(query) {
   const [results, setResults] = useState([]);
@@ -76,5 +87,7 @@ export function useCollectionSearch(query) {
       });
   }, [isLoadingMore, page, totalPages]);
 
-  return { results, isLoading, isLoadingMore, error, hasMore: page < totalPages, loadMore };
+  const ordered = useMemo(() => exactNameFirst(results, (query ?? "").trim()), [results, query]);
+
+  return { results: ordered, isLoading, isLoadingMore, error, hasMore: page < totalPages, loadMore };
 }

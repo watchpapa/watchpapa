@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSearch } from "../../features/search/hooks/useSearch.js";
+import { useCollectionSearch } from "../../features/collection/hooks/useCollectionSearch.js";
 import { tmdbImg } from "../../lib/tmdbImage.js";
 
 function SearchIcon() {
@@ -46,7 +47,19 @@ function ArrowRightIcon() {
   );
 }
 
+// Room for both kinds without the list needing to scroll on most screens.
+const TITLE_SUGGESTIONS = 5;
+const COLLECTION_SUGGESTIONS = 2;
+
+const asSuggestion = (collection) => ({
+  type: "collection",
+  tmdbId: collection.id,
+  title: collection.name,
+  posterPath: collection.poster_path,
+});
+
 function routeFor(item) {
+  if (item.type === "collection") return `/collections/${item.tmdbId}`;
   if (item.type === "movie") return `/movies/${item.tmdbId}`;
   if (item.type === "show") return `/shows/${item.tmdbId}`;
   return `/people/${item.tmdbId}`;
@@ -120,6 +133,8 @@ function ResultRow({ item, isActive, onSelect }) {
 function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-[560px]", dense = false, showDropdown = true }) {
   const navigate = useNavigate();
   const { results, isLoading, status } = useSearch(value);
+  // Not asked where there is no dropdown to put them in.
+  const collections = useCollectionSearch(showDropdown ? value : "");
   const [activeIndex, setActiveIndex] = useState(-1);
   const [isOpen, setIsOpen] = useState(false);
   // Gates the dropdown behind an actual user action (typing or focusing the
@@ -142,7 +157,7 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
     const shouldOpen = showDropdown && hasInteracted && trimmed.length >= 2 && status !== "idle";
     setIsOpen(shouldOpen);
     setActiveIndex(-1);
-  }, [trimmed, status, hasInteracted, showDropdown]);
+  }, [trimmed, status, hasInteracted, showDropdown, collections.results.length]);
 
   useEffect(() => {
     function onPointerDown(e) {
@@ -168,7 +183,11 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
   // Worker already returns TMDB's own relevance order (via /search/multi) —
   // no client-side re-sort here. Cap the preview list; the full, uncapped set
   // lives on /search.
-  const flatResults = results.slice(0, 8);
+  const flatResults = [
+    ...results.slice(0, TITLE_SUGGESTIONS),
+    ...(collections.isLoading ? [] : collections.results.slice(0, COLLECTION_SUGGESTIONS).map(asSuggestion)),
+  ];
+  const isSearching = status === "loading" || collections.isLoading;
 
   // total navigable slots: flatResults + 1 for "Explore more"
   const totalSlots = flatResults.length + 1;
@@ -210,7 +229,7 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
   }
 
   return (
-    <div ref={wrapperRef} className={`relative mx-auto w-full ${maxWidthClass}`}>
+    <div ref={wrapperRef} className={`relative w-full ${maxWidthClass}`}>
       <span className={`pointer-events-none absolute inset-y-0 flex items-center text-text-faint ${dense ? "left-3" : "left-4"}`}>
         <SearchIcon />
       </span>
@@ -229,7 +248,7 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
           if (trimmed.length >= 2 && status !== "idle") setIsOpen(true);
         }}
         autoFocus={autoFocus}
-        placeholder="Search movies, shows, people…"
+        placeholder="Search titles, people, collections…"
         autoComplete="off"
         role="combobox"
         aria-expanded={isOpen}
@@ -248,11 +267,11 @@ function SearchBar({ value, onChange, autoFocus = false, maxWidthClass = "max-w-
       {isOpen && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[480px] overflow-y-auto rounded-2xl border border-border bg-surface-2 shadow-2xl"
+          className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(36rem,70svh)] overflow-y-auto rounded-2xl border border-border bg-surface-2 shadow-2xl"
         >
-          {status === "loading" && results.length === 0 ? (
+          {isSearching && flatResults.length === 0 ? (
             <SkeletonRows count={4} />
-          ) : status !== "loading" && results.length === 0 ? (
+          ) : flatResults.length === 0 ? (
             <p className="px-4 py-4 text-center text-sm text-text-faint">
               No results for &ldquo;{trimmed}&rdquo;
             </p>

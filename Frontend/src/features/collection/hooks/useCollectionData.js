@@ -59,13 +59,16 @@ export function useCollectionData(rawId, session) {
     [session?.user?.id, followedIds],
   );
 
+  // Release order; a film without a date goes last.
   const items = useMemo(
     () =>
-      (collection?.parts ?? []).map((c) => ({
+      [...(collection?.parts ?? [])].sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999")).map((c) => ({
         id: c.id,
         type: "movie",
         title: c.title,
         posterPath: c.poster_path ?? null,
+        date: c.date || null,
+        overview: c.overview ?? "",
         isFollowing: followedIds.has(c.id),
         onFollowToggle: () => toggleFollow(c.id),
         genreIds: c.genre_ids ?? [],

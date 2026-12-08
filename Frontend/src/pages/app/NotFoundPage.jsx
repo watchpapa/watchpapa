@@ -24,7 +24,7 @@ function NotFoundPage({ session }) {
           title="Page not found"
           description="That page doesn't exist or may have moved. Try searching, or head back home."
         />
-        <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} />
+        <SearchBar value={search} onChange={(e) => setSearch(e.target.value)} maxWidthClass="mx-auto max-w-[560px]" />
         <div className="flex flex-wrap justify-center gap-3">
           <Button to="/" variant="primary">Go home</Button>
           <Button to="/movies" variant="outline">Movies</Button>

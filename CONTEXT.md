@@ -261,9 +261,9 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/shows/:id/seasons/:seasonNumber` | Public | `SeasonPage` | |
 | `/shows/:id/seasons/:seasonNumber/episodes/:episodeNumber` | Public | `EpisodePage` | |
 | `/{movies,shows,people}/tmdb/:tmdbId` | Public | `TmdbRedirect` | legacy → `<Navigate>` to `/{kind}/:tmdbId` |
-| `/collections` | Public | `CollectionsPage` | Search-only collection browser (TMDB has no "list all collections" endpoint) — a search box + result grid of `CollectionCard`s linking into `/collections/:id` |
-| `/collections/:id` | Public | `CollectionPage` | TMDB collection hub — banner + overview + a `MediaGrid` of `parts` (movies only, TMDB has no show collections); linked from `MoviePage` when `movie.collection` is set |
-| `/my-services` | Public | `MyServicesPage` | Full browse page for "your services" (Pro+ + at least one provider/region picked in Settings, else an upgrade/setup prompt): Popular, Suggested for you, Top rated (all provider-filtered, paginated), plus one "Popular on `<service>`" row per provider the user picked |
+| `/collections` | Public | `CollectionsPage` | Search-only collection browser (TMDB has no "list all collections" endpoint) — a search box + result grid of `CollectionCard`s linking into `/collections/:id`; an empty box offers well-known franchise names as one-click searches. The query is kept in `?q=` |
+| `/collections/:id` | Public | `CollectionPage` | TMDB collection hub — banner + overview + `FilmList`, numbered rows of `parts` in release order (movies only, TMDB has no show collections); linked from `MoviePage` when `movie.collection` is set |
+| `/my-services` | Public | `MyServicesPage` | Full browse page for "your services" (Pro+ + at least one provider/region picked in Settings, else an upgrade/setup prompt): Popular, Suggested for you, Top rated (all provider-filtered, paginated), plus one "Popular on `<service>`" row per provider the user picked; an index under the title jumps to each row |
 | `/people` | Public | `PeoplePage` | |
 | `/people/:id` | Public | `PersonPage` | |
 | `/calendar` | Protected | `ReleasesCalendarPage` | Requires session (redirects to `/login` signed-out — the calendar is entirely a followed-titles view). Today's releases highlighted amber; multiple episodes from same season collapse to "Season X"; hovered day scales 6% with a light border; calendar blocked (overage gate) when follow count exceeds tier limit — computed live from reactive arrays. Desktop always shows the month grid; phone has a List ⇆ Week toggle (`mobileView` state, defaults to List). Week view = 7 Mon–Sun full-width rows for one calendar-row week with its own ‹ prev / next › + "This week" nav (`weekIdx` into that month's `toWeeks()` rows; edge nav rolls to the adjacent month). Days outside the loaded month render greyed with no entries — `useCalendarData` is month-scoped |
@@ -664,7 +664,7 @@ Black and white, editorial. **[design.md](design.md) is the source of truth** (c
 rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines are the Hallmark
 stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
 branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
-person, Movies, Shows and People pages recomposed; other pages only take the new tokens so far. The dated sections below describe structure and behaviour;
+person, Movies, Shows, People, search, collections and My Services pages recomposed; other pages only take the new tokens so far. The dated sections below describe structure and behaviour;
 where they mention a colour or effect, `design.md` wins.
 
 - **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
@@ -677,6 +677,10 @@ where they mention a colour or effect, `design.md` wins.
   episode pages; scrolls inside its section through `ui/ScrollBox`, as do the show page's seasons and
   Coming soon), `PrevNext`, dates through `lib/dates.js`, `CastGrid`
   (first 12), `CrewSection` (first two departments).
+- **Browse and lists**: `ui/JumpIndex` (section index under a page title: genres, My Services rows).
+  Movies and Shows give every genre a row, but `home/GenreRow` fetches it only when the reader gets
+  near. `home/PosterThumb` is the small poster of list rows and follows the "Blur NSFW posters"
+  setting. `people/Portrait` and `people/PersonRows` serve the People chart and search.
 
 ### UI foundations (2026-09 redesign)
 
@@ -697,7 +701,7 @@ where they mention a colour or effect, `design.md` wins.
 - **Primitives** (`components/ui/`): `Button` (variant primary/secondary/outline/ghost/danger/
   success, size xs–lg, `loading`, `icon`, `to`/`href`), `IconButton` (label required, `badge`),
   `Switch` (44×24, replaces the 176px `Toggle` in dense rows), `Badge`, `PillTabs` (scrollable
-  tablist), `Select` (native, `size`/`full`), `PageContainer` (`narrow|reading|standard|wide|full`),
+  tablist of underlined text tabs), `Select` (native, `size`/`full`), `PageContainer` (`narrow|reading|standard|wide|full`),
   `PageHeader` (h1 + actions + toolbar slot), `SectionTitle`, `EmptyState`,
   `ErrorNote`, `Skeleton` (+ `SkeletonPoster/Grid/Row/Lines`), `LoadMoreButton`, `Popover`
   (portaled, viewport-clamped, flips), `Sheet` (bottom sheet; side panel on `left`/`right` and
@@ -733,7 +737,7 @@ where they mention a colour or effect, `design.md` wins.
 - **Skeleton rule**: a loading placeholder must mirror the real layout (same grid/columns, row heights, container padding, card slot widths). `SkeletonPoster` matches `MediaCard` (gap + two-line title block), `SkeletonPosterRow` matches `MediaRow` (lg section title, edge bleed, `ROW_SLOT_CLASS` widths incl. `xs`/`3xl`), `SkeletonPosterGrid` matches `POSTER_GRID_CLASS`, `SkeletonRatingCard` matches `ProfileRatingCard`. List pages (Follows, Activity: 2-col at `lg`; Notifications, Find People, Observe lists/requests: single column) use row-height skeletons; Profile, Settings, Edit profile, Updates and admin Overview skeletons reflect their real section structure; the calendar month skeleton follows the month's real `days` (incl. blank padding cells).
 - `pages/app/MediaBrowsePage.jsx` is `/movies` and `/shows` (`kind="movie"|"show"`, calls `useMediaBrowse` directly — the two near-identical page files are 5-line wrappers and the per-kind hook wrappers were deleted). Title with a genre index (buttons that jump to the genre rows; `SearchBar` below `xl`), then the home page's `ContentHero` + `ComingSoonList` fed with this kind only (cards set `hideType`), Popular, services and genre rows. `SkeletonPosterRow`, `ErrorNote`.
 - `components/home/PosterGrid.jsx` (`POSTER_GRID_CLASS`) is the one poster grid (2 cols at 320, 3 from `xs`, auto-fill 130→150→168→190px). `MediaCard` is fluid (`w-full`); `MediaRow` gives each slot an explicit width (`ROW_SLOT_CLASS`), scroll-snaps on touch with full-bleed edges, and shows hover chevrons only from `lg`. `MediaGrid` = `SectionTitle` + `PosterGrid` + `LoadMoreButton`.
-- `PeoplePage` is a ranked chart: four large portraits, then numbered ruled rows in 1/2/4 columns; `SearchPage` uses `PillTabs` (type + counts) and a `Select` sort that stacks under the tabs on phones, `PosterGrid` for media and people, `EmptyState`s and `LoadMoreButton`; `AdultPage` has the same toolbar and a `Button`-based interstitial.
+- `PeoplePage` is a ranked chart: four large portraits, then numbered ruled rows in 1/2/4 columns; `SearchPage` uses `PillTabs` (type + counts) and a `Select` sort that stacks under the tabs on phones, `PosterGrid` for media (kind and year under each), `PersonRows` for people, `PopularRows` before a query, `EmptyState`s and `LoadMoreButton`; the header hides its own search field on `/search`. Collections come from a second request (`useCollectionSearch`, since TMDB's multi-search leaves them out): their own tab, the first few above the posters under "All", and two suggestions in `SearchBar`'s dropdown; a collection named exactly like the query is ranked first; `AdultPage` has the same toolbar and a `Button`-based interstitial.
 
 ### Header, account menu, mobile navigation (2026-09 redesign, phase 1)
 
