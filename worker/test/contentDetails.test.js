@@ -29,18 +29,25 @@ describe("detail routes", () => {
     expect(tmdb.asked).toEqual([]);
   });
 
+  const answered = ([path, tmdbPath, type, ttl = 86400]) => ({
+    path,
+    tmdbPath,
+    type,
+    ttl,
+  });
+
   it.each([
-    ["/movie/5", "/3/movie/5", "movie", 86400],
-    ["/show/5", "/3/tv/5", "show", 86400],
-    ["/show/5/season/0", "/3/tv/5/season/0", "season", 43200],
-    [
+    answered(["/movie/5", "/3/movie/5", "movie"]),
+    answered(["/show/5", "/3/tv/5", "show"]),
+    answered(["/show/5/season/0", "/3/tv/5/season/0", "season", 43200]),
+    answered([
       "/show/5/season/1/episode/2",
       "/3/tv/5/season/1/episode/2",
       "episode",
       43200,
-    ],
-    ["/person/3", "/3/person/3", "person", 86400],
-  ])("answers %s", async (path, tmdbPath, type, ttl) => {
+    ]),
+    answered(["/person/3", "/3/person/3", "person"]),
+  ])("answers $path", async ({ path, tmdbPath, type, ttl }) => {
     fakeTmdb({ [tmdbPath]: { id: 5, overview: "About" } });
 
     const res = await get(path);

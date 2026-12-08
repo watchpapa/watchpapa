@@ -13,20 +13,28 @@ afterEach(() => vi.unstubAllGlobals());
 // - regions and countries are sorted by their English name
 describe("reference lists", () => {
   it.each([
-    ["/genres", "/3/genre/movie/list", { genres: [1] }, { movie: [1], tv: [] }],
-    [
-      "/certifications",
-      "/3/certification/movie/list",
-      { certifications: { US: [] } },
-      { movie: { US: [] }, tv: {} },
-    ],
-  ])("%s survives a failing half", async (path, tmdbPath, answer, body) => {
-    fakeTmdb({ [tmdbPath]: answer });
+    {
+      path: "/genres",
+      tmdbPath: "/3/genre/movie/list",
+      answer: { genres: [1] },
+      body: { movie: [1], tv: [] },
+    },
+    {
+      path: "/certifications",
+      tmdbPath: "/3/certification/movie/list",
+      answer: { certifications: { US: [] } },
+      body: { movie: { US: [] }, tv: {} },
+    },
+  ])(
+    "$path survives a failing half",
+    async ({ path, tmdbPath, answer, body }) => {
+      fakeTmdb({ [tmdbPath]: answer });
 
-    const res = await get(path);
+      const res = await get(path);
 
-    expect(await res.json()).toEqual(body);
-  });
+      expect(await res.json()).toEqual(body);
+    },
+  );
 
   const country = (code, name) => ({
     iso_3166_1: code,
