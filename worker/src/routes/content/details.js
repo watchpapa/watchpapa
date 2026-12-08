@@ -14,7 +14,7 @@ import { loadTitle } from "../../content/titleDetail.js";
 import { loadCollection } from "../../content/collection.js";
 import { positiveInt } from "../../env.js";
 import { publicCache } from "../../cacheHeaders.js";
-import { EMPTY_PAGE, readSearchQuery } from "../../searchQuery.js";
+import { withSearchQuery } from "../../searchQuery.js";
 import { BAD_REQUEST, OK } from "../../httpStatus.js";
 
 export const details = new Hono();
@@ -133,25 +133,21 @@ const collectionResult = (row) => ({
 
 // TMDB has no list of all collections, only a search, so the /collections page
 // shows a prompt until the user types.
-details.get("/search/collections", async (c) => {
-  const { query, isTooShort, isTooLong } = readSearchQuery(c);
-  if (isTooShort) {
-    return c.json(EMPTY_PAGE);
-  }
-  if (isTooLong) {
-    return c.json({ error: "Query too long" }, BAD_REQUEST);
-  }
-  const page = positiveInt(c.req.query("page"), 1);
-  const raw = await tmdbFetch(
-    c.env,
-    "/search/collection",
-    { query, page },
-    { ttl: TTL.search, language: readLocale(c).language },
-  );
-  const body = {
-    results: (raw.results ?? []).map(collectionResult),
-    page: raw.page ?? page,
-    total_pages: raw.total_pages ?? 1,
-  };
-  return cached(c, body, TTL.search);
-});
+details.get(
+  "/search/collections",
+  withSearchQuery(async (c, query) => {
+    const page = positiveInt(c.req.query("page"), 1);
+    const raw = await tmdbFetch(
+      c.env,
+      "/search/collection",
+      { query, page },
+      { ttl: TTL.search, language: readLocale(c).language },
+    );
+    const body = {
+      results: (raw.results ?? []).map(collectionResult),
+      page: raw.page ?? page,
+      total_pages: raw.total_pages ?? 1,
+    };
+    return cached(c, body, TTL.search);
+  }),
+);

@@ -6,8 +6,8 @@ import { readLocale } from "../tmdb/locale.js";
 import { normalizeSearchResults } from "../tmdb/searchResults.js";
 import { backfillShowStatus } from "../tmdb/discover.js";
 import { publicCache } from "../cacheHeaders.js";
-import { EMPTY_PAGE, readSearchQuery } from "../searchQuery.js";
-import { BAD_REQUEST, OK } from "../httpStatus.js";
+import { withSearchQuery } from "../searchQuery.js";
+import { OK } from "../httpStatus.js";
 
 // GET /api/search?q=&page= (and the locale params). TMDB's /search/multi gives
 // movies, shows and people in one list, ordered by relevance, with pages.
@@ -38,15 +38,11 @@ async function findTitles(env, locale, { query, page }) {
   };
 }
 
-search.get("/", async (c) => {
-  const { query, isTooShort, isTooLong } = readSearchQuery(c);
-  if (isTooShort) {
-    return c.json(EMPTY_PAGE);
-  }
-  if (isTooLong) {
-    return c.json({ error: "Query too long" }, BAD_REQUEST);
-  }
-  const page = positiveInt(c.req.query("page"), 1);
-  const found = await findTitles(c.env, readLocale(c), { query, page });
-  return c.json(found, OK, publicCache(TTL.search, BROWSER_SECONDS));
-});
+search.get(
+  "/",
+  withSearchQuery(async (c, query) => {
+    const page = positiveInt(c.req.query("page"), 1);
+    const found = await findTitles(c.env, readLocale(c), { query, page });
+    return c.json(found, OK, publicCache(TTL.search, BROWSER_SECONDS));
+  }),
+);
