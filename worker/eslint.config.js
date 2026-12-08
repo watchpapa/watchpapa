@@ -90,6 +90,7 @@ export default [
       "test/client.test.js",
       "test/locale.test.js",
       "test/importResolve.test.js",
+      "test/importRoutes.test.js",
     ],
     rules: { camelcase: ["error", { properties: "never" }] },
   },
