@@ -14,25 +14,28 @@ These need a signed-in browser. The public endpoints were already checked.
 
 ## Redesign (branch `redesign/hallmark`)
 
-The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar, profile and ratings pages and the title share card are done.
+The style is written down in [design.md](../design.md). Navigation, home, movie, show, season, episode and person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages, sign-in and sign-up, settings, edit profile and both share cards are done.
 
-- [ ] Review the core pages, then apply the same layout rules to the remaining pages (auth, settings, edit profile, activity feed, admin, static pages).
-- [ ] Redraw the profile and recap share cards in the new style.
+- [ ] Review the core pages, then apply the same layout rules to the remaining pages (activity feed, admin, static pages).
 - [ ] Clear the copy findings left by the design check (dashes, dot separators and spaced capitals on pages not redone yet).
 - [ ] Finish review of the redesign (Hallmark `references/gates.md`, section 6).
-- [ ] Before shipping: add the release note and update the user guides where they describe the old layout, including retaking the screenshots of the watchlist, calendar and profile pages.
+- [ ] Before shipping: add the release note and update the user guides where they describe the old layout, including retaking the screenshots of the watchlist, calendar, profile, settings and share windows.
 - [ ] Run the frontend tests (`npm test` in `Frontend/`) in CI.
-- [ ] The ratings page sorts only the ratings loaded so far (20 at a time), so "Highest rating" is not the highest of all until everything is loaded.
+- [ ] The ratings page sorts only the ratings loaded so far (100 at a time), so "Highest rating" is not the highest of all until everything is loaded.
 
 ## Fixes
 
-Details are in [security/security.md](security/security.md), under "Other threats".
+Details of the security items are in [security/security.md](security/security.md), under "Other threats".
 
 - [ ] Stop one large import from making everyone else wait, and limit the jobs one user can queue.
 - [ ] Answer 400, not 500, to malformed input.
 - [ ] Dates on title, season, episode and person pages can show one day early west of UTC: a date-only value is read as UTC midnight.
 - [ ] Stop admins from granting an upgrade to their own account.
 - [ ] "Where to watch" starts on the first country in the list (Andorra) for visitors with no region set. Pick a better default.
+- [ ] Account deletion: either remove the remaining data (a purge job), or change what the delete dialog, help and privacy pages say.
+- [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
+- [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
+- [ ] The title share card is downloaded at three times its size, which may be too large a canvas for iPhones. Check on a device.
 
 ## Clean-up
 

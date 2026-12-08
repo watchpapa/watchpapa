@@ -113,7 +113,7 @@ watchpapa/
 │   │   └── admin/hooks/              # useAdminAnnouncements, useIsAdmin, … (via adminFetch.js Bearer helper)
 │   ├── features/watchlist/hooks/     # useWatchlistItems (selects tmdb_id, hydrates via useContentBatch; markWatched), useItemWatchlistStatus, useWatchLog(mediaType,entityId,session) — rewatch diary for MoviePage/ShowPage (see lib/watchLog.js, lib/watchTarget.js)
 │   ├── features/rating/hooks/        # useRating(mediaType, tmdbId, session, {tmdbShowId,seasonNumber,episodeNumber}), useCommunityRatings(mediaType, tmdbId)
-│   ├── features/profile/hooks/       # useProfileData(username, session), useProfileRatings(profileId), useProfileStats(profileId, ownerTier), useEditProfile(session), useProfileRecapStats(profileId, tier) — fetches last 30 days of user_rating and aggregates into weekly/monthly windows client-side
+│   ├── features/profile/hooks/       # useProfileData(username, session), useProfileRatings(profileId) — 100 at a time, useProfileStats(profileId, ownerTier), useProfileActivity({ratingsOf, watchesOf, isComplete}), useProfileStreak, useEditProfile(session)
 │   ├── features/follows/hooks/       # useFollows(session), useOverageStatus(session, refreshKey) — NOTE: ReleasesCalendarPage and FollowsPage derive overage live from reactive arrays instead of calling this hook
 │   ├── features/home/hooks/          # useHomeData(session, showAdult) — Popular/Suggested/"Popular on your services"/"Suggested on your services"/Coming soon/Movies/Shows; row set + order + visibility driven by lib/homeRows.js + prefs.homeRowOrder/homeHiddenRows. useSuggestionSeeds(session) — gathers ratings+watched titles as recommendation seeds. Both Suggested rows paginate (`hasMoreSuggested*`/`loadMoreSuggested*`) by incrementing `page` on `/api/content/recommendations` while folding every shown id into `exclude`
 │   ├── features/collection/hooks/    # useCollectionData(id, session) — GET /api/content/collection/:id + follow state for its `parts`; backs CollectionPage
@@ -122,8 +122,8 @@ watchpapa/
 │   │   ├── watchlist/                # AddToWatchlistButton — auto-adds to first list (upserts, since a watched title's row may need reactivating), toast + checklist picker (multi-list); compact prop for WatchlistsPage; WatchedPanel (rewatch diary — see below)
 │   │   ├── rating/                   # HeartDisplay, RatingInput, RatingButton, RatingSidebar (always-visible sidebar widget), RatingHistogram (bar tooltips on hover), RatingHistoryPanel (only renders once a rating has changed at least once — see useRatingHistory.js)
 │   │   ├── profile/
-│   │   │   ├── generateShareCard.js  # Canvas 2D renderer for 4K share cards (story 9:16, square 1:1, wide 16:9); tier-gated layouts + personality emoji; scale param for preview (1x) vs download (3x). Exports generateRecapShareCard(format, recapData, profileData, scale) for weekly/monthly recap cards
-│   │   │   ├── ProfileShareModal.jsx # Format picker (3 pills), cardType selector (Profile/Weekly/Monthly), WYSIWYG preview (canvas at 1x scale), Download PNG + Share (Web Share API mobile, fallback download on desktop). Recap tabs only show if recapStats has data
+│   │   │   ├── generateProfileShareCard.js # Canvas card of a profile, story (9:16) or square: avatar, name, favourites, ratings chart where there is room, figures, top genres/decade (story). Rules in lib/profileShareCard.js
+│   │   │   ├── ProfileShareModal.jsx # Story/Square, preview (1x) beside the controls, Download (2x) and Share (lib/shareImage.js)
 │   │   │   └── AvatarPicker.jsx      # Avatar section on /profile/edit — initials (default, any tier) / TMDB movie or show poster (any tier, via MediaSearchModal) / cropped photo upload (Pro+ only, react-easy-crop) — see useEditProfile.js
 │   │   │   # Also: ProfileFavourites, FavouritesEditor, ProfileStats (tier-gated blur), ProfileActivity, ProfileActivityRow
 │   │   ├── detail/
@@ -279,7 +279,8 @@ Dropped vs the old Express API: `/api/inject`, `/api/resolve`, `/api/import/run`
 | `/follows` | Protected | `FollowsPage` | All followed shows + movies with unfollow buttons; tabs Shows/Movies; overage banner |
 | `/u/:username` | Protected | `ProfilePage` | Public profile: bio, tier badge, 5 favourites, stats (owner-tier-gated), ratings grid |
 | `/u/:username/observers` · `/observing` | Protected | `ObserveListPage` | |
-| `/u/:username/ratings` | Protected | `ProfileRatingsPage` | Full ratings grid |
+| `/u/:username/ratings` | Protected | `ProfileRatingsPage` | All ratings, 100 at a time |
+| `/u/:username/activity` | Protected | `ProfileActivityPage` | Everything rated and (own profile) watched, one row per day, streaks marked; 100 at a time |
 | `/profile/edit` | Protected | `EditProfilePage` | Bio (200 chars), 5 favourites, avatar, banner |
 | `/import` | Protected | `ImportPage` | Import from Letterboxd CSV or watchpapa CSV; parses client-side, then hands off to a background `import_job` (see "Import flow" below) and polls status — safe to close the tab once started |
 | `/admin` | AdminRoute (role=4) | `AdminPage` (nested) | |
@@ -507,7 +508,7 @@ Locked widgets show **fake seeded data** under a blur overlay + upgrade CTA (not
 - `CompleteUsernameForm.jsx` (OAuth users with no username/DOB) is the same step-2 fields (`showReferral={false}`, `showAdultSwitch`) writing `profile.upsert` as before, now with per-field errors.
 - `VerifyEmailForm.jsx`: the address is shown in a "Sent to" block with a "Not you?" action that makes it editable (resend goes to the corrected address); the cooldown only counts down after a send. `ForgotPasswordForm.jsx` has two explicit states (request → sent: OTP entry, resend, change email). `ResetPasswordForm.jsx` uses the same password policy as register and shows a proper "Reset link needed" state (link to `/forgot-password`) when there is no recovery session.
 - One policy/validator set in `lib/validate.js`: `validateEmail`, `validatePassword` + `getPasswordPolicyStatus` + `PASSWORD_RULES` (≥8, lower, upper, digit, symbol — Reset was "≥8 only" before), `validateUsername`, `validateMinAge`, `isAdult`/`ageFromDate` (replaces the three inline age calculations), `maxDateOfBirth`. Referral/gift-code application is one helper, `features/auth/lib/applyPendingPromoCode.js` (`applyPromoCode`, `stashPendingPromoCode`, `applyPendingPromoCode`) instead of three copies.
-- All six auth pages set `<PageHead noindex>`. `AuthLayout` caps the logo at 200–300px; `PosterBackground` uses 3/4/6/8 columns by viewport and pauses under `prefers-reduced-motion`. `components/ui/Input.jsx`/`FormField.jsx` are now generic form primitives (44px+ inputs, `hint`/`required`/`optional`, `aria-invalid` error styling) rather than auth-only styling.
+- All six auth pages set `<PageHead noindex>`. `AuthLayout` caps the logo at 200–300px; `layout/PosterWall` fills its box with 4 to 6 poster columns and pauses under `prefers-reduced-motion`. `components/ui/Input.jsx`/`FormField.jsx` are now generic form primitives (44px+ inputs, `hint`/`required`/`optional`, `aria-invalid` error styling) rather than auth-only styling.
 
 **Worker (per-request), `worker/src/auth.js`:**
 - `requireAuth`: verifies the Bearer JWT **locally** against the Supabase JWKS (`jose`, ES256; issuer `${SUPABASE_URL}/auth/v1`, audience `authenticated`). No network round-trip. Sets `c.get('user') = { id: sub, email }`.
@@ -586,7 +587,7 @@ Three `profile.avatar_type` values, no Worker involvement — all pure Frontend 
 - **`poster`** — any tier can pick a **movie** poster as their avatar via `components/ui/MediaSearchModal.jsx` (`mediaTypes={["movie"]}`; the same component defaults to movies+shows for `FavouritesEditor.jsx`, which still allows both); stores `avatar_poster_media_type`/`avatar_poster_tmdb_id`/`avatar_poster_path`, rendered via the existing `tmdbImg()`.
 - **`upload`** — a custom cropped photo, **Pro/Pro+/God only**. `components/profile/AvatarPicker.jsx` opens a `react-easy-crop` crop-and-zoom modal, `lib/cropImage.js` `getCroppedImageBlob()` renders the crop to a 512×512 canvas → JPEG Blob, uploaded to the public `avatars` Supabase Storage bucket at `${uid}/${Date.now()}.jpg` (a fresh filename per upload so the CDN URL always cache-busts). `useEditProfile.js`'s `setAvatarPoster`/`uploadAvatarPhoto`/`setAvatarDefault` all capture the previous `avatar_upload_path` before writing and delete that old storage object afterward whenever it's being replaced or abandoned — so switching to a poster avatar, uploading a new photo, or resetting to default never leaves an orphaned file in the bucket. Tier is enforced **server-side twice**, never trusting the client: the `guard_profile_avatar_tier` trigger on `profile` (rejects the row update) and the `avatars` bucket's `storage.objects` RLS (rejects the upload itself) both call `get_effective_tier()`. A later downgrade does not retroactively clear an existing upload.
 - `components/ui/Avatar.jsx` (takes `username` + the three avatar_* fields, not a user id — the identicon that used it was removed) is the single renderer used everywhere an identity shows: `ProfileMenu` (own nav, fetched eagerly so it's visible on the closed button), `ProfilePage` header, and `UserResultRow` (search/observer lists — `search_profiles`/`get_observers`/`get_observing` RPCs were extended to return the three avatar columns). It is **not** wired into the activity feed or "who rated this" panel — neither shows any identity avatar today (not even initials), and both are backed by SQL RPCs (`get_activity_feed_v2`, `get_observed_ratings_for_entity`) that would need their own migration to add the columns; left as a follow-up.
-- `lib/tier.js` `isProTier()`/`isPremiumTier()` is a new shared helper for tier-gated UI — introduced here since avatar upload needed one; the four pre-existing ad hoc tier-check duplicates (`ProfileStats.jsx`, `useProfileStats.js`, `generateShareCard.js`, `ProfileShareCard.jsx`) were left as-is (unrelated to this feature).
+- `lib/tier.js` `isProTier()`/`isPremiumTier()` is a new shared helper for tier-gated UI — introduced here since avatar upload needed one; the four pre-existing ad hoc tier-check duplicates (`ProfileStats.jsx`, `useProfileStats.js` and the old share card files, since removed) were left as-is (unrelated to this feature).
 
 ---
 
@@ -665,7 +666,8 @@ rules); the tokens are in `Frontend/src/styles/globals.css`, whose first lines a
 stamp (the design linter reads its waivers there). Font: Schibsted Grotesk, self-hosted. Done on
 branch `redesign/hallmark` (2026-12-08): navigation, home, title (movie, show, season, episode),
 person, Movies, Shows, People, search, collections, My Services, watchlists, follows, Releases Radar,
-profile and ratings pages recomposed; other pages only take the new tokens so far. The dated sections below describe structure and behaviour;
+profile, ratings and activity pages, sign-in and sign-up, settings and edit profile recomposed; other
+pages only take the new tokens so far. The dated sections below describe structure and behaviour;
 where they mention a colour or effect, `design.md` wins.
 
 - **Home** (`AppHomePage`): `ContentHero` is a fixed-height still with title and actions on it and a
@@ -692,6 +694,11 @@ where they mention a colour or effect, `design.md` wins.
   (`watch_log` is readable by its owner only), through `useProfileActivity`; a rating and a watch of
   one title on one day are one entry. `ProfileStats` adds the watch figures (the month chart is Pro,
   like the rating one). The rules are in `lib/watchActivity.js`, tested by `npm test` in `Frontend/`.
+- **Activity page** (`/u/:username/activity`): reads every rating and watch, shows 100 entries at a
+  time grouped by day (`groupByDay`). Streaks of two days or more (`streakRuns`, computed in the
+  browser from the same watch dates the Worker's streak uses) are a line beside the days; own profile
+  only, like the watch diary.
+- **Share cards**: drawn with `lib/shareCanvas.js`, handed over by `lib/shareImage.js`.
 
 ### UI foundations (2026-09 redesign)
 

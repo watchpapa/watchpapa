@@ -4,7 +4,9 @@ The look of the frontend since the redesign on the `redesign/hallmark` branch. T
 [Frontend/src/styles/globals.css](Frontend/src/styles/globals.css); this file says how to use them.
 
 **State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
-search, collections, My Services, watchlists, follows, Releases Radar, profile and ratings pages are laid out in this style. The other pages have the new colours and font but their old layouts.
+search, collections, My Services, watchlists, follows, Releases Radar, profile, ratings and activity pages,
+sign-in and sign-up, settings and edit profile are laid out in this style. The other pages have the new
+colours and font but their old layouts.
 
 ## Idea
 
@@ -18,8 +20,7 @@ compete with them. The purple gradient logo is the only exception.
   switches. There is no accent colour.
 - `field` is the edge of form fields; it stays at 3:1 against the page.
 - Red, amber and green appear only where they mean something (danger, warning, success).
-- The movie and show share card follows the same rules. The profile and recap cards still use the
-  old colours.
+- Share cards follow the same rules.
 
 ## Type
 
@@ -57,6 +58,13 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Profile:** the banner with the name set on the page, the counts and streak in a ruled strip,
   then favourites, recent activity and stats as sections. Empty favourite slots on your own profile
   lead to the editor.
+- **Activity:** one row for each day with the date in the margin. A line beside the dates joins the
+  days of a streak, with its length at the newest one. No boxes or headings that cut the list.
+- **Share card:** posters are the colour; the name on a 2px rule, figures under ruled lines, logo and
+  address at the foot. The dialog shows the preview beside the controls, stacked on phones.
+- **Sign-in and sign-up:** a wall of posters beside the form (above it on phones); no card around the
+  form.
+- **Settings:** a text list of sections beside ruled sections and rows.
 - **Following:** a small square button on posters and list rows. Where following is not possible,
   say why in words instead of showing a disabled button.
 - **Long lists:** seasons, episodes and Coming soon scroll inside their section (`ScrollBox`), with a
