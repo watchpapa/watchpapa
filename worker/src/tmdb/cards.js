@@ -28,20 +28,28 @@ const flagsOf = (raw, mediaType, extra) => ({
   nsfw: extra.nsfw ?? isNsfw(raw, mediaType),
 });
 
+const titlesOf = (raw, { translated, original, native }) => ({
+  title: pickTitle({
+    translated,
+    original,
+    originalLanguage: raw.original_language,
+    native,
+  }),
+  original_title: original ?? "",
+  original_language: raw.original_language ?? null,
+});
+
 function movieCard(raw, extra) {
   const regional = pickRegionalRelease(raw.release_dates, extra.region);
   const date = regional?.date ?? (raw.release_date || null);
   return {
     type: "movie",
     id: raw.id,
-    title: pickTitle({
+    ...titlesOf(raw, {
       translated: raw.title,
       original: raw.original_title,
-      originalLanguage: raw.original_language,
       native: extra.native,
     }),
-    original_title: raw.original_title ?? "",
-    original_language: raw.original_language ?? null,
     ...imagesOf(raw),
     date,
     date_primary: raw.release_date || null,
@@ -64,14 +72,11 @@ function showCard(raw, extra) {
   return {
     type: "show",
     id: raw.id,
-    title: pickTitle({
+    ...titlesOf(raw, {
       translated: raw.name,
       original: raw.original_name,
-      originalLanguage: raw.original_language,
       native: extra.native,
     }),
-    original_title: raw.original_name ?? "",
-    original_language: raw.original_language ?? null,
     ...imagesOf(raw),
     date: raw.first_air_date || null,
     year: yearOf(raw.first_air_date),

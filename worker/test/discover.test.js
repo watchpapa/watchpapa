@@ -211,7 +211,10 @@ describe("backfillShowStatus", () => {
           }),
         );
       });
-    await backfillShowStatus(fakeEnv, cards, "en-US", 20);
+    await backfillShowStatus(fakeEnv, cards, {
+      language: "en-US",
+      maxChecks: 20,
+    });
     expect(cards[0]).toMatchObject({
       status: "Ended",
       in_production: false,
@@ -233,7 +236,10 @@ describe("backfillShowStatus", () => {
       .mockImplementation(() =>
         Promise.resolve(jsonResponse({ status: "Ended" })),
       );
-    await backfillShowStatus(fakeEnv, cards, "en-US", 2);
+    await backfillShowStatus(fakeEnv, cards, {
+      language: "en-US",
+      maxChecks: 2,
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(cards.filter((c) => c.status === "Ended")).toHaveLength(2);
   });
@@ -244,7 +250,7 @@ describe("backfillShowStatus", () => {
       Promise.resolve(jsonResponse({}, false)),
     );
     await expect(
-      backfillShowStatus(fakeEnv, cards, "en-US", 20),
+      backfillShowStatus(fakeEnv, cards, { language: "en-US", maxChecks: 20 }),
     ).resolves.toBeUndefined();
     expect(cards[0].status).toBeNull();
   });

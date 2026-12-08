@@ -280,7 +280,11 @@ content.get("/list/:kind", async (c) => {
       locale: loc,
       extraParams: spec.discover.params,
     });
-    const out = await runDiscover(c.env, spec.discover.type, params, loc);
+    const out = await runDiscover(c.env, {
+      type: spec.discover.type,
+      params,
+      locale: loc,
+    });
     return c.json(out, 200, cache(spec.ttl));
   }
 
@@ -304,12 +308,10 @@ content.get("/list/:kind", async (c) => {
     toCard(spec.media, r, { native: loc.native, region: loc.region }),
   );
   if (spec.media === "show") {
-    await backfillShowStatus(
-      c.env,
-      cards,
-      loc.language,
-      cfg.showStatusBackfillMax,
-    );
+    await backfillShowStatus(c.env, cards, {
+      language: loc.language,
+      maxChecks: cfg.showStatusBackfillMax,
+    });
   }
   return c.json(
     {
@@ -367,7 +369,7 @@ content.get("/discover/:type", async (c) => {
     keywordIds,
     sort,
   });
-  const out = await runDiscover(c.env, type, params, loc);
+  const out = await runDiscover(c.env, { type, params, locale: loc });
   return c.json(out, 200, cache(TTL.discover));
 });
 
@@ -922,12 +924,10 @@ content.post("/recommendations", async (c) => {
   // `cnd.raw` is TMDB's list-shaped /recommendations item, which never carries
   // `status` — without it a finished show like a series that's already ended
   // stays "followable" client-side. Backfill it (bounded to what's on screen).
-  await backfillShowStatus(
-    c.env,
-    results,
-    loc.language,
-    RECOMMENDATION_DISPLAY_CAP,
-  );
+  await backfillShowStatus(c.env, results, {
+    language: loc.language,
+    maxChecks: RECOMMENDATION_DISPLAY_CAP,
+  });
 
   let resultsOnMyServices;
   if (wantProviders) {

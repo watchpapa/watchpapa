@@ -42,13 +42,11 @@ search.get("/", async (c) => {
   // can't tell an ended/canceled show from an active one. Same backfill used
   // for browse/discover rows (worker/src/tmdb/discover.js), keyed on
   // `tmdbId` since search results don't use the `id` field name.
-  await backfillShowStatus(
-    c.env,
-    results,
-    loc.language,
-    config(c.env).showStatusBackfillMax,
-    "tmdbId",
-  );
+  await backfillShowStatus(c.env, results, {
+    language: loc.language,
+    maxChecks: config(c.env).showStatusBackfillMax,
+    idKey: "tmdbId",
+  });
   return c.json(
     { results, page: raw.page ?? page, total_pages: raw.total_pages ?? 1 },
     200,
