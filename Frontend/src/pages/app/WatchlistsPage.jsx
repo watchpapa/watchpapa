@@ -21,6 +21,8 @@ import { useWatchlists } from "../../features/watchlist/hooks/useWatchlists.js";
 import { useWatchlistItems } from "../../features/watchlist/hooks/useWatchlistItems.js";
 import { useOverageStatus } from "../../features/follows/hooks/useOverageStatus.js";
 import { BookmarkIcon, EditIcon, EyeIcon, FilmIcon, PlusIcon, TrashIcon, TvIcon, XIcon } from "../../components/icons/index.jsx";
+import { isMovieOut, isShowOut } from "../../lib/released.js";
+import { useToday } from "../../hooks/useToday.js";
 
 const SORT_OPTIONS = [
   { value: "added", label: "Date added" },
@@ -35,12 +37,16 @@ function getTmdbVoteAvg(item) {
 }
 
 function ItemRow({ item, onRemove, onMarkWatched, session, onMembershipChange }) {
+  const today = useToday();
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const media = item.media_type === "movie" ? item.movie : item.show;
   const title = media?.title ?? media?.name ?? "Unknown";
   const date = media?.release_date ?? media?.first_air_date;
   const tmdbVote = getTmdbVoteAvg(item);
   const detailPath = item.media_type === "movie" ? `/movies/${item.tmdb_id}` : `/shows/${item.tmdb_id}`;
+  const isOut = item.media_type === "movie"
+    ? isMovieOut({ release_date: media?.date_primary ?? date, status: media?.status }, today)
+    : isShowOut({ first_air_date: date }, today);
 
   return (
     <li className="flex gap-4 border-b border-border py-3">
@@ -62,7 +68,7 @@ function ItemRow({ item, onRemove, onMarkWatched, session, onMembershipChange })
             </>
           ) : (
             <>
-              <Button variant="outline" size="xs" icon={EyeIcon} onClick={() => onMarkWatched(item.id)}>Watched</Button>
+              {isOut && <Button variant="outline" size="xs" icon={EyeIcon} onClick={() => onMarkWatched(item.id)}>Watched</Button>}
               <AddToWatchlistButton mediaType={item.media_type} entityId={item.tmdb_id} session={session} onMembershipChange={onMembershipChange} compact />
               <IconButton label={`Remove ${title} from this list`} size="sm" onClick={() => setConfirmingRemove(true)} className="ml-auto h-8 w-8 hover:bg-red-950/50 hover:text-red-300">
                 <TrashIcon size={14} />

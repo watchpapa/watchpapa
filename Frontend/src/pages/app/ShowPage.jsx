@@ -15,6 +15,8 @@ import AuthPromptModal from "../../components/AuthPromptModal.jsx";
 import { useShowData } from "../../features/show/hooks/useShowData.js";
 import { showFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { isShowOut } from "../../lib/released.js";
+import { useToday } from "../../hooks/useToday.js";
 import { useShowProgress } from "../../features/watchlist/hooks/useShowProgress.js";
 import { ProgressBar } from "../../components/watchlist/WatchProgress.jsx";
 import CatchUpModal from "../../components/watchlist/CatchUpModal.jsx";
@@ -73,6 +75,7 @@ function SeasonRow({ season, showId, progress }) {
 }
 
 function ShowPage({ session, showAdult }) {
+  const today = useToday();
   const { id } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -96,7 +99,7 @@ function ShowPage({ session, showAdult }) {
     ? (show.status === "Ended" && lastYear && lastYear !== firstYear ? `${firstYear}–${lastYear}` : `${firstYear}–`)
     : null;
   const ogImage = tmdbImg(show.backdrop_path, "w1280") ?? tmdbImg(show.poster_path, "w500");
-  const isUnreleased = !!(show.first_air_date && new Date(show.first_air_date) > new Date());
+  const isUnreleased = !isShowOut(show, today);
   const jsonLd = [tvSeriesJsonLd(show, genres), breadcrumbJsonLd(breadcrumbs)];
   // Nothing to mark before it starts, or once everything out is seen.
   const canCatchUp = !isUnreleased && seasons.length > 0 && !(progress?.total > 0 && progress.watched === progress.total);

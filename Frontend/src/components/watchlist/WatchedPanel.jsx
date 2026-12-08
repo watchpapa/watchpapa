@@ -176,8 +176,9 @@ function chipFor({ isWatched, unfinished, count, newEpisodes }) {
 // An unwatched movie or episode logs today in one tap; everything else opens the
 // diary, a popover on a computer and a bottom sheet on a phone. `impliedWatched`
 // stands in only while the diary is still loading. `newEpisodes` counts those out
-// since you were up to date on a show or season.
-function WatchedPanel({ log, impliedWatched, newEpisodes, onAuthPrompt, session }) {
+// since you were up to date on a show or season. A title that is not out takes no
+// watch, though one logged by mistake can still be removed.
+function WatchedPanel({ log, impliedWatched, newEpisodes, isUnreleased, onAuthPrompt, session }) {
   const isPhone = useIsPhone();
   const [open, setOpen] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -186,7 +187,7 @@ function WatchedPanel({ log, impliedWatched, newEpisodes, onAuthPrompt, session 
   const { mediaType, entries, unfinished, fromParts, loading, busy } = log;
   const isRange = mediaType === "show" || mediaType === "season";
   const isWatched = loading ? Boolean(impliedWatched) : entries.length > 0 || Boolean(fromParts);
-  const isOneTap = !isRange && !isWatched;
+  const isOneTap = !isRange && !isWatched && !isUnreleased;
 
   const save = async (request) => {
     if (!session) { onAuthPrompt?.(); return; }
@@ -204,18 +205,22 @@ function WatchedPanel({ log, impliedWatched, newEpisodes, onAuthPrompt, session 
     else setOpen((v) => !v);
   };
 
+  if (isUnreleased && entries.length === 0 && !unfinished) return <ActionChip icon={EyeIcon} label="Not out yet" disabled />;
+
   const body = (
     <div className="space-y-4">
-      {unfinished ? (
+      {isUnreleased ? (
+        <p className="text-sm text-text-muted">This is not out yet, so nothing can be added. Remove what was logged by mistake.</p>
+      ) : unfinished ? (
         <FinishForm entry={unfinished} busy={busy} onFinish={(id, day) => save(() => log.finishWatch(id, day))} onRemove={remove} />
       ) : isRange ? (
         <RangeForm busy={busy} onSave={logWatch} isFirst={!isWatched} />
       ) : (
         <DayForm busy={busy} onSave={logWatch} />
       )}
-      {!unfinished && <UndatedButton entries={entries} busy={busy} onSave={logWatch} />}
+      {!unfinished && !isUnreleased && <UndatedButton entries={entries} busy={busy} onSave={logWatch} />}
       {hasFailed && <p role="alert" className="text-xs text-red-300">That did not save. Try again.</p>}
-      <History mediaType={mediaType} entries={entries} fromParts={fromParts} busy={busy} onRemove={remove} />
+      <History mediaType={mediaType} entries={isUnreleased && unfinished ? [unfinished, ...entries] : entries} fromParts={fromParts} busy={busy} onRemove={remove} />
     </div>
   );
 

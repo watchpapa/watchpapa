@@ -36,7 +36,7 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
 
       {chips > 0 && (
         <div className={cn("mt-4 grid gap-2", chips === 3 ? "grid-cols-3" : chips === 2 ? "grid-cols-2" : "grid-cols-1")}>
-          {watched && <WatchedPanel key={watched.log.tmdbId} {...watched} newEpisodes={progress?.newEpisodes} session={session} onAuthPrompt={onAuthPrompt} />}
+          {watched && <WatchedPanel key={watched.log.tmdbId} {...watched} newEpisodes={progress?.newEpisodes} isUnreleased={rating.isUnreleased} session={session} onAuthPrompt={onAuthPrompt} />}
           {watchlist && (
             <AddToWatchlistButton
               variant="chip"
@@ -49,7 +49,7 @@ function MediaActionPanel({ session, onAuthPrompt, rating, watched, watchlist, o
           {onShare && <ActionChip icon={ShareIcon} label="Share" onClick={onShare} />}
         </div>
       )}
-      {watched && <UndatedPrompt key={watched.log.tmdbId} log={watched.log} session={session} />}
+      {watched && !rating.isUnreleased && <UndatedPrompt key={watched.log.tmdbId} log={watched.log} session={session} />}
       {progress?.watched > 0 && <WatchProgress watched={progress.watched} total={progress.total} className="mt-4" />}
       {onCatchUp && (
         <Button variant="outline" size="sm" full className="mt-3" onClick={onCatchUp}>

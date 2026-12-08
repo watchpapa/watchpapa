@@ -14,6 +14,8 @@ import { useSeasonData } from "../../features/season/hooks/useSeasonData.js";
 import { useShowFollow } from "../../features/show/hooks/useShowFollow.js";
 import { showFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { isSeasonOut } from "../../lib/released.js";
+import { useToday } from "../../hooks/useToday.js";
 import { useShowProgress } from "../../features/watchlist/hooks/useShowProgress.js";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -26,6 +28,7 @@ import { longDate } from "../../lib/dates.js";
 import { tvSeasonJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 
 function SeasonPage({ session }) {
+  const today = useToday();
   const { id: showId, seasonNumber } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { season, show, episodes, seasons, cast, crew, isLoading, error } = useSeasonData(showId, seasonNumber);
@@ -90,7 +93,7 @@ function SeasonPage({ session }) {
               entityId: season.id,
               tmdbShowId: show.tmdb_id,
               seasonNumber: season.season_number,
-              isUnreleased: !!(season.air_date && new Date(season.air_date) > new Date()),
+              isUnreleased: !isSeasonOut(season, show, today),
             }}
             watched={{ log: watchLog }}
             progress={progress?.bySeason.get(season.season_number)}

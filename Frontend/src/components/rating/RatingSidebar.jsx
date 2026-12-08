@@ -7,7 +7,8 @@ import Button from "../ui/Button.jsx";
 // Rated: the hearts go static so a stray tap can't overwrite a rating that now
 // has history behind it; "Change" re-enables them, "Clear" removes the rating.
 // Logged-out users see empty hearts; tapping triggers onAuthPrompt.
-// isUnreleased: shows "Not yet released" instead of the controls.
+// isUnreleased: shows "Not yet released" instead of the controls. A rating given
+// by mistake before that rule is still shown, with only "Clear".
 
 const HEART_PATH = "M8 14.7C3.8 11.2 1 8.8 1 6.1 1 4 2.7 2.4 4.8 2.4c1.1 0 2.2.5 3.2 1.8C9 2.9 10.1 2.4 11.2 2.4 13.3 2.4 15 4 15 6.1c0 2.7-2.8 5.1-7 8.6z";
 
@@ -16,7 +17,7 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
   const [preview, setPreview] = useState(null);
   const [changing, setChanging] = useState(false);
 
-  if (isUnreleased) {
+  if (isUnreleased && value == null) {
     return (
       <div>
         <p className="text-[11px] font-semibold first-letter:capitalize text-accent">Your rating</p>
@@ -25,7 +26,7 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
     );
   }
 
-  const isEditable = value == null || changing;
+  const isEditable = !isUnreleased && (value == null || changing);
   const displayValue = preview ?? value ?? 0;
 
   const heartValue = (e, heartIndex) => {
@@ -97,7 +98,11 @@ export function RatingSidebar({ mediaType, entityId, session, onAuthPrompt, isUn
 
       {value != null && !changing && (
         <div className="mt-2 flex items-center gap-1">
-          <Button variant="ghost" size="xs" onClick={() => (session ? setChanging(true) : onAuthPrompt?.())}>Change</Button>
+          {isUnreleased ? (
+            <span className="text-xs text-text-faint">Not yet released</span>
+          ) : (
+            <Button variant="ghost" size="xs" onClick={() => (session ? setChanging(true) : onAuthPrompt?.())}>Change</Button>
+          )}
           <Button variant="ghost" size="xs" onClick={() => clearRating()} className="text-text-faint hover:text-red-300">Clear</Button>
         </div>
       )}

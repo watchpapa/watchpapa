@@ -24,8 +24,11 @@ import { tmdbImg } from "../../lib/tmdbImage.js";
 import { tvEpisodeJsonLd, breadcrumbJsonLd } from "../../lib/structuredData.js";
 import { TvIcon } from "../../components/icons/index.jsx";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { isEpisodeOut } from "../../lib/released.js";
+import { useToday } from "../../hooks/useToday.js";
 
 function EpisodePage({ session }) {
+  const today = useToday();
   const { id: showId, seasonNumber, episodeNumber } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const { episode, season, show, siblings, cast, crew, isLoading, error } = useEpisodeData(showId, seasonNumber, episodeNumber);
@@ -122,7 +125,7 @@ function EpisodePage({ session }) {
               tmdbShowId: show.tmdb_id,
               seasonNumber: season.season_number,
               episodeNumber: episode.episode_number,
-              isUnreleased: !!(episode.air_date && new Date(episode.air_date) > new Date()),
+              isUnreleased: !isEpisodeOut({ ...episode, season_number: season.season_number }, show, today),
             }}
             watched={{ log: watchLog }}
           />

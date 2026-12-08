@@ -6,6 +6,7 @@ import ErrorNote from "../ui/ErrorNote.jsx";
 import { useSeason } from "../../features/content/hooks/useContent.js";
 import { logCatchUp, removeWatches } from "../../features/watchlist/lib/watchLog.js";
 import { catchUp } from "../../lib/watchProgress.js";
+import { isEpisodeOut } from "../../lib/released.js";
 import { shortDay } from "../../lib/dates.js";
 
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
@@ -63,7 +64,7 @@ export default function CatchUpModal({ show, progress, session, onClose, onChang
   const [hasFailed, setFailed] = useState(false);
   const { data, loading, error } = useSeason(show.tmdb_id, seasonNumber);
 
-  const episodes = (data?.episodes ?? []).filter((episode) => !episode.air_date || episode.air_date <= progress.today);
+  const episodes = (data?.episodes ?? []).filter((episode) => isEpisodeOut({ ...episode, season_number: seasonNumber }, show, progress.today));
   const chosen = episodes.find((episode) => episode.episode_number === episodeNumber) ?? episodes[0];
   const targets =
     chosen && data.season_number === seasonNumber

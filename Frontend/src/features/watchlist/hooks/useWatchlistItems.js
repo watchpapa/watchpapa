@@ -18,6 +18,8 @@ function withCard(row, cards) {
         poster_path: c.poster_path,
         release_date: c.date,
         first_air_date: c.date,
+        date_primary: c.date_primary,
+        status: c.status,
         tmdb_vote_avg: c.tmdb_vote_avg,
         nsfw: c.nsfw,
       }

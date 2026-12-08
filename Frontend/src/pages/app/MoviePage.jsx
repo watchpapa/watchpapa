@@ -15,6 +15,8 @@ import AuthPromptModal from "../../components/AuthPromptModal.jsx";
 import { useMovieData } from "../../features/movie/hooks/useMovieData.js";
 import { movieFollowBlock } from "../../lib/followGate.js";
 import { useWatchLog } from "../../features/watchlist/hooks/useWatchLog.js";
+import { isMovieOut } from "../../lib/released.js";
+import { useToday } from "../../hooks/useToday.js";
 import WhereToWatch from "../../components/detail/WhereToWatch.jsx";
 import UpgradePromptToast from "../../components/subscription/UpgradePromptToast.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
@@ -53,6 +55,7 @@ function fmtRuntime(val) {
 }
 
 function MoviePage({ session, showAdult }) {
+  const today = useToday();
   const { id } = useParams();
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
@@ -71,7 +74,7 @@ function MoviePage({ session, showAdult }) {
   const ogImage = tmdbImg(movie.backdrop_path, "w1280") ?? tmdbImg(movie.poster_path, "w500");
   const directorPeople = crew.find((c) => c.department === "Directing")?.jobs.find((j) => j.job === "Director")?.people ?? [];
   const director = directorPeople[0];
-  const isUnreleased = !!(movie.release_date && new Date(movie.release_date) > new Date());
+  const isUnreleased = !isMovieOut(movie, today);
   const jsonLd = [movieJsonLd(movie, genres, director), breadcrumbJsonLd(breadcrumbs)];
 
   const details = [
@@ -89,7 +92,7 @@ function MoviePage({ session, showAdult }) {
     fmtRuntime(movie.runtime) && <span key="r">{fmtRuntime(movie.runtime)}</span>,
     genres.length > 0 && <span key="g">{genres.map((g) => g.name).join(", ")}</span>,
     movie.certification && <CertBadge key="c" kind="movie" region={movie.certification_region} value={movie.certification} />,
-    isUnreleased && <span key="u" className="font-semibold text-amber-300">Coming {fmtDate(movie.release_date)}</span>,
+    isUnreleased && <span key="u" className="font-semibold text-amber-300">{movie.release_date ? `Coming ${fmtDate(movie.release_date)}` : "No release date yet"}</span>,
     director && <span key="d">Directed by <Link to={`/people/${director.id}`} className="font-semibold text-text hover:text-white">{director.name}</Link></span>,
   ];
 
