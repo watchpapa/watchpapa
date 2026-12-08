@@ -223,7 +223,7 @@ Each task is independent. Avatar, favorites, banner and bio start on the **Edit 
 1. In the **Avatar** section, choose one of the options.
 
    <p align="center">
-     <img src="../images/howto-profile-1-avatar.webp" alt="The Avatar section with the Initials, Poster and Photo options" width="720"><br>
+     <img src="../images/howto-profile-1-avatar.webp" alt="The Avatar section with the Initials, Poster and Photo options" width="596"><br>
      <em>Figure 2. The three avatar options.</em>
    </p>
 
@@ -232,7 +232,7 @@ Each task is independent. Avatar, favorites, banner and bio start on the **Edit 
    - **Photo** shows a picture that you upload.
 
 > [!NOTE]
-> <sub>**Photo** needs a Pro plan. On other plans, the option is locked and shows "Upload your own · Pro". Select it to open the plans page.</sub>
+> <sub>**Photo** needs a Pro plan. On other plans, the option is locked and shows "Upload your own with Pro". Select it to open the plans page.</sub>
 
 2. If you chose **Photo**, select a JPEG, PNG or WebP file of 8 MB or less.
 3. Move the **Zoom** slider to crop the picture.

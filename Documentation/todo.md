@@ -20,7 +20,6 @@ The style is written down in [design.md](../design.md). Navigation, home, movie,
 - [ ] The published release post still has emoji and dashes. It is database content: edit it on /updates.
 - [ ] Clear the copy findings left by the design check.
 - [ ] Finish review of the redesign (Hallmark `references/gates.md`, section 6).
-- [ ] Before shipping: update the user guides where they describe the old layout, including retaking the screenshots of the watchlist, calendar, profile, settings and share windows.
 - [ ] Run the frontend tests (`npm test` in `Frontend/`) in CI.
 - [ ] The ratings page sorts only the ratings loaded so far (100 at a time), so "Highest rating" is not the highest of all until everything is loaded.
 
@@ -38,6 +37,7 @@ Details of the security items are in [security/security.md](security/security.md
 - [ ] Alert if a closed account is still there after 30 days: the purge has one day of margin.
 - [ ] After the push: publish the v2.1 post from [releases.md](releases.md) on /updates. It announces the privacy policy change.
 - [ ] Profile statistics read at most 1000 ratings, so they are wrong beyond that.
+- [ ] With a country set, "Coming soon" movies include old films that return to cinemas and shows their first release date (for example 1977). Show the coming date or leave them out. Found 2026-12-08, also on the live site.
 - [ ] The profile banner and a poster used as avatar ignore the "Blur NSFW posters" setting.
 - [ ] The title share card is downloaded at three times its size, which may be too large a canvas for iPhones. Check on a device.
 

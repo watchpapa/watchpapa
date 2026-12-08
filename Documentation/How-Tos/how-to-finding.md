@@ -29,14 +29,14 @@ The **Where to watch** panel shows which services stream, rent or sell a title i
 ### Steps
 
 1. Open the page of a movie or a show.
-2. Scroll down to the **Where to watch** panel.
+2. Find **Where to watch**. On a computer it is in the right column. On a phone, scroll down to it.
 3. Read the groups. Each group lists services with their logos.
    - **Stream** lists services that include the title in their subscription.
    - **Free** and **Free with ads** list services that cost nothing.
    - **Rent** and **Buy** list services that charge for the title.
 
    <p align="center">
-     <img src="../images/howto-stream-1-panel.webp" alt="The Where to watch panel with the tabs US and GB and the groups Stream, Rent and Buy" width="720"><br>
+     <img src="../images/howto-stream-1-panel.webp" alt="The Where to watch panel with the tabs US and GB and the groups Stream, Rent and Buy" width="380"><br>
      <em>Figure 1. The Where to watch panel.</em>
    </p>
 
@@ -97,7 +97,7 @@ The **Suggested for you** row on the home page shows titles that match your tast
 3. Scroll to the **Suggested for you** row.
 
    <p align="center">
-     <img src="../images/howto-recommend-1-row.webp" alt="The Suggested for you row with movies similar to the user&#x27;s ratings" width="720"><br>
+     <img src="../images/howto-recommend-1-row.webp" alt="The Suggested for you row with movies and shows similar to the user&#x27;s ratings" width="720"><br>
      <em>Figure 2. The Suggested for you row.</em>
    </p>
 

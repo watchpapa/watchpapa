@@ -201,7 +201,7 @@ A share card is an image that shows a title or your profile. You can post it in 
 ### Sharing a title
 
 1. Open the page of a movie or a show.
-2. In the rating card, select **Share**. The **Share movie** window opens (**Share show** for a show).
+2. In the rating panel, select **Share**. The **Share movie** window opens (**Share show** for a show).
 3. Check the preview. The card shows the poster, the title, the year and the genres.
 4. Optional: enter a short text of up to 125 characters in **Add a thought**.
 

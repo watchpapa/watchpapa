@@ -68,7 +68,7 @@ When you follow a show or a movie, its upcoming releases appear on your releases
 2. Find your title. Each episode sits on its air date with a code such as `S2E3` (season two, episode three). A movie appears the same way, under its title.
 
    <p align="center">
-     <img src="../images/howto-follow-4-calendar.webp" alt="The October 2026 releases calendar with episodes of two followed shows and the Followed panel on the left" width="720"><br>
+     <img src="../images/howto-follow-4-calendar.webp" alt="The October 2026 releases calendar with episodes of two followed shows and the Followed list on the right" width="720"><br>
      <em>Figure 2. The releases calendar with the followed titles.</em>
    </p>
 
@@ -79,7 +79,7 @@ When you follow a show or a movie, its upcoming releases appear on your releases
 > <sub>On a phone, the calendar shows a list. Select **Week** to see one week at a time, and select **List** to go back.</sub>
 
 > [!NOTE]
-> <sub>If a show releases several episodes of a season on one day, the calendar shows one **Season** entry. Select it to open the season page.</sub>
+> <sub>If a show releases several episodes of a season on one day, the calendar shows them as one entry, such as **Season 13, 3 episodes**. Select it to open the season page.</sub>
 
 > [!NOTE]
 > <sub>If you follow more titles than your plan allows, the calendar shows "You're over your follow limit" and stays blocked. Select **Manage follows** and unfollow titles until you are under the limit. This can happen after a temporary upgrade ends.</sub>
@@ -120,17 +120,17 @@ A rating records what you think of a title. A watch log records when you saw it.
 ### Rating a title
 
 1. Open a title page, as in [Following a show or a movie](#following-a-show-or-a-movie). This guide uses *The Matrix*.
-2. Find the card with the heading **Rate this movie**. It shows five empty hearts.
+2. Find the panel with the heading **Rate this movie**. It shows five empty hearts.
 
    <p align="center">
-     <img src="../images/howto-rate-1-panel.webp" alt="The rating card with five empty hearts and the Log watch, Watchlist and Share buttons" width="670"><br>
-     <em>Figure 3. The rating card before a rating.</em>
+     <img src="../images/howto-rate-1-panel.webp" alt="The rating panel with five empty hearts and the Log watch, Watchlist and Share buttons" width="340"><br>
+     <em>Figure 3. The rating panel before a rating.</em>
    </p>
 
 > [!NOTE]
 > <sub>Shows work the same way, with the label **Rate this show**. Season and episode pages show the hearts only. They have no **Log watch**, **Watchlist** or **Share** buttons.</sub>
 
-3. Point at the hearts. A score shows at the top right of the card. Each heart has two halves: the left half sets an odd score and the right half an even score, so five hearts cover one to 10. On a phone, tap a heart.
+3. Point at the hearts. A score shows at the top right of the panel. Each heart has two halves: the left half sets an odd score and the right half an even score, so five hearts cover one to 10. On a phone, tap a heart.
 4. Select the half heart that matches your score. For 7 out of 10, select the left half of the fourth heart.
 
 > [!NOTE]
@@ -143,13 +143,13 @@ A rating records what you think of a title. A watch log records when you saw it.
 
 Once you rate a title, the hearts lock so that a stray tap cannot replace your score.
 
-1. Open the title page and find the rating card.
+1. Open the title page and find the rating panel.
 2. To change the rating, select **Change** and then select a new score. To cancel the change, select **Cancel**.
 3. To remove the rating, select **Clear**.
 
 ### Logging a watch
 
-1. Open the title page and find the rating card.
+1. Open the title page and find the rating panel.
 2. Select **Log watch**. The button logs today's date and changes to **Watched**.
 
 ### Logging another watch
@@ -159,7 +159,7 @@ Once you rate a title, the hearts lock so that a stray tap cannot replace your s
 3. Select **Log**. The button now reads **Watched** followed by the number of watches, for example **Watched 2×**.
 
    <p align="center">
-     <img src="../images/howto-rate-4-diary.webp" alt="The Rewatch diary panel with two logged watches and the Watched · 2× button below it" width="501"><br>
+     <img src="../images/howto-rate-4-diary.webp" alt="The rating panel with the Watched 2× button and the Rewatch diary open below it, listing two watches" width="380"><br>
      <em>Figure 4. The Rewatch diary with two logged watches.</em>
    </p>
 
@@ -207,7 +207,7 @@ A watchlist holds titles that you plan to watch. This guide shows you how to add
 ### Steps
 
 1. Open the page of a movie or a show, as in [Following a show or a movie](#following-a-show-or-a-movie).
-2. In the rating card, select **Watchlist**.
+2. In the rating panel, select **Watchlist**.
 
    watchpapa.tv adds the title to your first list, or creates **My Watchlist** if you have none. The button changes to **Watchlisted**, and a bar shows the list name.
 
@@ -223,7 +223,7 @@ A watchlist holds titles that you plan to watch. This guide shows you how to add
 3. To open your lists, select your avatar and then **Watchlists**. On a phone, select the **You** tab first. Each list has its own tab.
 
    <p align="center">
-     <img src="../images/howto-watchlist-2-page.webp" alt="The My Watchlists page with a list named Weekend picks and three titles" width="720"><br>
+     <img src="../images/howto-watchlist-2-page.webp" alt="The Watchlists page with a list named Weekend picks and its three titles" width="720"><br>
      <em>Figure 5. The Watchlists page.</em>
    </p>
 

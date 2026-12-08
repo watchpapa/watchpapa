@@ -89,7 +89,7 @@ watchpapa/
 ├── scripts/db-backup.sh              # nightly backup pipeline: pg_dump → gzip → age → file (run by the db-backup workflow; tested by tests/backup)
 ├── Backend/src/db/migrations/        # 001–049 SQL (no 022; 049 applied to the live database on 2026-12-04, rollback in 049_profile_timezone_down.sql) — apply via Supabase MCP (only thing left under Backend/)
 ├── Frontend/functions/_middleware.js  # Cloudflare Pages Function: real 404s + edge link-preview injection (see SEO & Crawlability)
-├── Frontend/scripts/                 # gen-og.mjs / gen-favicons.mjs (run via `npm run gen:assets`), readme-shots.mjs (regenerates Documentation/images/readme, which no page uses since the README was replaced on 2026-12-01 — public pages live, signed-in screens from an intercepted-Supabase demo account, never touches the real DB), screenshot + test-account helpers
+├── Frontend/scripts/                 # gen-og.mjs / gen-favicons.mjs (run via `npm run gen:assets`), readme-shots.mjs (regenerates Documentation/images/readme, which no page uses since the README was replaced on 2026-12-01 — public pages live, signed-in screens from an intercepted-Supabase demo account, never touches the real DB), guide-shots.mjs (regenerates the guides' screenshots in Documentation/images with the same demo account; calendars follow today's date, so check the months in the captions), shots/demoBackend.mjs (the demo account and capture helpers both scripts share), screenshot + test-account helpers
 ├── Frontend/src/
 │   ├── main.jsx                      # Vite entry — mounts <App /> inside <BrowserRouter>
 │   ├── App.jsx                       # Full route tree + auth/session bootstrap

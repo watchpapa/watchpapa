@@ -9,7 +9,7 @@ watchpapa.tv helps you follow movies and TV shows. It shows every upcoming episo
 Visit the live site at [watchpapa.tv](https://watchpapa.tv). Krzysztof Durski created and owns the project.
 
 <p align="center">
-  <img src="Documentation/images/watchpapa-home.webp" alt="The watchpapa.tv home page with a trending hero banner above rows of popular movies and shows"><br>
+  <img src="Documentation/images/watchpapa-home.webp" alt="The watchpapa.tv home page with a trending title beside the Coming soon list, above a row of popular titles"><br>
   <em>Figure 1. The watchpapa.tv home page.</em>
 </p>
 
