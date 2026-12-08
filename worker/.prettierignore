@@ -3,6 +3,8 @@
 # The older worker code uses a different style; reformatting those 43 files
 # would bury the git history in noise, so it stays out until a separate decision.
 src/*.js
+!src/searchQuery.js
+!src/cacheHeaders.js
 !src/index.js
 !src/requestBody.js
 !src/uuid.js
@@ -20,6 +22,8 @@ src/*.js
 !src/ratelimit.js
 !src/trafficGuard.js
 src/routes/*
+!src/routes/content
+!src/routes/content.js
 !src/routes/meta.js
 !src/routes/publicContent.js
 !src/routes/content.js

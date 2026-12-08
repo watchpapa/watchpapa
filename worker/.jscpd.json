@@ -37,7 +37,11 @@
     "src/lib/structuredData.js",
     "src/tmdb",
     "src/pageMeta",
-    "src/lib"
+    "src/lib",
+    "src/content",
+    "src/routes/content",
+    "src/cacheHeaders.js",
+    "src/searchQuery.js"
   ],
   "minLines": 3,
   "minTokens": 20,
