@@ -3,14 +3,18 @@ import AppLayout from "../../layouts/AppLayout.jsx";
 import { PageHead } from "../../components/ui/PageHead.jsx";
 import PageContainer from "../../components/ui/PageContainer.jsx";
 import PageHeader from "../../components/ui/PageHeader.jsx";
+import DayRow from "../../components/ui/DayRow.jsx";
 import Button from "../../components/ui/Button.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import LoadMoreButton from "../../components/ui/LoadMoreButton.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
+import PosterThumb from "../../components/home/PosterThumb.jsx";
 import { useActivityFeed } from "../../features/observe/hooks/useActivityFeed.js";
 import { HeartDisplay } from "../../components/rating/HeartDisplay.jsx";
-import { tmdbImg } from "../../lib/tmdbImage.js";
-import { ActivityIcon } from "../../components/icons/index.jsx";
+import { groupByDay, localDay } from "../../lib/watchActivity.js";
+import { FilmIcon, TvIcon } from "../../components/icons/index.jsx";
+
+const TYPE_LABELS = { movie: "Movie", show: "Show", season: "Season", episode: "Episode" };
 
 function entityLink(item) {
   switch (item.media_type) {
@@ -22,56 +26,55 @@ function entityLink(item) {
   }
 }
 
-function timeAgo(dateStr) {
-  const d = new Date(dateStr);
-  const diff = (Date.now() - d.getTime()) / 1000;
-  if (diff < 60) return "just now";
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  if (diff < 604800) return `${Math.floor(diff / 86400)}d ago`;
-  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-}
-
-const TYPE_LABEL = { movie: "Movie", show: "Show", season: "Season", episode: "Episode" };
-
+// One rating by someone you observe.
 function FeedRow({ item }) {
+  const to = entityLink(item);
+  const Fallback = item.media_type === "movie" ? FilmIcon : TvIcon;
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border/50 bg-surface p-3">
-      <Link to={entityLink(item)} className="shrink-0">
-        <div className="h-[84px] w-14 overflow-hidden rounded-lg border border-border bg-surface-4">
-          {item.poster_path && <img src={tmdbImg(item.poster_path, "w154")} alt={item.title} className="h-full w-full object-cover" loading="lazy" />}
-        </div>
+    <li className="flex gap-4 py-3">
+      <Link to={to} tabIndex={-1} aria-hidden>
+        <PosterThumb posterPath={item.poster_path} nsfw={item.nsfw} className="h-[84px] w-14" fallback={<Fallback size={16} />} />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="text-xs text-text-muted">
-          <Link to={`/u/${item.username}`} className="font-semibold text-text-link hover:text-white">{item.username}</Link>
-          {" rated "}
-          <span className="text-text-faint">· {TYPE_LABEL[item.media_type] ?? ""} · {timeAgo(item.rated_at)}</span>
+        <Link to={to} className="line-clamp-2 font-bold leading-snug text-white underline-offset-4 hover:underline">{item.title ?? "…"}</Link>
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-text-muted">
+          <Link to={`/u/${item.username}`} className="font-semibold text-white underline-offset-4 hover:underline">{item.username}</Link>
+          <span>{TYPE_LABELS[item.media_type]}</span>
         </p>
-        <Link to={entityLink(item)} className="mt-0.5 block truncate text-sm font-bold text-white hover:text-text-link">{item.title ?? "Untitled"}</Link>
-        <div className="mt-1 flex items-center gap-1.5">
+        <span className="mt-1.5 flex items-center gap-2">
           <HeartDisplay value={item.value} size="sm" />
-          <span className="text-xs font-semibold text-text-muted">{item.value}/10</span>
-        </div>
+          <span className="text-sm font-bold tabular-nums text-white">{item.value}/10</span>
+        </span>
       </div>
-    </div>
+    </li>
   );
 }
 
 function ActivityFeedPage({ session, showAdult }) {
   const { items, loading, hasMore, loadMore } = useActivityFeed(session, showAdult);
+  const days = groupByDay(items.map((item) => ({ ...item, date: localDay(item.rated_at) })), []);
 
   return (
     <AppLayout session={session} breadcrumbs={[{ label: "Activity" }]}>
       <PageHead title="Activity" description="Recent ratings from people you observe." path="/feed" noindex />
-      <PageContainer width="reading" className="space-y-4">
-        <PageHeader title="Activity" subtitle="Recent ratings from people you observe." />
-        {loading && items.length === 0 && <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[110px] rounded-xl" />)}</div>}
+      <PageContainer width="reading">
+        <PageHeader title="Activity" subtitle="Recent ratings from people you observe." size="lg" ruled actions={<Button to="/users" variant="outline" size="sm">Find people</Button>} />
+        {loading && items.length === 0 && [1, 2, 3, 4].map((i) => <Skeleton key={i} className="my-3 h-[84px]" />)}
         {!loading && items.length === 0 && (
-          <EmptyState icon={ActivityIcon} title="Nothing here yet" description="Observe people to see their ratings here." action={<Button to="/users" variant="secondary" size="sm">Find people</Button>} className="rounded-2xl border border-border/50 bg-surface" />
+          <EmptyState compact title="Nothing here yet" description="Observe people to see their ratings here." />
         )}
-        {items.length > 0 && <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">{items.map((item) => <FeedRow key={item.rating_id} item={item} />)}</div>}
-        {items.length > 0 && <LoadMoreButton onClick={loadMore} loading={loading} hasMore={hasMore} />}
+        {items.length > 0 && (
+          <>
+            <ol>
+              {days.map((day) => (
+                <DayRow key={day.date} date={day.date}>
+                  {day.entries.map((item) => <FeedRow key={item.rating_id} item={item} />)}
+                </DayRow>
+              ))}
+            </ol>
+            <LoadMoreButton onClick={loadMore} loading={loading} hasMore={hasMore} className="pt-6" />
+          </>
+        )}
       </PageContainer>
     </AppLayout>
   );
