@@ -15,12 +15,11 @@ import Input from "../../components/ui/Input.jsx";
 import Select from "../../components/ui/Select.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
-import PosterGrid from "../../components/home/PosterGrid.jsx";
-import { SkeletonPosterGrid } from "../../components/ui/Skeleton.jsx";
+import PosterThumb from "../../components/home/PosterThumb.jsx";
+import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { useWatchlists } from "../../features/watchlist/hooks/useWatchlists.js";
 import { useWatchlistItems } from "../../features/watchlist/hooks/useWatchlistItems.js";
 import { useOverageStatus } from "../../features/follows/hooks/useOverageStatus.js";
-import { tmdbImg } from "../../lib/tmdbImage.js";
 import { BookmarkIcon, EditIcon, EyeIcon, FilmIcon, PlusIcon, TrashIcon, TvIcon, XIcon } from "../../components/icons/index.jsx";
 
 const SORT_OPTIONS = [
@@ -28,61 +27,51 @@ const SORT_OPTIONS = [
   { value: "rating", label: "Rating" },
 ];
 
+const ITEM_GRID = "grid grid-cols-1 gap-x-8 border-t border-border lg:grid-cols-2 2xl:grid-cols-3";
+
 function getTmdbVoteAvg(item) {
   const media = item.media_type === "movie" ? item.movie : item.show;
   return media?.tmdb_vote_avg ?? null;
 }
 
-function ItemGridCard({ item, onRemove, onMarkWatched, session, onMembershipChange }) {
+function ItemRow({ item, onRemove, onMarkWatched, session, onMembershipChange }) {
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const media = item.media_type === "movie" ? item.movie : item.show;
   const title = media?.title ?? media?.name ?? "Unknown";
-  const year = media?.release_date ?? media?.first_air_date;
-  const displayYear = year ? new Date(year).getFullYear() : null;
-  const posterSrc = media?.poster_path ? tmdbImg(media.poster_path, "w300") : null;
-  const tmdbVote = media?.tmdb_vote_avg;
+  const date = media?.release_date ?? media?.first_air_date;
+  const tmdbVote = getTmdbVoteAvg(item);
   const detailPath = item.media_type === "movie" ? `/movies/${item.tmdb_id}` : `/shows/${item.tmdb_id}`;
 
   return (
-    <article className="group flex w-full min-w-0 flex-col gap-2">
-      <div className="relative">
-        <Link to={detailPath} className="relative block aspect-[2/3] overflow-hidden rounded-2xl border border-border bg-surface-4 transition duration-300 hover:border-brand">
-          {posterSrc ? (
-            <img src={posterSrc} alt={title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
+    <li className="flex gap-4 border-b border-border py-3">
+      <Link to={detailPath} tabIndex={-1} aria-hidden="true">
+        <PosterThumb posterPath={media?.poster_path} nsfw={media?.nsfw} className="h-[108px] w-[72px]" fallback={item.media_type === "movie" ? <FilmIcon size={18} /> : <TvIcon size={18} />} />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Link to={detailPath} className="line-clamp-2 font-bold leading-snug text-white underline-offset-4 hover:underline">{title}</Link>
+        <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-text-muted">
+          <span>{item.media_type === "movie" ? "Movie" : "Show"}</span>
+          {date && <span>{date.slice(0, 4)}</span>}
+          {tmdbVote > 0 && <span>★ {Number(tmdbVote).toFixed(1)}</span>}
+        </p>
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
+          {confirmingRemove ? (
+            <>
+              <Button variant="danger" size="xs" onClick={() => onRemove(item.id)}>Remove from list</Button>
+              <Button variant="ghost" size="xs" onClick={() => setConfirmingRemove(false)}>Cancel</Button>
+            </>
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-b from-surface-3 to-surface px-3 text-border-strong">
-              {item.media_type === "movie" ? <FilmIcon size={18} /> : <TvIcon size={18} />}
-              <span className="line-clamp-3 text-center text-[11px] font-medium leading-tight">{title}</span>
-            </div>
+            <>
+              <Button variant="outline" size="xs" icon={EyeIcon} onClick={() => onMarkWatched(item.id)}>Watched</Button>
+              <AddToWatchlistButton mediaType={item.media_type} entityId={item.tmdb_id} session={session} onMembershipChange={onMembershipChange} compact />
+              <IconButton label={`Remove ${title} from this list`} size="sm" onClick={() => setConfirmingRemove(true)} className="ml-auto h-8 w-8 hover:bg-red-950/50 hover:text-red-300">
+                <TrashIcon size={14} />
+              </IconButton>
+            </>
           )}
-          <span className={`absolute left-2 top-2 rounded px-1.5 py-0.5 text-[11px] font-bold first-letter:capitalize ${item.media_type === "movie" ? "bg-surface-3/90 text-text-dim" : "bg-surface-4/90 text-green-400"}`}>{item.media_type}</span>
-          {tmdbVote != null && tmdbVote > 0 && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-bg/90 px-2 py-0.5 text-xs font-bold text-white">★ {Number(tmdbVote).toFixed(1)}</span>
-          )}
-        </Link>
-
-        {!confirmingRemove ? (
-          <IconButton label="Remove from watchlist" size="sm" onClick={() => setConfirmingRemove(true)} className="absolute right-1.5 top-1.5 h-8 w-8 bg-bg/85 text-text-dim hover:bg-red-950/90 hover:text-red-300 touch:opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
-            <TrashIcon size={14} />
-          </IconButton>
-        ) : (
-          <div className="absolute inset-x-1.5 top-1.5 flex justify-center gap-1.5">
-            <Button variant="danger" size="xs" onClick={() => onRemove(item.id)}>Remove</Button>
-            <Button variant="secondary" size="xs" onClick={() => setConfirmingRemove(false)}>Cancel</Button>
-          </div>
-        )}
+        </div>
       </div>
-
-      <div className="min-w-0 px-0.5">
-        <Link to={detailPath} className="block truncate text-center text-xs font-semibold leading-tight text-white transition hover:text-text-muted">{title}</Link>
-        {displayYear && <p className="mt-0.5 text-center text-xs text-text-faint">{displayYear}</p>}
-      </div>
-
-      <div className="flex items-center justify-center gap-1">
-        <Button variant="ghost" size="xs" icon={EyeIcon} onClick={() => onMarkWatched(item.id)} className="text-text-dim">Watched</Button>
-        <AddToWatchlistButton mediaType={item.media_type} entityId={item.tmdb_id} session={session} onMembershipChange={onMembershipChange} compact />
-      </div>
-    </article>
+    </li>
   );
 }
 
@@ -168,9 +157,11 @@ function WatchlistsPage({ session }) {
 
       <PageContainer width="wide">
         <PageHeader
-          title="My Watchlists"
+          title="Watchlists"
           subtitle="Titles you plan to watch. Rating or logging a watch takes them off the list."
-          actions={!showNewForm && <Button variant="secondary" size="sm" icon={PlusIcon} onClick={() => setShowNewForm(true)}>New list</Button>}
+          size="lg"
+          ruled
+          actions={!showNewForm && <Button variant="outline" size="sm" icon={PlusIcon} onClick={() => setShowNewForm(true)}>New list</Button>}
         />
 
         {isOverWatchlistLimit && overageStatus && (
@@ -178,7 +169,7 @@ function WatchlistsPage({ session }) {
         )}
 
         {showNewForm && (
-          <form onSubmit={handleCreate} className="mb-4 flex gap-2 rounded-2xl border border-border/50 bg-surface p-3">
+          <form onSubmit={handleCreate} className="mb-5 flex gap-2 sm:max-w-md">
             <Input size="md" autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Watchlist name…" maxLength={60} className="min-w-0 flex-1" aria-label="New watchlist name" />
             <Button type="submit" size="md" loading={creating} disabled={!newName.trim()}>Create</Button>
             <IconButton label="Cancel" size="md" onClick={() => { setShowNewForm(false); setNewName(""); }}><XIcon size={16} /></IconButton>
@@ -201,7 +192,6 @@ function WatchlistsPage({ session }) {
             title="No watchlists yet"
             description="Create one and add titles from any movie or show page."
             action={<Button icon={PlusIcon} onClick={() => setShowNewForm(true)}>Create your first watchlist</Button>}
-            className="rounded-2xl border border-border/50 bg-surface"
           />
         )}
 
@@ -213,7 +203,7 @@ function WatchlistsPage({ session }) {
               ) : (
                 <>
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="text-sm text-text-dim">{items.length} item{items.length !== 1 ? "s" : ""}</p>
+                    <p className="text-sm text-text-dim">{items.length} title{items.length !== 1 ? "s" : ""}</p>
                     <label className="flex items-center gap-2 text-sm text-text-dim">
                       <span className="whitespace-nowrap">Sort by</span>
                       <Select size="sm" value={sortBy} onChange={setSortBy} options={SORT_OPTIONS} />
@@ -221,28 +211,34 @@ function WatchlistsPage({ session }) {
                   </div>
                   <div className="flex items-center gap-2">
                     <Button variant="outline" size="sm" icon={EditIcon} onClick={() => setRenaming(true)}>Rename</Button>
-                    <Button variant="danger" size="sm" icon={TrashIcon} onClick={() => setConfirmingDelete(true)}>Delete</Button>
+                    <Button variant="outline" size="sm" icon={TrashIcon} onClick={() => setConfirmingDelete(true)} className="hover:border-red-600 hover:text-red-300">Delete list</Button>
                   </div>
                 </>
               )}
             </div>
 
             {itemsLoading ? (
-              <SkeletonPosterGrid count={8} />
+              <div className={ITEM_GRID}>
+                {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="my-3 h-[108px]" />)}
+              </div>
             ) : items.length === 0 ? (
               <EmptyState
                 compact
                 title="This list is empty"
                 description="Add movies or shows from their detail pages."
-                action={<Button to="/movies" variant="secondary" size="sm">Browse movies</Button>}
-                className="rounded-2xl border border-border/50 bg-surface"
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button to="/movies" variant="secondary" size="sm">Browse movies</Button>
+                    <Button to="/shows" variant="secondary" size="sm">Browse shows</Button>
+                  </div>
+                }
               />
             ) : (
-              <PosterGrid>
+              <ul className={ITEM_GRID}>
                 {sortedItems.map((item) => (
-                  <ItemGridCard key={item.id} item={item} onRemove={removeItem} onMarkWatched={markWatched} session={session} onMembershipChange={handleMembershipChange} />
+                  <ItemRow key={item.id} item={item} onRemove={removeItem} onMarkWatched={markWatched} session={session} onMembershipChange={handleMembershipChange} />
                 ))}
-              </PosterGrid>
+              </ul>
             )}
           </>
         )}
@@ -260,7 +256,7 @@ function WatchlistsPage({ session }) {
           </div>
         }
       >
-        <p className="text-sm text-text">“{activeList?.name}” and its {items.length} item{items.length !== 1 ? "s" : ""} will be removed. Ratings and watch history are not affected.</p>
+        <p className="text-sm text-text">“{activeList?.name}” and its {items.length} title{items.length !== 1 ? "s" : ""} will be removed. Ratings and watch history are not affected.</p>
       </Modal>
     </AppLayout>
   );

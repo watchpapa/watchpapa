@@ -18,6 +18,7 @@ function withCard(row, cards) {
         release_date: c.date,
         first_air_date: c.date,
         tmdb_vote_avg: c.tmdb_vote_avg,
+        nsfw: c.nsfw,
       }
     : null;
   return {

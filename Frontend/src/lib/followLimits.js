@@ -6,3 +6,10 @@ export const FOLLOW_LIMITS = {
   pro_plus: { type: "separate", shows: 100, movies: 100 },
   god: { type: "unlimited" },
 };
+
+// "1 of 100 shows" and the like, in the words of the plan's limit.
+export function followUsage(limits, showCount, movieCount) {
+  if (limits.type === "combined") return [`${showCount + movieCount} of ${limits.total} follows used`];
+  if (limits.type === "unlimited") return [`${showCount} shows`, `${movieCount} movies`];
+  return [`${showCount} of ${limits.shows} shows`, `${movieCount} of ${limits.movies} movies`];
+}

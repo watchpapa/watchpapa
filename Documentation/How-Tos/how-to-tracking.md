@@ -68,11 +68,11 @@ When you follow a show or a movie, its upcoming releases appear on your releases
 
    <p align="center">
      <img src="../images/howto-follow-4-calendar.webp" alt="The October 2026 releases calendar with episodes of two followed shows and the Followed panel on the left" width="720"><br>
-     <em>Figure 2. The releases calendar with the Followed panel.</em>
+     <em>Figure 2. The releases calendar with the followed titles.</em>
    </p>
 
 3. Select an entry to open its page.
-4. Use the arrows next to the month name to change months. Select **Today** to return.
+4. Use the arrows at the top of the page to change months. Select **Today** to return.
 
 > [!NOTE]
 > <sub>On a phone, the calendar shows a list. Select **Week** to see one week at a time, and select **List** to go back.</sub>
@@ -85,11 +85,11 @@ When you follow a show or a movie, its upcoming releases appear on your releases
 
 ### Checking your follow limit
 
-1. In the **Followed** panel at the left of the calendar, read the bars. **2/3** next to **Shows** means two of three follows used.
+1. In the **Followed** list to the right of the calendar (below it on a narrow screen), read the line under the heading. **2 of 3 shows** means two of your three show follows are used.
 
 ### Unfollowing a title
 
-1. In the **Followed** panel, select the minus button next to the title. **Undo** stays available for five seconds.
+1. In the **Followed** list, select the cross next to the title. **Undo** stays available for five seconds.
 
 > [!TIP]
 > <sub>You can also unfollow from the title page. Select **Following** to turn it back to **Follow**.</sub>
@@ -213,7 +213,7 @@ A watchlist holds titles that you plan to watch. This guide shows you how to add
 
    <p align="center">
      <img src="../images/howto-watchlist-2-page.webp" alt="The My Watchlists page with a list named Weekend picks and three titles" width="720"><br>
-     <em>Figure 5. The My Watchlists page.</em>
+     <em>Figure 5. The Watchlists page.</em>
    </p>
 
 4. To create another list, select **New list**.
@@ -224,10 +224,10 @@ A watchlist holds titles that you plan to watch. This guide shows you how to add
 > <sub>If you reached the limit of your plan, a message tells you how many watchlists your plan allows. Delete a list that you no longer need, or read the **Plan & rewards** page.</sub>
 
 7. To change the order of the titles, select **Sort by** and choose **Date added** or **Rating**.
-8. To mark a title as seen, select **Watched** below its poster. watchpapa.tv logs a watch and takes the title off the list.
-9. To remove a title without logging a watch, select the trash can on its poster and then **Remove**. On a computer, the trash can appears when you point at the poster.
+8. To mark a title as seen, select **Watched** next to its poster. watchpapa.tv logs a watch and takes the title off the list.
+9. To remove a title without logging a watch, select the trash can in its row and then **Remove from list**. To put it on another list as well, select **Lists** in the same row.
 10. To rename a list, select **Rename**, enter the new name and select **Save**.
-11. To delete a list, select **Delete**. Then confirm in the **Delete this watchlist?** window.
+11. To delete a list, select **Delete list**. Then confirm in the **Delete this watchlist?** window.
 
 > [!NOTE]
 > <sub>Deleting a list removes the list and its entries. Your ratings and watch history stay.</sub>

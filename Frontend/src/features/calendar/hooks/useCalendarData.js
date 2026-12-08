@@ -94,6 +94,7 @@ export function useCalendarData(session, year, month) {
             id: r.tmdb_id,
             name: c.title,
             poster_path: c.poster_path,
+            nsfw: c.nsfw,
             first_air_date: c.date,
             last_air_date: c.last_air_date ?? null,
             status: c.status ?? null,
@@ -113,6 +114,7 @@ export function useCalendarData(session, year, month) {
             id: r.tmdb_id,
             title: c.title,
             poster_path: c.poster_path,
+            nsfw: c.nsfw,
             release_date: c.date,
             followed_at: r.created_at,
           };

@@ -4,6 +4,7 @@ import { supabase } from "../../lib/supabase.js";
 import { useItemWatchlistStatus } from "../../features/watchlist/hooks/useItemWatchlistStatus.js";
 import { useIsPhone } from "../../hooks/useMediaQuery.js";
 import ActionChip from "../ui/ActionChip.jsx";
+import Button from "../ui/Button.jsx";
 import Popover from "../ui/Popover.jsx";
 import Sheet from "../ui/Sheet.jsx";
 import { BookmarkIcon, CheckIcon, ChevronDownIcon, SpinnerIcon } from "../icons/index.jsx";
@@ -13,7 +14,7 @@ import { cn } from "../../lib/cn.js";
 // and lets you pick which lists it's on. Variants:
 //   pill    — rounded "Watchlist / Watchlisted" button (title bar, cards)
 //   chip    — stacked icon/label ActionChip (MediaActionPanel)
-//   compact — text-only (WatchlistsPage)
+//   compact — a small "Lists" button (WatchlistsPage, where the tab already names the list)
 // The picker is a viewport-clamped popover on desktop and a bottom sheet on
 // phones; the popover auto-dismisses after 5s unless the checklist is open.
 export default function AddToWatchlistButton({ mediaType, entityId, session, onAuthPrompt, onMembershipChange, compact = false, variant }) {
@@ -121,17 +122,19 @@ export default function AddToWatchlistButton({ mediaType, entityId, session, onA
         aria-expanded={open}
       />
     ) : mode === "compact" ? (
-      <button
+      <Button
         ref={buttonRef}
-        type="button"
+        variant="ghost"
+        size="xs"
+        icon={BookmarkIcon}
+        iconRight={ChevronDownIcon}
         onClick={handleButtonClick}
-        disabled={autoAdding || isLoading}
-        className="flex min-h-9 items-center gap-1 text-xs text-text-faint transition hover:text-text-link disabled:opacity-40"
+        disabled={isLoading}
+        loading={autoAdding}
+        aria-expanded={open}
       >
-        {autoAdding ? <SpinnerIcon size={12} /> : null}
-        <span>{activeLists.length > 1 ? `${activeLists.length} lists` : activeLists[0]?.name ?? "My Watchlist"}</span>
-        <ChevronDownIcon size={12} className={cn("transition-transform", open && pickerOpen && "rotate-180")} />
-      </button>
+        {activeLists.length > 1 ? `${activeLists.length} lists` : "Lists"}
+      </Button>
     ) : (
       <button
         ref={buttonRef}

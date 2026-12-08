@@ -57,7 +57,7 @@ export function useFollows(session) {
           tmdb_id: r.tmdb_id,
           created_at: r.created_at,
           show: c
-            ? { id: r.tmdb_id, name: c.title, poster_path: c.poster_path, first_air_date: c.date, last_air_date: c.last_air_date, status: c.status }
+            ? { id: r.tmdb_id, name: c.title, poster_path: c.poster_path, first_air_date: c.date, last_air_date: c.last_air_date, status: c.status, nsfw: c.nsfw }
             : null,
         };
       }),
@@ -71,7 +71,7 @@ export function useFollows(session) {
           movie_id: r.tmdb_id,
           tmdb_id: r.tmdb_id,
           created_at: r.created_at,
-          movie: c ? { id: r.tmdb_id, title: c.title, poster_path: c.poster_path, release_date: c.date, status: c.status } : null,
+          movie: c ? { id: r.tmdb_id, title: c.title, poster_path: c.poster_path, release_date: c.date, status: c.status, nsfw: c.nsfw } : null,
         };
       }),
     [movieRows, cards],

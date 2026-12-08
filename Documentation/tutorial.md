@@ -85,8 +85,8 @@ The releases calendar collects the upcoming episodes of every title that you fol
      <em>Figure 6. The releases calendar with a weekly Simpsons episode.</em>
    </p>
 
-3. Select the arrows next to the month name to look at earlier or later months. Select **Today** to return to the current month.
-4. Look at the **Followed** panel at the left of the calendar. It lists your followed show. The bar shows how many follows you have used out of the number that your plan allows.
+3. Select the arrows at the top of the page to look at earlier or later months. Select **Today** to return to the current month.
+4. Look at the **Followed** list to the right of the calendar (below it on a phone). It holds your followed show, and the line under the heading shows how many follows you have used out of the number that your plan allows.
 
 The calendar stays empty until you follow a title. Every show that you follow later adds its episodes here.
 
@@ -107,7 +107,7 @@ The button changes to **Watchlisted** and shows the name of your list. A bar als
 
 4. Select your avatar at the top right and then **Watchlists**. On a phone, select the **You** tab first.
 
-The **My Watchlists** page shows **My Watchlist** with *The Matrix* on it.
+The **Watchlists** page shows **My Watchlist** with *The Matrix* on it.
 
 ## 5. Rate the movie
 
