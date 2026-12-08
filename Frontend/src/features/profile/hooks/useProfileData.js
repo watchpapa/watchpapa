@@ -71,7 +71,7 @@ export function useProfileData(username, session) {
       favRows.map((r) => {
         const c = cards[cardKey({ type: r.media_type, id: r.tmdb_id })];
         const media = c
-          ? { id: r.tmdb_id, title: c.title, name: c.title, poster_path: c.poster_path, backdrop_path: c.backdrop_path ?? null, release_date: c.date, first_air_date: c.date }
+          ? { id: r.tmdb_id, title: c.title, name: c.title, poster_path: c.poster_path, backdrop_path: c.backdrop_path ?? null, release_date: c.date, first_air_date: c.date, nsfw: c.nsfw }
           : null;
         return {
           position: r.position,

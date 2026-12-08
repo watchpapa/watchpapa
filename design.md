@@ -4,7 +4,7 @@ The look of the frontend since the redesign on the `redesign/hallmark` branch. T
 [Frontend/src/styles/globals.css](Frontend/src/styles/globals.css); this file says how to use them.
 
 **State:** the navigation, home, movie, show, season, episode, person, Movies, Shows, People,
-search, collections and My Services pages are laid out in this style. The other pages have the new colours and font but their old layouts.
+search, collections, My Services, watchlists, follows, Releases Radar, profile and ratings pages are laid out in this style. The other pages have the new colours and font but their old layouts.
 
 ## Idea
 
@@ -51,6 +51,12 @@ spaced capital labels. Headings are extrabold or black; text is regular.
 - **Browse page** (Movies, Shows): title and genre index over a 2px rule, then the home lead for
   that kind, then rows. Do not label every card with a kind the page already says.
 - **Ranked chart** (People): the first four large, the rest numbered ruled rows in columns.
+- **Calendar:** the month is the page title. The grid is ruled, today is marked on its date, and the
+  followed titles stand beside it at the same height, scrolling inside. On phones, days are ruled
+  rows with the date in the margin.
+- **Profile:** the banner with the name set on the page, the counts and streak in a ruled strip,
+  then favourites, recent activity and stats as sections. Empty favourite slots on your own profile
+  lead to the editor.
 - **Following:** a small square button on posters and list rows. Where following is not possible,
   say why in words instead of showing a disabled button.
 - **Long lists:** seasons, episodes and Coming soon scroll inside their section (`ScrollBox`), with a

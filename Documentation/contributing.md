@@ -203,7 +203,7 @@ For the principles behind these rules, with the code that shows each one and whe
 
 **Libraries**: prefer what the platform has (`Intl`, `TextEncoder`, `Date.UTC`). There is no date library on purpose. Adding a dependency needs a reason you can write in one sentence; pin development tools to an exact version when their output must not change (Prettier is pinned).
 
-**Know the limits of the tools**: Prettier, ESLint and the copy-paste detector cover the whole Worker (`src/` and, except for the copy-paste detector, `test/`), so a new file is checked without being added anywhere. The frontend has none of these tools and no test runner. ESLint reports real mistakes as errors and style smells (complexity, long functions, magic numbers) as warnings: a warning is either fixed in a refactor commit or written down as known. To clean up code that has no tests, first pin its behaviour with tests, then refactor in small commits.
+**Know the limits of the tools**: Prettier, ESLint and the copy-paste detector cover the whole Worker (`src/` and, except for the copy-paste detector, `test/`), so a new file is checked without being added anywhere. The frontend has none of these tools except its own ESLint; the pure rules in `Frontend/src/lib/` can be tested with Node's built-in runner (`npm test` in `Frontend/`, tests in `Frontend/test/`), which neither CI nor the commit hook runs yet. Components and hooks have no unit tests. ESLint reports real mistakes as errors and style smells (complexity, long functions, magic numbers) as warnings: a warning is either fixed in a refactor commit or written down as known. To clean up code that has no tests, first pin its behaviour with tests, then refactor in small commits.
 
 <p align="right">(<a href="#contributing-to-watchpapatv">back to top</a>)</p>
 
@@ -295,6 +295,7 @@ Run `npm install` once in the repository root before you run the root test suite
 | `npm run dev` | `Frontend/` | Starts the Vite development server |
 | `npm run build` | `Frontend/` | Creates a production build in `dist/` |
 | `npm run lint` | `Frontend/` | Runs ESLint |
+| `npm test` | `Frontend/` | Runs the tests of the frontend's pure rules (`node --test`) |
 | `npm run dev` | `worker/` | Starts the Worker locally with Wrangler |
 | `npm test` | `worker/` | Runs the Worker unit tests |
 | `npm run test:db` | `worker/` | Runs the database tests in a throwaway Postgres container. Needs Docker. |

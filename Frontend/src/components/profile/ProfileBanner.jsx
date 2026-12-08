@@ -16,7 +16,7 @@ function ProfileBanner({ favourites, position, crop, className, children }) {
       ) : (
         <div className="absolute inset-0 bg-surface-4" />
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/35 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/35 to-transparent" />
       {children}
     </div>
   );

@@ -50,7 +50,7 @@ const BAR = "absolute bottom-0 w-full rounded-t-sm bg-brand/40 transition-colors
 
 function LockedOverlay({ requiredTier, isOwn, username }) {
   return (
-    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 rounded-xl bg-surface/80 backdrop-blur-[2px]">
+    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-bg/80 backdrop-blur-[2px]">
       <LockIcon size={20} className="text-text-muted" />
       <p className="text-xs font-semibold text-text-muted">
         {requiredTier === "premium" ? "Premium" : "Pro"} feature
@@ -58,7 +58,7 @@ function LockedOverlay({ requiredTier, isOwn, username }) {
       {isOwn ? (
         <Link
           to="/subscription"
-          className="rounded-lg border border-border-strong px-3 py-1 text-xs font-semibold text-brand-light transition hover:border-border-hover hover:text-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
+          className="rounded-md border border-border-strong px-3 py-1 text-xs font-semibold text-brand-light transition hover:border-border-hover hover:text-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-light"
         >
           Upgrade
         </Link>
@@ -79,14 +79,16 @@ function BarTip({ children }) {
   );
 }
 
-// One block of the stats area: a title in plain text, the content, and the lock when the owner's tier
-// does not unlock it. Every block shares this recipe, so the area reads as one object.
-function StatPanel({ title, locked, requiredTier, isOwn, username, className, children }) {
+// One block of the stats area: a section rule, a title, the content, and the lock over the content when
+// the owner's tier does not unlock it.
+function StatPanel({ title, locked, requiredTier, isOwn, username, children }) {
   return (
-    <section className={`relative rounded-xl border border-border/50 bg-surface p-4 ${locked ? "overflow-hidden" : ""} ${className ?? ""}`}>
-      {locked && <LockedOverlay requiredTier={requiredTier} isOwn={isOwn} username={username} />}
-      <h3 className="mb-3 text-sm font-semibold text-accent">{title}</h3>
-      <div className={locked ? "select-none" : ""}>{children}</div>
+    <section className="min-w-0 border-t-2 border-ink pt-3">
+      <h3 className="mb-3 text-lg font-extrabold tracking-tight text-white">{title}</h3>
+      <div className={locked ? "relative min-h-28 select-none overflow-hidden" : ""}>
+        {locked && <LockedOverlay requiredTier={requiredTier} isOwn={isOwn} username={username} />}
+        {children}
+      </div>
     </section>
   );
 }
@@ -100,6 +102,35 @@ function fmtMonth(ym) {
   return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(m,10)-1]} ${y}`;
 }
 
+// A row of big numbers with their names.
+function Figures({ figures }) {
+  return (
+    <div className="grid grid-cols-2 gap-y-4 xs:grid-cols-3 sm:flex sm:flex-wrap sm:divide-x sm:divide-border">
+      {figures.map(([label, value]) => (
+        <div key={label} className="sm:flex-1 sm:px-4 sm:first:pl-0">
+          <p className="text-2xl font-extrabold tabular-nums text-text-strong">{value}</p>
+          <p className="text-xs text-text-muted">{label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// One bar per month, with the count in words on hover.
+function MonthBars({ months, noun }) {
+  const max = Math.max(...months.map((m) => m.count), 1);
+  return (
+    <div className="flex items-end gap-[3px]" style={{ height: 40 }}>
+      {months.map((m) => (
+        <div key={m.month} className="group relative max-w-12 flex-1" style={{ height: "100%" }}>
+          <div className={BAR} style={{ height: `${Math.max((m.count / max) * 100, 5)}%` }} />
+          <BarTip>{fmtMonth(m.month)}: {m.count} {m.count === 1 ? noun[0] : noun[1]}</BarTip>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function OwnHistogram({ histogram, total, avg }) {
   if (!total) return <p className="text-xs text-text-muted">No ratings yet</p>;
   const maxCount = Math.max(...Object.values(histogram), 1);
@@ -108,7 +139,7 @@ function OwnHistogram({ histogram, total, avg }) {
       <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <HeartDisplay value={Math.round(avg)} size="sm" />
         <span className="text-sm font-semibold text-brand-light">{avg}/10 avg</span>
-        <span className="text-xs text-text-muted">{total} ratings</span>
+        <span className="text-xs text-text-muted">{total} rating{total !== 1 ? "s" : ""}</span>
       </div>
       <div className="flex items-end gap-[3px]" style={{ height: 32 }}>
         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => {
@@ -131,7 +162,7 @@ function OwnHistogram({ histogram, total, avg }) {
 // ownerTier drives which stats are unlocked.
 // profileId is the profile being viewed (not the viewer).
 // Stats are fetched by the parent (ProfilePage) and passed as props.
-export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthlyStats, ownerTier, isOwn, username }) {
+export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthlyStats, watches, ownerTier, isOwn, username }) {
   const canSeeGenre = PREMIUM_TIERS.has(ownerTier);
   const canSeePro = PRO_TIERS.has(ownerTier);
 
@@ -145,31 +176,49 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
   const decades = canSeePro ? decadeStats ?? [] : fakeDec;
   const months = canSeePro ? monthlyStats ?? [] : fakeMon;
   const maxDecade = Math.max(...decades.map((x) => x.count), 1);
-  const maxMonth = Math.max(...months.map((x) => x.count), 1);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* Always visible: the totals and the histogram */}
-      <StatPanel title={`${who} stats`}>
-        <div className="mb-4 grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:divide-x sm:divide-border/40">
-          {[
-            ["Total ratings", basic.total],
-            ["Movies", basic.movieCount],
-            ["Shows", basic.showCount],
-            ["Episodes", basic.episodeCount + basic.seasonCount],
-          ].map(([label, val]) => (
-            <div key={label} className="sm:px-4 sm:first:pl-0">
-              <p className="text-2xl font-extrabold tabular-nums text-text-strong">{val}</p>
-              <p className="text-xs text-text-muted">{label}</p>
-            </div>
-          ))}
+      <StatPanel title={`${who} ratings`}>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-8">
+          <Figures
+            figures={[
+              ["Total ratings", basic.total],
+              ["Movies", basic.movieCount],
+              ["Shows", basic.showCount],
+              ["Episodes", basic.episodeCount + basic.seasonCount],
+            ]}
+          />
+          {basic.total > 0 && <OwnHistogram histogram={basic.histogram} total={basic.total} avg={basic.avg} />}
         </div>
-        {basic.total > 0 && (
-          <OwnHistogram histogram={basic.histogram} total={basic.total} avg={basic.avg} />
-        )}
       </StatPanel>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      {/* Your own profile only: the watch diary is private */}
+      {watches && (
+        <StatPanel title="Your watching">
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-8">
+            <Figures
+              figures={[
+                ["Watches", watches.total],
+                ["Movies", watches.movieCount],
+                ["Shows", watches.showCount],
+                ["Rewatches", watches.rewatchCount],
+                ["This month", watches.thisMonth],
+                ["This year", watches.thisYear],
+              ]}
+            />
+            <div className="relative min-h-16">
+              {!canSeePro && <LockedOverlay requiredTier="pro" isOwn={isOwn} username={username} />}
+              <p className="mb-2 text-xs text-text-muted">Watches in the last 12 months</p>
+              <MonthBars months={canSeePro ? watches.byMonth : fakeMon} noun={["watch", "watches"]} />
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-text-muted">Only you can see your watch history.</p>
+        </StatPanel>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-3">
         {/* Genre breakdown: Premium and up */}
         <StatPanel title={`${who} top genres`} locked={!canSeeGenre} requiredTier="premium" isOwn={isOwn} username={username}>
           <div className="space-y-2">
@@ -192,7 +241,7 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
         <StatPanel title={`${who} top decades`} locked={!canSeePro} requiredTier="pro" isOwn={isOwn} username={username}>
           <div className="flex items-end gap-2" style={{ height: 40 }}>
             {decades.map((d) => (
-              <div key={d.decade} className="group relative flex-1" style={{ height: "100%" }}>
+              <div key={d.decade} className="group relative max-w-12 flex-1" style={{ height: "100%" }}>
                 <div className={BAR} style={{ height: `${Math.max((d.count / maxDecade) * 100, 8)}%` }} />
                 <BarTip>{d.decade}s: {d.count} rating{d.count !== 1 ? "s" : ""}</BarTip>
               </div>
@@ -200,21 +249,14 @@ export function ProfileStats({ profileId, basic, genreStats, decadeStats, monthl
           </div>
           <div className="mt-1.5 flex gap-2">
             {decades.map((d) => (
-              <span key={d.decade} className="flex-1 text-center text-xs text-text-muted">{d.decade}s</span>
+              <span key={d.decade} className="max-w-12 flex-1 text-center text-xs text-text-muted">{d.decade}s</span>
             ))}
           </div>
         </StatPanel>
 
         {/* Monthly activity: Pro and up */}
-        <StatPanel title={`${who} activity`} locked={!canSeePro} requiredTier="pro" isOwn={isOwn} username={username}>
-          <div className="flex items-end gap-[3px]" style={{ height: 40 }}>
-            {months.map((m) => (
-              <div key={m.month} className="group relative flex-1" style={{ height: "100%" }}>
-                <div className={BAR} style={{ height: `${Math.max((m.count / maxMonth) * 100, 5)}%` }} />
-                <BarTip>{fmtMonth(m.month)}: {m.count} rating{m.count !== 1 ? "s" : ""}</BarTip>
-              </div>
-            ))}
-          </div>
+        <StatPanel title="Ratings by month" locked={!canSeePro} requiredTier="pro" isOwn={isOwn} username={username}>
+          <MonthBars months={months} noun={["rating", "ratings"]} />
         </StatPanel>
       </div>
     </div>

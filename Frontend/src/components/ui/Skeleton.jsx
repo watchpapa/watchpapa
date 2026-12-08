@@ -54,19 +54,6 @@ export function SkeletonPosterRow({ count = 8, title = true, className }) {
   );
 }
 
-// ProfileRatingCard placeholder: bordered card, poster, then a title + meta footer.
-export function SkeletonRatingCard() {
-  return (
-    <div className="overflow-hidden rounded-xl border border-border/50 bg-surface" aria-hidden>
-      <Skeleton className="aspect-[2/3] w-full rounded-none" />
-      <div className="space-y-1.5 p-2">
-        <Skeleton className="h-3 w-4/5" />
-        <Skeleton className="h-3.5 w-3/5" />
-      </div>
-    </div>
-  );
-}
-
 export function SkeletonLines({ lines = 3, className }) {
   return (
     <div className={cn("space-y-2", className)} aria-hidden>

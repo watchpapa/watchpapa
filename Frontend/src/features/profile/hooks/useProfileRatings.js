@@ -4,17 +4,17 @@ import { useContentBatch } from "../../content/hooks/useContentBatch.js";
 import { cardKey, itemFromRow } from "../../content/lib/keys.js";
 
 const PAGE_SIZE = 20;
-const RECENT_PAGE_SIZE = 10;
 
-const ROW_SELECT =
+export const RATING_ROW_SELECT =
   "id, value, created_at, media_type, tmdb_id, tmdb_show_id, season_number, episode_number";
 
-// Rebuild the movie/show/season/episode embed shape ProfileRatingCard expects,
+// Rebuild the movie/show/season/episode embed shape ProfileActivityRow expects,
 // from a hydrated batch card.
-function hydrateRow(row, cards) {
+export function hydrateRow(row, cards) {
   const card = cards[cardKey(itemFromRow(row))];
-  const out = { ...row, movie: null, show: null, season: null, episode: null };
+  const out = { ...row, movie: null, show: null, season: null, episode: null, nsfw: false };
   if (!card) return out;
+  out.nsfw = card.nsfw;
   const showStub = card.showId
     ? { id: card.showId, name: card.showTitle, poster_path: card.poster_path }
     : null;
@@ -53,31 +53,27 @@ function sortRatings(ratings, sort) {
 }
 
 export function useProfileRatings(profileId, opts = {}) {
-  const { since, sort = "newest" } = opts;
+  const { sort = "newest" } = opts;
   const [rawRows, setRawRows] = useState([]);
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [page, setPage] = useState(0);
 
-  const pageSz = since ? RECENT_PAGE_SIZE : PAGE_SIZE;
-
   const fetchPage = useCallback(
     async (pageNum, append) => {
       if (!profileId) return;
       setLoading(true);
-      const from = pageNum * pageSz;
-      let query = supabase.from("user_rating").select(ROW_SELECT).eq("profile_id", profileId);
-      if (since) query = query.gte("created_at", since);
-      const { data } = await query
+      const from = pageNum * PAGE_SIZE;
+      const { data } = await supabase.from("user_rating").select(RATING_ROW_SELECT).eq("profile_id", profileId)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
-        .range(from, from + pageSz - 1);
+        .range(from, from + PAGE_SIZE - 1);
       setLoading(false);
       const rows = (data ?? []).map((r) => ({ ...r, tmdb_id: Number(r.tmdb_id), tmdb_show_id: r.tmdb_show_id ? Number(r.tmdb_show_id) : null }));
-      setHasMore(rows.length === pageSz);
+      setHasMore(rows.length === PAGE_SIZE);
       setRawRows((prev) => (append ? [...prev, ...rows] : rows));
     },
-    [profileId, since, pageSz],
+    [profileId],
   );
 
   useEffect(() => {
@@ -85,7 +81,7 @@ export function useProfileRatings(profileId, opts = {}) {
     setPage(0);
     setHasMore(true);
     if (profileId) fetchPage(0, false);
-  }, [profileId, since, fetchPage]);
+  }, [profileId, fetchPage]);
 
   const { cards, loading: cardsLoading } = useContentBatch(
     useMemo(() => rawRows.map(itemFromRow), [rawRows]),

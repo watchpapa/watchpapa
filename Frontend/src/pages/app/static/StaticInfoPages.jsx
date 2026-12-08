@@ -369,9 +369,11 @@ function HelpPage({ session }) {
         <h3>What’s on my profile?</h3>
         <p>
           Your profile lives at <strong>/u/your-username</strong>: avatar, bio (up to 200
-          characters), up to five pinned favourites, your ratings (with a full, sortable ratings
-          page) and stats. Basic stats are visible on every plan; top genres unlock with Premium,
-          decades and the monthly activity heatmap with Pro. Edit everything under{" "}
+          characters), up to five pinned favourites, recent activity, your ratings (with a full,
+          sortable ratings page) and stats. On your own profile the recent activity and stats also
+          cover what you watched; only you can see that. Basic stats are visible on every plan; top
+          genres unlock with Premium, decades and the month-by-month charts with Pro. Edit
+          everything under{" "}
           <Link to="/profile/edit">Edit profile</Link>.
         </p>
         <h3>How do avatars work?</h3>
