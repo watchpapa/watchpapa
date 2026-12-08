@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { apiFetch } from "../../../lib/api.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
+import { localDay } from "../../../lib/watchActivity.js";
 import { showFromSeasons, watchRow } from "../../../lib/watchProgress.js";
 import { announceWatch, leaveWatchlists } from "../../watchlist/lib/watchLog.js";
 import { addToWatchlist } from "../../watchlist/lib/addToWatchlist.js";
@@ -35,7 +36,7 @@ async function readCompletedShows(profileId, ids) {
   const completed = await Promise.all(
     [...partsByShow].map(async ([showId, own]) => {
       const show = await apiFetch(`/api/content/show/${showId}`);
-      const range = showFromSeasons(own, show.seasons ?? []);
+      const range = showFromSeasons(own, show.seasons ?? [], localDay(Date.now()));
       return range && [showId, range.to];
     }),
   );

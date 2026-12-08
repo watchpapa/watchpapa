@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
 import { fetchAll } from "../../../lib/fetchAll.js";
+import { apiFetch } from "../../../lib/api.js";
 import { localDay } from "../../../lib/watchActivity.js";
-import { showProgress } from "../../../lib/watchProgress.js";
+import { seasonsToDate, showProgress } from "../../../lib/watchProgress.js";
 import { WATCH_LOGGED } from "../lib/watchLog.js";
 
 // Everything about one show: the rows of the show itself and of its parts.
@@ -19,7 +20,22 @@ async function readOfShow(table, columns, profileId, showId) {
   return rows;
 }
 
-const NOTHING = { key: null, watches: [], ratings: [] };
+const PART = "media_type, season_number, episode_number";
+
+// The viewer's record of the show, with the episode air days its marks need.
+async function readRecord(show, profileId, showId, today) {
+  const [watches, ratings] = await Promise.all([
+    readOfShow("watch_log", `${PART}, started_at, watched_at, is_undated, created_at`, profileId, showId),
+    readOfShow("user_rating", `${PART}, created_at`, profileId, showId),
+  ]);
+  const needed = seasonsToDate({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, watches, ratings, today });
+  const episodeDays = await Promise.all(
+    needed.map(async (seasonNumber) => [seasonNumber, (await apiFetch(`/api/content/show/${showId}/season/${seasonNumber}`)).episodes ?? []]),
+  );
+  return { watches, ratings, episodeDays: new Map(episodeDays) };
+}
+
+const NOTHING = { key: null, watches: [], ratings: [], episodeDays: new Map() };
 
 // How far the viewer is through a show (`showProgress`), or null when signed out,
 // not read yet or not readable: no count is better than a wrong one. `show` is
@@ -35,17 +51,14 @@ export function useShowProgress(show, session) {
   useEffect(() => {
     if (!wanted) return undefined;
     let cancelled = false;
-    Promise.all([
-      readOfShow("watch_log", "media_type, season_number, episode_number, started_at, watched_at, is_undated", profileId, showId),
-      readOfShow("user_rating", "media_type, season_number, episode_number, created_at", profileId, showId),
-    ]).then(
-      ([watches, ratings]) => !cancelled && setRecord({ key: wanted, watches, ratings }),
+    readRecord(show, profileId, showId, today).then(
+      (found) => !cancelled && setRecord({ key: wanted, ...found }),
       () => !cancelled && setRecord(NOTHING),
     );
     return () => {
       cancelled = true;
     };
-  }, [wanted, profileId, showId, changes]);
+  }, [wanted, profileId, showId, changes, show, today]);
 
   useEffect(() => {
     function handleLogged({ detail }) {
@@ -58,8 +71,8 @@ export function useShowProgress(show, session) {
 
   return useMemo(() => {
     if (!wanted || record.key !== wanted) return null;
-    const { watches, ratings } = record;
-    const progress = showProgress({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, watches, ratings, today });
-    return { ...progress, watches, ratings, today };
+    const { watches, ratings, episodeDays } = record;
+    const progress = showProgress({ seasons: show.seasons ?? [], lastEpisode: show.last_episode_to_air ?? null, episodeDays, watches, ratings, today });
+    return { ...progress, watches, ratings, episodeDays, today };
   }, [wanted, record, show, today]);
 }

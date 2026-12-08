@@ -44,6 +44,7 @@ export default function CatchUpModal({ show, progress, session, onClose }) {
       ? catchUp({
           showId: show.tmdb_id,
           seasons: show.seasons,
+          episodeDays: progress.episodeDays,
           episodes,
           upTo: { seasonNumber, episodeNumber: chosen.episode_number },
           watches: progress.watches,

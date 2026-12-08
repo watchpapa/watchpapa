@@ -36,7 +36,7 @@ export async function fetchShowParts(profileId, showId) {
 // The last season or episode of a show makes the whole show watched.
 export async function leaveWatchlistsIfShowCompleted(profileId, seasons, target) {
   const parts = await fetchShowParts(profileId, target.showId);
-  if (completesShow(parts, seasons, target)) await leaveWatchlists("show", target.showId);
+  if (completesShow(parts, seasons, target, localDay(Date.now()))) await leaveWatchlists("show", target.showId);
 }
 
 // Logs many parts of a show at once, as watched at some unknown time, and gives
@@ -46,7 +46,8 @@ export async function logCatchUp(profileId, showId, seasons, targets) {
   const rows = targets.map((target) => ({ ...watchRow(profileId, target), is_undated: true }));
   const { data, error } = await supabase.from("watch_log").insert(rows).select("id");
   if (error) throw error;
-  if (showFromSeasons(await fetchShowParts(profileId, showId), seasons)) await leaveWatchlists("show", showId);
+  const parts = await fetchShowParts(profileId, showId);
+  if (showFromSeasons(parts, seasons, localDay(Date.now()))) await leaveWatchlists("show", showId);
   announceWatch({ mediaType: "show", tmdbId: showId }, false);
   return data.map((row) => row.id);
 }

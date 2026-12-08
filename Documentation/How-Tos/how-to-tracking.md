@@ -209,7 +209,7 @@ Use this for a show that you are already well into, so that you do not log each 
 2. Look down the **Seasons and episodes** list. Each season has its own bar.
 
 > [!NOTE]
-> <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub>
+> <sub>The bars appear once you have watched something of the show. An episode counts once you have logged or rated it, a season or the whole show counts all its episodes, and specials are left out of the total. Logging a whole show covers the seasons that had started by that day, so a newer season starts empty.</sub> A mark on a season or a show stands for the episodes that were out on that day: later ones stay unwatched.
 
 ### Looking back at your activity
 

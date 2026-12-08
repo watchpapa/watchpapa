@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../../../lib/supabase.js";
+import { localDay } from "../../../lib/watchActivity.js";
 import { seasonFromEpisodes, showFromSeasons, watchRow } from "../../../lib/watchProgress.js";
 import { WATCH_LOGGED, announceWatch, fetchShowParts, leaveWatchlists, leaveWatchlistsIfShowCompleted } from "../lib/watchLog.js";
 
@@ -30,6 +31,7 @@ export function useWatchLog({ mediaType, tmdbId, showId, seasonNumber, episodeNu
 
   const [diary, setDiary] = useState({ key: null, entries: NO_ENTRIES, parts: NO_ENTRIES });
   const [busy, setBusy] = useState(false);
+  const [today] = useState(() => localDay(Date.now()));
 
   const reload = useCallback(async () => {
     if (!wanted) return;
@@ -102,10 +104,10 @@ export function useWatchLog({ mediaType, tmdbId, showId, seasonNumber, episodeNu
 
   const fromParts = useMemo(() => {
     if (!isLoaded || !seasons) return null;
-    if (mediaType === "show") return showFromSeasons(diary.parts, seasons);
+    if (mediaType === "show") return showFromSeasons(diary.parts, seasons, today);
     const season = mediaType === "season" && seasons.find((s) => s.season_number === seasonNumber);
     return season ? seasonFromEpisodes(diary.parts, season) : null;
-  }, [isLoaded, seasons, mediaType, seasonNumber, diary.parts]);
+  }, [isLoaded, seasons, mediaType, seasonNumber, diary.parts, today]);
 
   return {
     mediaType,

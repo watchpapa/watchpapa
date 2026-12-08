@@ -51,10 +51,11 @@ function seasonWatched(parts, season) {
   return own.some((row) => row.is_undated) ? { from: null, to: null } : fromEpisodes;
 }
 
-// A show is watched once every numbered season with episodes is. Specials are extra.
-export function showFromSeasons(parts, seasons) {
+// A show is watched once every numbered season that is out is. Specials are extra,
+// and a season only announced cannot be waited for.
+export function showFromSeasons(parts, seasons, today) {
   const watched = seasons
-    .filter((season) => season.season_number > 0 && season.episode_count > 0)
+    .filter((season) => season.season_number > 0 && season.episode_count > 0 && !(season.air_date > today))
     .map((season) => seasonWatched(parts, season));
   if (watched.length === 0 || watched.includes(null)) return null;
   return rangeOf(watched);
@@ -62,13 +63,13 @@ export function showFromSeasons(parts, seasons) {
 
 // Whether the newest watch of this season or episode is what made the show
 // watched: a rewatch of a show already seen completes nothing.
-export function completesShow(parts, seasons, { mediaType, seasonNumber, episodeNumber }) {
-  if (!showFromSeasons(parts, seasons)) return false;
+export function completesShow(parts, seasons, { mediaType, seasonNumber, episodeNumber }, today) {
+  if (!showFromSeasons(parts, seasons, today)) return false;
   const [newest] = parts
     .filter((row) => row.media_type === mediaType && row.season_number === seasonNumber)
     .filter((row) => mediaType !== "episode" || row.episode_number === episodeNumber)
     .sort((a, b) => b.id - a.id);
-  return Boolean(newest) && !showFromSeasons(parts.filter((row) => row !== newest), seasons);
+  return Boolean(newest) && !showFromSeasons(parts.filter((row) => row !== newest), seasons, today);
 }
 
 // How many episodes of a season are out. `lastEpisode` is TMDB's newest aired
@@ -80,13 +81,17 @@ function airedEpisodes({ season_number: seasonNumber, episode_count: episodeCoun
   return Math.min(episodeCount, lastEpisode.episode_number);
 }
 
+// The day of a mark: the day watched, else the day the watch or rating was saved.
+const markDay = (row, today) => row.watched_at ?? (row.created_at ? localDay(row.created_at) : today);
+
 // The days the show was marked watched as a whole: by a watch, or by a rating
 // unless you are still in the middle of it.
 function wholeShowDays(watches, ratings, today) {
   const own = watches.filter((row) => row.media_type === "show");
-  const days = own.filter((row) => row.watched_at || row.is_undated).map((row) => row.watched_at ?? today);
-  if (own.some((row) => !row.watched_at && !row.is_undated)) return days;
-  return [...days, ...ratings.filter((row) => row.media_type === "show").map((row) => localDay(row.created_at))];
+  const finished = own.filter((row) => row.watched_at || row.is_undated);
+  const isStillWatching = own.length > finished.length;
+  const rated = isStillWatching ? [] : ratings.filter((row) => row.media_type === "show");
+  return [...finished, ...rated].map((row) => markDay(row, today));
 }
 
 // What was watched or rated of one season: finished watches only.
@@ -95,22 +100,61 @@ const seenOfSeason = (watches, ratings, seasonNumber) =>
 
 const episodeNumbers = (rows) => new Set(rows.filter((row) => row.media_type === "episode").map((row) => row.episode_number));
 
-function seasonProgress(season, { lastEpisode, watches, ratings, today, showDays }) {
-  const seen = seenOfSeason(watches, ratings, season.season_number);
-  const episodes = episodeNumbers(seen);
+// The newest day the season was marked, by itself or as part of the show, or null.
+function newestMarkDay(season, { watches, ratings, today }) {
+  const ofShow = season.season_number > 0 ? wholeShowDays(watches, ratings, today) : [];
+  const days = [
+    ...ofShow.filter((day) => (season.air_date ?? day) <= day),
+    ...seenOfSeason(watches, ratings, season.season_number)
+      .filter((row) => row.media_type === "season")
+      .map((row) => markDay(row, today)),
+  ];
+  return days.sort().at(-1) ?? null;
+}
+
+// Whether a mark of `day` surely stands for the whole season, without looking at
+// its episodes: nothing aired since, or the next season had begun. A day before
+// the season aired is taken at its word.
+const isSurelyWhole = (season, day, { seasons, lastEpisode }) =>
+  season.air_date > day ||
+  lastEpisode?.air_date <= day ||
+  seasons.some((later) => later.season_number > season.season_number && later.air_date <= day);
+
+// The seasons whose episode air days are needed to know what their marks stand for.
+export function seasonsToDate(diary) {
+  return diary.seasons
+    .filter((season) => {
+      const day = newestMarkDay(season, diary);
+      return day !== null && !isSurelyWhole(season, day, diary);
+    })
+    .map((season) => season.season_number);
+}
+
+// Which episodes the marks stand for: "all", or the numbers out by the newest one.
+function markedEpisodes(season, diary) {
+  const day = newestMarkDay(season, diary);
+  if (day === null) return [];
+  const dated = diary.episodeDays?.get(season.season_number);
+  if (!dated || isSurelyWhole(season, day, diary)) return "all";
+  return dated.filter((episode) => !(episode.air_date > day)).map((episode) => episode.episode_number);
+}
+
+function seasonProgress(season, diary) {
+  const { lastEpisode, watches, ratings, today } = diary;
+  const episodes = episodeNumbers(seenOfSeason(watches, ratings, season.season_number));
   const total = Math.max(airedEpisodes(season, lastEpisode, today), Math.min(episodes.size, season.episode_count));
 
-  const isCoveredByShow = season.season_number > 0 && showDays.some((day) => (season.air_date ?? day) <= day);
-  const isWholeSeason = isCoveredByShow || seen.some((row) => row.media_type === "season");
-  return { watched: isWholeSeason ? total : Math.min(episodes.size, total), total };
+  const marked = markedEpisodes(season, diary);
+  if (marked === "all") return { watched: total, total };
+  return { watched: Math.min(new Set([...episodes, ...marked]).size, total), total };
 }
 
 // Episodes seen out of those aired, for each season and for the show. Specials
-// are extra, as everywhere.
-export function showProgress({ seasons, lastEpisode, watches, ratings, today }) {
-  const showDays = wholeShowDays(watches, ratings, today);
-  const context = { lastEpisode, watches, ratings, today, showDays };
-  const bySeason = new Map(seasons.map((season) => [season.season_number, seasonProgress(season, context)]));
+// are extra, as everywhere. `episodeDays` maps a season number to its episodes,
+// for the seasons `seasonsToDate` names.
+export function showProgress({ seasons, lastEpisode, episodeDays, watches, ratings, today }) {
+  const diary = { seasons, lastEpisode, episodeDays, watches, ratings, today };
+  const bySeason = new Map(seasons.map((season) => [season.season_number, seasonProgress(season, diary)]));
   const numbered = [...bySeason].filter(([seasonNumber]) => seasonNumber > 0).map(([, progress]) => progress);
   const sum = (key) => numbered.reduce((all, progress) => all + progress[key], 0);
   return { watched: sum("watched"), total: sum("total"), bySeason };
@@ -119,12 +163,12 @@ export function showProgress({ seasons, lastEpisode, watches, ratings, today }) 
 // What to log so that everything up to and including episode `upTo` of the show
 // counts as seen. `episodes` are the aired ones of that season; returns targets
 // for `watchRow`.
-export function catchUp({ showId, seasons, episodes, upTo, watches, ratings, today }) {
+export function catchUp({ showId, seasons, episodeDays, episodes, upTo, watches, ratings, today }) {
   const numbered = seasons.filter((season) => season.season_number > 0 && season.episode_count > 0);
   const chosen = numbered.find((season) => season.season_number === upTo.seasonNumber);
   if (!chosen) throw new RangeError(`catchUp: the show has no season ${upTo.seasonNumber}`);
 
-  const { bySeason } = showProgress({ seasons, lastEpisode: null, watches, ratings, today });
+  const { bySeason } = showProgress({ seasons, lastEpisode: null, episodeDays, watches, ratings, today });
   const isSeen = ({ season_number: seasonNumber }) => {
     const { watched, total } = bySeason.get(seasonNumber);
     return total > 0 && watched === total;
