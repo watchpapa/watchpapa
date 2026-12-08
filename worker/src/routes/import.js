@@ -4,6 +4,7 @@ import { withSql } from "../db.js";
 import { mutationRateLimit } from "../ratelimit.js";
 import { auditLog, setAudit } from "../audit.js";
 import { kickstartJob } from "../cron.js";
+import { withJsonBody } from "../requestBody.js";
 import { BAD_REQUEST, FORBIDDEN, NOT_FOUND } from "../httpStatus.js";
 import { isPositiveInteger, parseJobRequest } from "../import/validateJob.js";
 import {
@@ -52,16 +53,14 @@ async function createJob(c, job) {
   });
 }
 
-importRoutes.post("/jobs", auditLog("import_job_created"), async (c) => {
-  let body;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json({ error: "Bad JSON" }, BAD_REQUEST);
-  }
-  const { job, error } = parseJobRequest(body);
-  return error ? c.json({ error }, BAD_REQUEST) : createJob(c, job);
-});
+importRoutes.post(
+  "/jobs",
+  auditLog("import_job_created"),
+  withJsonBody(async (c, body) => {
+    const { job, error } = parseJobRequest(body);
+    return error ? c.json({ error }, BAD_REQUEST) : createJob(c, job);
+  }),
+);
 
 // Runs work(sql, jobId, profileId) for a readable :id.
 function withJobId(c, work) {
